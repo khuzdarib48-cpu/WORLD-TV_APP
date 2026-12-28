@@ -99,13 +99,7 @@
   </div>
 
   <script>
-    const channels = [
-      { name: "A Sports", country: "PK", url: "" },
-      { name: "Geo News", country: "PK", url: "" },
-      { name: "ARY News", country: "PK", url: "" },
-      { name: "Samaa TV", country: "PK", url: "" },
-      { name: "Express News", country: "PK", url: "" }
-    ];
+    
 
     const video = document.getElementById("videoPlayer");
     const nowPlaying = document.getElementById("nowPlaying");
@@ -142,6 +136,35 @@
         video.play().catch(() => {});
       }
     }
+async function loadPkPlaylist() {
+  try {
+    const res = await fetch("https://raw.githubusercontent.com/iptv-org/iptv/master/streams/pk.m3u");
+    const text = await res.text();
+    const lines = text.split("\n");
+    const parsed = [];
+    let currentName = "";
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (line.startsWith("#EXTINF:")) {
+        const commaIdx = line.lastIndexOf(",");
+        currentName = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : "PK Channel";
+      } else if (line && !line.startsWith("#")) {
+        parsed.push({ name: currentName || "PK Channel", country: "PK", url: line });
+        currentName = "";
+      }
+    }
+
+    if (parsed.length) {
+      channels = parsed;
+      renderChannels();
+    }
+  } catch (e) {
+    console.error("Playlist load failed:", e);
+  }
+}
+
+loadPkPlaylist();
 
     function renderChannels() {
       const q = searchInput.value.trim().toLowerCase();
