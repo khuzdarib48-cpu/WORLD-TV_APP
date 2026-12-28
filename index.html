@@ -5,30 +5,131 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WORLD-TV APP</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
-      background: #0f172a;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #0b1120;
       color: #f8fafc;
+      padding: 16px;
+    }
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      color: #38bdf8;
       text-align: center;
-      padding: 40px 16px;
     }
-    .box {
-      max-width: 600px;
-      margin: auto;
+    .player-box {
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      margin-bottom: 14px;
+    }
+    video {
+      width: 100%;
+      max-height: 460px;
+      display: block;
+      background: #000;
+    }
+    .now-playing {
+      padding: 10px 14px;
       background: #1e293b;
-      padding: 28px;
-      border-radius: 14px;
+      font-size: 15px;
     }
-    h1 { margin-top: 0; color: #38bdf8; }
-    p { color: #cbd5e1; line-height: 1.7; }
+    .search {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #111827;
+      color: #fff;
+      font-size: 15px;
+      margin-bottom: 14px;
+    }
+    .channels {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .channel-btn {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 14px;
+      cursor: pointer;
+      text-align: right;
+    }
+    .channel-btn.active {
+      border-color: #38bdf8;
+      background: #0f3b57;
+    }
+    .note {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #94a3b8;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
-  <div class="box">
+  <div class="app">
     <h1>WORLD-TV APP</h1>
-    <p>ایپ کامیابی سے لائیو ہو گئی ہے۔ اب یہاں اپنے ٹی وی چینلز اور پلیئر کا کوڈ شامل کریں۔</p>
+
+    <div class="player-box">
+      <video id="videoPlayer" controls playsinline></video>
+      <div class="now-playing" id="nowPlaying">چینل منتخب کریں</div>
+    </div>
+
+    <input type="text" id="searchInput" class="search" placeholder="چینل تلاش کریں..." />
+
+    <div class="channels" id="channelList"></div>
+
+    <div class="note">اپنے لائیو چینلز کے لنکس کوڈ کے <code>channels</code> حصے میں شامل کریں۔</div>
   </div>
+
+  <script>
+    const channels = [
+      { name: "سیمپل ویڈیو 1", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" },
+      { name: "سیمپل ویڈیو 2", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4" }
+    ];
+
+    const listEl = document.getElementById("channelList");
+    const player = document.getElementById("videoPlayer");
+    const nowPlaying = document.getElementById("nowPlaying");
+    const searchInput = document.getElementById("searchInput");
+
+    function renderChannels(filter = "") {
+      listEl.innerHTML = "";
+      const filtered = channels.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()));
+
+      filtered.forEach((ch, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "channel-btn" + (idx === 0 && !filter ? " active" : "");
+        btn.textContent = ch.name;
+        btn.onclick = () => {
+          document.querySelectorAll(".channel-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          player.src = ch.url;
+          player.play().catch(() => {});
+          nowPlaying.textContent = "چل رہا ہے: " + ch.name;
+        };
+        listEl.appendChild(btn);
+      });
+    }
+
+    searchInput.addEventListener("input", (e) => renderChannels(e.target.value));
+    renderChannels();
+    if (channels.length) {
+      player.src = channels[0].url;
+      nowPlaying.textContent = "تیار ہے: " + channels[0].name;
+    }
+  </script>
 </body>
 </html>
-
