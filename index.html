@@ -11,49 +11,41 @@
       font-family: Tahoma, Arial, sans-serif;
       background: #0b1120;
       color: #f8fafc;
-      padding: 16px;
+      padding: 14px;
     }
-    .app {
-      max-width: 900px;
-      margin: 0 auto;
-    }
-    h1 {
-      margin: 0 0 12px;
-      font-size: 24px;
-      color: #38bdf8;
-      text-align: center;
-    }
+    .app { max-width: 960px; margin: 0 auto; }
+    h1 { margin: 0 0 12px; font-size: 24px; color: #38bdf8; text-align: center; }
     .player-box {
       background: #000;
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid #1e293b;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    video {
-      width: 100%;
-      max-height: 460px;
-      display: block;
-      background: #000;
-    }
-    .now-playing {
-      padding: 10px 14px;
-      background: #1e293b;
-      font-size: 15px;
-    }
+    video { width: 100%; max-height: 460px; display: block; background: #000; }
+    .now-playing { padding: 10px 14px; background: #1e293b; font-size: 15px; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .search {
-      width: 100%;
-      padding: 12px 14px;
+      flex: 1;
+      min-width: 200px;
+      padding: 11px 14px;
       border-radius: 10px;
       border: 1px solid #334155;
       background: #111827;
       color: #fff;
       font-size: 15px;
-      margin-bottom: 14px;
+    }
+    .region-select {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #111827;
+      color: #fff;
+      font-size: 14px;
     }
     .channels {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
       gap: 10px;
     }
     .channel-btn {
@@ -66,16 +58,9 @@
       cursor: pointer;
       text-align: right;
     }
-    .channel-btn.active {
-      border-color: #38bdf8;
-      background: #0f3b57;
-    }
-    .note {
-      margin-top: 14px;
-      font-size: 13px;
-      color: #94a3b8;
-      text-align: center;
-    }
+    .channel-btn small { display: block; color: #94a3b8; margin-top: 4px; }
+    .channel-btn.active { border-color: #38bdf8; background: #0f3b57; }
+    .note { margin-top: 14px; font-size: 13px; color: #94a3b8; text-align: center; }
   </style>
 </head>
 <body>
@@ -84,52 +69,236 @@
 
     <div class="player-box">
       <video id="videoPlayer" controls playsinline></video>
-      <div class="now-playing" id="nowPlaying">چینل منتخب کریں</div>
+      <div class="now-playing" id="nowPlaying">کوئی چینل منتخب نہیں کیا گیا</div>
     </div>
 
-    <input type="text" id="searchInput" class="search" placeholder="چینل تلاش کریں..." />
+    <div class="controls">
+      <input id="searchInput" class="search" type="text" placeholder="چینل تلاش کریں..." />
+      <select id="regionFilter" class="region-select">
+        <option value="ALL">تمام ممالک</option>
+        <option value="PK">Pakistan</option>
+        <option value="IN">India</option>
+        <option value="SA">Saudi Arabia</option>
+        <option value="QA">Qatar</option>
+        <option value="US">United States</option>
+        <option value="UK">United Kingdom</option>
+        <option value="AU">Australia</option>
+        <option value="NZ">New Zealand</option>
+        <option value="WORLD">World</option>
+      </select>
+    </div>
 
-    <div class="channels" id="channelList"></div>
-
-    <div class="note">اپنے لائیو چینلز کے لنکس کوڈ کے <code>channels</code> حصے میں شامل کریں۔</div>
+    <div id="channelsGrid" class="channels"></div>
+    <div class="note">نوٹ: ہر چینل کے آگے اپنا فعال .m3u8 یا .mp4 لنک شامل کریں۔</div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script>
     const channels = [
-      { name: "سیمپل ویڈیو 1", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" },
-      { name: "سیمپل ویڈیو 2", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4" }
+      // Pakistan
+      { name: "A Sports", region: "PK", url: "" },
+      { name: "Geo News", region: "PK", url: "" },
+      { name: "ARY News", region: "PK", url: "" },
+      { name: "Samaa TV", region: "PK", url: "" },
+      { name: "Express News", region: "PK", url: "" },
+      { name: "Dawn News", region: "PK", url: "" },
+      { name: "Hum TV", region: "PK", url: "" },
+      { name: "ARY Digital", region: "PK", url: "" },
+      { name: "Geo Entertainment", region: "PK", url: "" },
+      { name: "Ten Sports", region: "PK", url: "" },
+      { name: "Express Entertainment", region: "PK", url: "" },
+      { name: "Urdu 1", region: "PK", url: "" },
+      { name: "PTV Sports", region: "PK", url: "" },
+      { name: "Geo Super", region: "PK", url: "" },
+
+      // India
+      { name: "Star Sports 1", region: "IN", url: "" },
+      { name: "Star Sports 2", region: "IN", url: "" },
+      { name: "Star Sports 3", region: "IN", url: "" },
+      { name: "Star Sports Hindi", region: "IN", url: "" },
+      { name: "Star Sports Select 1", region: "IN", url: "" },
+      { name: "Star Sports Select 2", region: "IN", url: "" },
+      { name: "Sony Sports Ten 1", region: "IN", url: "" },
+      { name: "Sony Sports Ten 2", region: "IN", url: "" },
+      { name: "Sony Sports Ten 3", region: "IN", url: "" },
+      { name: "Sony Sports Ten 5", region: "IN", url: "" },
+      { name: "Sports18 1", region: "IN", url: "" },
+      { name: "Sports18 Khel", region: "IN", url: "" },
+      { name: "DD Sports", region: "IN", url: "" },
+      { name: "Star Gold", region: "IN", url: "" },
+      { name: "Star Gold 2", region: "IN", url: "" },
+      { name: "Star Gold Select", region: "IN", url: "" },
+      { name: "Sony MAX", region: "IN", url: "" },
+      { name: "Sony MAX 2", region: "IN", url: "" },
+      { name: "Sony Pix", region: "IN", url: "" },
+      { name: "Zee Cinema", region: "IN", url: "" },
+      { name: "&pictures", region: "IN", url: "" },
+      { name: "Colors Cineplex", region: "IN", url: "" },
+      { name: "Sony TV", region: "IN", url: "" },
+      { name: "Sony SAB", region: "IN", url: "" },
+      { name: "Colors TV", region: "IN", url: "" },
+      { name: "Zee TV", region: "IN", url: "" },
+      { name: "Sony Pal", region: "IN", url: "" },
+      { name: "&TV", region: "IN", url: "" },
+      { name: "Aaj Tak", region: "IN", url: "" },
+      { name: "India Today", region: "IN", url: "" },
+      { name: "NDTV 24x7", region: "IN", url: "" },
+      { name: "Republic TV", region: "IN", url: "" },
+      { name: "ABP News", region: "IN", url: "" },
+      { name: "Times Now", region: "IN", url: "" },
+      { name: "CNN-News18", region: "IN", url: "" },
+
+      // Saudi Arabia
+      { name: "Al Ekhbariya", region: "SA", url: "" },
+      { name: "Al Arabiya", region: "SA", url: "" },
+      { name: "Rotana Cinema", region: "SA", url: "" },
+      { name: "Rotana Drama", region: "SA", url: "" },
+      { name: "MBC 1", region: "SA", url: "" },
+      { name: "MBC Action", region: "SA", url: "" },
+      { name: "MBC Bollywood", region: "SA", url: "" },
+      { name: "Quran TV", region: "SA", url: "" },
+      { name: "Sunnah TV", region: "SA", url: "" },
+      { name: "SSC Sports 1", region: "SA", url: "" },
+      { name: "SSC Sports 2", region: "SA", url: "" },
+      { name: "SSC Sports 3", region: "SA", url: "" },
+
+      // Qatar
+      { name: "beIN Sports 1", region: "QA", url: "" },
+      { name: "beIN Sports 2", region: "QA", url: "" },
+      { name: "beIN Sports 3", region: "QA", url: "" },
+      { name: "beIN Sports English", region: "QA", url: "" },
+      { name: "beIN Sports News", region: "QA", url: "" },
+      { name: "Al Jazeera Arabic", region: "QA", url: "" },
+      { name: "Al Jazeera English", region: "QA", url: "" },
+      { name: "Alkass One", region: "QA", url: "" },
+      { name: "Alkass Two", region: "QA", url: "" },
+
+      // United States
+      { name: "CNN", region: "US", url: "" },
+      { name: "MSNBC", region: "US", url: "" },
+      { name: "Fox News", region: "US", url: "" },
+      { name: "HBO", region: "US", url: "" },
+      { name: "AMC", region: "US", url: "" },
+      { name: "National Geographic", region: "US", url: "" },
+      { name: "Animal Planet", region: "US", url: "" },
+      { name: "Discovery", region: "US", url: "" },
+      { name: "ESPN", region: "US", url: "" },
+      { name: "ESPN2", region: "US", url: "" },
+      { name: "FS1", region: "US", url: "" },
+      { name: "FS2", region: "US", url: "" },
+      { name: "CBS Sports HQ", region: "US", url: "" },
+      { name: "NFL Network", region: "US", url: "" },
+      { name: "NBA TV", region: "US", url: "" },
+      { name: "NBC Sports", region: "US", url: "" },
+      { name: "ABC", region: "US", url: "" },
+      { name: "CBS", region: "US", url: "" },
+      { name: "NBC", region: "US", url: "" },
+      { name: "FOX", region: "US", url: "" },
+
+      // United Kingdom
+      { name: "Sky Sports Main Event", region: "UK", url: "" },
+      { name: "Sky Sports Premier League", region: "UK", url: "" },
+      { name: "Sky Sports Cricket", region: "UK", url: "" },
+      { name: "Sky Sports Football", region: "UK", url: "" },
+      { name: "Sky Sports F1", region: "UK", url: "" },
+      { name: "TNT Sports 1", region: "UK", url: "" },
+      { name: "TNT Sports 2", region: "UK", url: "" },
+      { name: "TNT Sports 3", region: "UK", url: "" },
+      { name: "TNT Sports 4", region: "UK", url: "" },
+      { name: "BBC One", region: "UK", url: "" },
+      { name: "BBC Two", region: "UK", url: "" },
+      { name: "BBC News", region: "UK", url: "" },
+      { name: "ITV1", region: "UK", url: "" },
+      { name: "Sky News", region: "UK", url: "" },
+      { name: "Channel 4", region: "UK", url: "" },
+
+      // Australia
+      { name: "Fox Cricket", region: "AU", url: "" },
+      { name: "Fox League", region: "AU", url: "" },
+      { name: "Fox Footy", region: "AU", url: "" },
+      { name: "Kayo Sports", region: "AU", url: "" },
+      { name: "ABC TV Australia", region: "AU", url: "" },
+      { name: "Seven", region: "AU", url: "" },
+      { name: "9Now", region: "AU", url: "" },
+      { name: "10", region: "AU", url: "" },
+      { name: "Sky News Australia", region: "AU", url: "" },
+
+      // New Zealand
+      { name: "Sky Sport 1", region: "NZ", url: "" },
+      { name: "Sky Sport 2", region: "NZ", url: "" },
+      { name: "Sky Sport 3", region: "NZ", url: "" },
+      { name: "Sky Sport NZ", region: "NZ", url: "" },
+      { name: "TVNZ 1", region: "NZ", url: "" },
+      { name: "TVNZ 2", region: "NZ", url: "" },
+      { name: "Three", region: "NZ", url: "" },
+      { name: "1 News", region: "NZ", url: "" },
+      { name: "Newshub", region: "NZ", url: "" },
+
+      // World
+      { name: "CNN International", region: "WORLD", url: "" },
+      { name: "BBC World", region: "WORLD", url: "" },
+      { name: "Al Jazeera English", region: "WORLD", url: "" },
+      { name: "National Geographic World", region: "WORLD", url: "" },
+      { name: "Animal Planet World", region: "WORLD", url: "" }
     ];
 
-    const listEl = document.getElementById("channelList");
-    const player = document.getElementById("videoPlayer");
+    const video = document.getElementById("videoPlayer");
     const nowPlaying = document.getElementById("nowPlaying");
+    const grid = document.getElementById("channelsGrid");
     const searchInput = document.getElementById("searchInput");
+    const regionFilter = document.getElementById("regionFilter");
+    let hls = null;
 
-    function renderChannels(filter = "") {
-      listEl.innerHTML = "";
-      const filtered = channels.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()));
+    function playChannel(ch, btn) {
+      document.querySelectorAll(".channel-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
 
-      filtered.forEach((ch, idx) => {
+      if (!ch.url) {
+        nowPlaying.textContent = `${ch.name} (${ch.region}) — لنک ابھی شامل نہیں کیا گیا`;
+        return;
+      }
+
+      nowPlaying.textContent = `چل رہا ہے: ${ch.name} (${ch.region})`;
+
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
+
+      if (ch.url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
+        hls = new Hls();
+        hls.loadSource(ch.url);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+      } else {
+        video.src = ch.url;
+        video.play().catch(() => {});
+      }
+    }
+
+    function renderChannels() {
+      const q = searchInput.value.trim().toLowerCase();
+      const reg = regionFilter.value;
+      grid.innerHTML = "";
+
+      const filtered = channels.filter(ch => {
+        const matchReg = reg === "ALL" || ch.region === reg;
+        const matchQ = !q || ch.name.toLowerCase().includes(q) || ch.region.toLowerCase().includes(q);
+        return matchReg && matchQ;
+      });
+
+      filtered.forEach(ch => {
         const btn = document.createElement("button");
-        btn.className = "channel-btn" + (idx === 0 && !filter ? " active" : "");
-        btn.textContent = ch.name;
-        btn.onclick = () => {
-          document.querySelectorAll(".channel-btn").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          player.src = ch.url;
-          player.play().catch(() => {});
-          nowPlaying.textContent = "چل رہا ہے: " + ch.name;
-        };
-        listEl.appendChild(btn);
+        btn.className = "channel-btn";
+        btn.innerHTML = `${ch.name}<small>${ch.region}${ch.url ? " • Ready" : " • Link Missing"}</small>`;
+        btn.onclick = () => playChannel(ch, btn);
+        grid.appendChild(btn);
       });
     }
 
-    searchInput.addEventListener("input", (e) => renderChannels(e.target.value));
+    searchInput.addEventListener("input", renderChannels);
+    regionFilter.addEventListener("change", renderChannels);
     renderChannels();
-    if (channels.length) {
-      player.src = channels[0].url;
-      nowPlaying.textContent = "تیار ہے: " + channels[0].name;
-    }
   </script>
 </body>
 </html>
