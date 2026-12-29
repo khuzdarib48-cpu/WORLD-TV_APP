@@ -1,5 +1,14 @@
 [
-  {"name":"PTV Sports","country":"PK","region":"Asia","category":"Cricket","streamUrl":"","fallbackUrl":"","status":"offline"},
+  {"name":"PTV Sports","country":"PK","region":"Asia","category":"Cricket","streamUrl":"{
+  "name": "PTV Sports",
+  "country": "PK",
+  "region": "Asia",
+  "category": "Cricket",
+  "streamUrl": "",
+  "fallbackUrl": "",
+  "watchUrl": "https://sports.gov.pk/",
+  "status": "offline"
+  }","fallbackUrl":"","status":"offline"},
   {"name":"Geo Super","country":"PK","region":"Asia","category":"Cricket","streamUrl":"","fallbackUrl":"","status":"offline"},
   {"name":"A Sports HD","country":"PK","region":"Asia","category":"Cricket","streamUrl":"","fallbackUrl":"","status":"offline"},
   {"name":"Ten Sports PK","country":"PK","region":"Asia","category":"Cricket","streamUrl":"","fallbackUrl":"","status":"offline"},
