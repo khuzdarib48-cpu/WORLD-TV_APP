@@ -85,16 +85,54 @@
     });
 
     function playChannel(ch) {
-      const url = ch.streamUrl || ch.fallbackUrl || "";
-      playerWrap.style.display = "block";
-      if (!url || url.startsWith("YOUR_")) {
-        video.removeAttribute("src");
-        nowPlaying.textContent = `${FLAGS[ch.country] || ""} ${ch.name} — Stream URL abhi add karna baqi hai.`;
-        return;
-      }
+  const video = document.querySelector("video");
+  const urls = [ch.streamUrl, ch.fallbackUrl].filter(
+    (u) => u && !u.startsWith("YOUR_")
+  );
+
+  playerWrap.style.display = "block";
+  if (window._tvHls) {
+    window._tvHls.destroy();
+    window._tvHls = null;
+  }
+
+  if (!urls.length) {
+    video.removeAttribute("src");
+    nowPlaying.textContent = `${ch.name} کا لائیو لنک نہیں ہے`;
+    return;
+  }
+
+  let i = 0;
+  const tryNext = () => {
+    if (i >= urls.length) {
+      nowPlaying.textContent = `${ch.name} پلے نہیں ہو سکا`;
+      return;
+    }
+    const url = urls[i++];
+    nowPlaying.textContent = `لوڈ ہو رہا ہے: ${ch.name}`;
+
+    if (url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
+      const hls = new Hls({ enableWorker: true });
+      window._tvHls = hls;
+      hls.loadSource(url);
+      hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+      hls.on(Hls.Events.ERROR, (_, d) => {
+        if (d.fatal) {
+          hls.destroy();
+          window._tvHls = null;
+          tryNext();
+        }
+      });
+    } else {
       video.src = url;
       video.play().catch(() => {});
-      nowPlaying.textContent = `Playing: ${FLAGS[ch.country] || ""} ${ch.name} (${ch.category})`;
+      video.onerror = tryNext;
+    }
+  };
+
+  tryNext();
+    }
     }
 
     function render() {
