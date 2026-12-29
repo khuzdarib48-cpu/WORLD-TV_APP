@@ -324,48 +324,65 @@
 
     buildFilters();
     loadInitialChannels();
-  async function loadM3UChannels() {
-  const M3U_URL = "https://iptv-org.github.io/iptv/index.m3u";
-  try {
-    const res = await fetch(M3U_URL);
-    const text = await res.text();
-    const lines = text.split("\n");
-    const list = [];
-    let item = null;
+  async function loadWorldPlaylists() {
+  const sources = [
+    { country: "PK", countryName: "Pakistan", url: "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/pk.m3u" },
+    { country: "IN", countryName: "India", url: "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/in.m3u" },
+    { country: "SA", countryName: "Saudi Arabia", url: "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/sa.m3u" },
+    { country: "QA", countryName: "Qatar", url: "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/qa.m3u" },
+    { country: "US", countryName: "United States", url: "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/us.m3u" },
+    { country: "UK", countryName: "United Kingdom", url: "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk.m3u" },
+    { country: "AU", countryName: "Australia", url: "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/au.m3u" },
+    { country: "NZ", countryName: "New Zealand", url: "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/nz.m3u" }
+  ];
 
-    for (const raw of lines) {
-      const line = raw.trim();
-      if (line.startsWith("#EXTINF:")) {
-        const nameMatch = line.match(/,(.*)$/);
-        const logoMatch = line.match(/tv-logo="([^"]*)"/);
-        const groupMatch = line.match(/group-title="([^"]*)"/);
-        item = {
-          name: nameMatch ? nameMatch[1] : "",
-          logo: logoMatch ? logoMatch[1] : "",
-          category: groupMatch ? groupMatch[1] : "World",
-          country: "World",
-          stream: ""
-        };
-      } else if (item && line && !line.startsWith("#")) {
-        item.stream = line;
-        list.push(item);
-        item = null;
+  const customChannels = [
+    // { name: "PTV Sports", country: "Pakistan", category: "Cricket", streamUrl: "https://example.com/ptv.m3u8" }
+  ];
+
+  const allChannels = [...customChannels];
+
+  for (const src of sources) {
+    try {
+      const res = await fetch(src.url);
+      if (!res.ok) continue;
+
+      const text = await res.text();
+      const lines = text.split(/\r?\n/);
+      let currentName = "";
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+
+        if (line.startsWith("#EXTINF:")) {
+          const commaIdx = line.lastIndexOf(",");
+          currentName = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : `${src.countryName} Channel`;
+        } else if (!line.startsWith("#")) {
+          allChannels.push({
+            name: currentName || `${src.countryName} Channel`,
+            country: src.countryName,
+            category: "General",
+            streamUrl: line,
+            fallbackUrl: ""
+          });
+          currentName = "";
+        }
       }
+    } catch (e) {
+      console.error("Failed:", src.country, e);
     }
+  }
 
-    if (list.length && typeof channels !== "undefined") {
-      channels.length = 0;
-      channels.push(...list);
-    }
+  if (allChannels.length) {
+    channels = allChannels;
     if (typeof buildFilters === "function") buildFilters();
     if (typeof render === "function") render();
-  } catch (e) {
-    console.error("M3U load failed:", e);
   }
 }
-  
-  
-  loadM3UChannels();
+
+loadWorldPlaylists();
+
 
 
 
