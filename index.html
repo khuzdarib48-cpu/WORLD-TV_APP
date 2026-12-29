@@ -190,6 +190,30 @@ loadPkPlaylist();
     searchInput.addEventListener("input", renderChannels);
     regionFilter.addEventListener("change", renderChannels);
     renderChannels();
-  </script>
+  </script> <div id="custom-url-box" style="margin-top:16px;padding:12px;border:1px solid #334155;border-radius:8px;background:#111827;">
+  <label for="customUrlInput" style="display:block;margin-bottom:6px;">کسٹم چینل لنک (m3u8 / mp4)</label>
+  <input id="customUrlInput" type="url" placeholder="https://..." style="width:100%;padding:8px;margin-bottom:8px;border-radius:6px;border:1px solid #475569;background:#0b1120;color:#fff;" />
+  <button id="saveCustomUrlBtn" type="button" style="padding:8px 14px;border-radius:6px;border:none;background:#16a34a;color:#fff;">محفوظ اور پلے کریں</button>
+</div>
+<script>
+(function () {
+  const input = document.getElementById("customUrlInput");
+  const btn = document.getElementById("saveCustomUrlBtn");
+  const KEY = "worldtv_custom_url";
+  if (!input || !btn) return;
+  const saved = localStorage.getItem(KEY);
+  if (saved) input.value = saved;
+  btn.addEventListener("click", function () {
+    const url = input.value.trim();
+    if (!url) return;
+    localStorage.setItem(KEY, url);
+    const video = document.querySelector("video");
+    if (video) {
+      video.src = url;
+      video.play().catch(function () {});
+    }
+  });
+})();
+</script>
 </body>
 </html>
