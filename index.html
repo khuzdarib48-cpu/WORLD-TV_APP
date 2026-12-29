@@ -1,493 +1,272 @@
-<!DOCTYPE html>
-<html lang="ur" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>WORLD-TV APP</title>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#060913" />
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-  <style>
-    :root {
-      --bg: #060913;
-      --panel: rgba(15, 23, 42, 0.72);
-      --panel-strong: rgba(19, 30, 56, 0.92);
-      --border: rgba(148, 163, 184, 0.18);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #22d3ee;
-      --accent-2: #a855f7;
-      --live: #10b981;
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: "Noto Nastaliq Urdu", "Segoe UI", Tahoma, Arial, sans-serif;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 15% 10%, rgba(34, 211, 238, 0.16), transparent 38%),
-        radial-gradient(circle at 85% 0%, rgba(168, 85, 247, 0.18), transparent 42%),
-        linear-gradient(180deg, #050811 0%, #090f1d 55%, #060913 100%);
-      padding: env(safe-area-inset-top, 12px) 12px calc(env(safe-area-inset-bottom, 16px) + 20px);
-    }
-
-    .app {
-      max-width: 980px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px;
-      border-radius: 20px;
-      background: var(--panel);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-orb {
-      width: 14px;
-      height: 14px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, var(--accent), var(--live));
-      box-shadow: 0 0 16px var(--accent);
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.05rem;
-      letter-spacing: 0.05em;
-    }
-
-    .pill {
-      font-size: 0.78rem;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #6ee7b7;
-      font-weight: 600;
-    }
-
-    .stage {
-      position: sticky;
-      top: 8px;
-      z-index: 20;
-      border-radius: 24px;
-      overflow: hidden;
-      background: var(--panel-strong);
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(34, 211, 238, 0.25);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-    }
-
-    video {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      display: block;
-      background: #02040a;
-    }
-
-    .now-playing {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      background: linear-gradient(90deg, rgba(34, 211, 238, 0.08), rgba(168, 85, 247, 0.08));
-      border-top: 1px solid var(--border);
-      font-size: 0.9rem;
-    }
-
-    .now-title {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-weight: 600;
-    }
-
-    .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 12px;
-      border-radius: 20px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-    }
-
-    .search-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .search-input {
-      flex: 1;
-      padding: 11px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(2, 6, 23, 0.75);
-      color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    .search-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
-    }
-
-    .chips {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-    }
-    .chips::-webkit-scrollbar { display: none; }
-
-    .chip {
-      flex: 0 0 auto;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.85);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 0.84rem;
-      cursor: pointer;
-      transition: 0.2s ease;
-    }
-
-    .chip.active {
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.25), rgba(168, 85, 247, 0.25));
-      border-color: var(--accent);
-      box-shadow: 0 0 18px rgba(34, 211, 238, 0.22);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    @media (min-width: 720px) {
-      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-
-    .card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 13px;
-      border-radius: 18px;
-      background: linear-gradient(160deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.92));
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .card:hover { transform: translateY(-2px); border-color: rgba(34, 211, 238, 0.45); }
-
-    .card.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent), 0 12px 30px rgba(34, 211, 238, 0.2);
-    }
-
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .region-tag {
-      font-size: 0.74rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.15);
-      color: #e2e8f0;
-      font-weight: 600;
-    }
-
-    .fav-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 1.05rem;
-      cursor: pointer;
-      padding: 0 2px;
-    }
-    .fav-btn.saved { color: #fbbf24; }
-
-    .ch-name {
-      font-size: 0.92rem;
-      font-weight: 700;
-      line-height: 1.4;
-      word-break: break-word;
-    }
-
-    .ch-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .bars {
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 2px;
-      height: 12px;
-    }
-    .bars i {
-      display: block;
-      width: 3px;
-      border-radius: 2px;
-      background: var(--live);
-    }
-    .bars i:nth-child(1) { height: 5px; }
-    .bars i:nth-child(2) { height: 8px; }
-    .bars i:nth-child(3) { height: 12px; }
-
-    .status-note {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.88rem;
-      padding: 18px 8px;
-    }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-orb"></span>
-        <h1>WORLD-TV APP</h1>
-      </div>
-      <span class="pill" id="countPill">لوڈ ہو رہا ہے...</span>
-    </header>
-
-    <section class="stage">
-      <video id="player" controls playsinline autoplay></video>
-      <div class="now-playing">
-        <span class="now-title" id="nowTitle">کوئی چینل منتخب نہیں کیا گیا</span>
-        <span class="region-tag" id="nowRegion">لائیو</span>
-      </div>
-    </section>
-
-    <section class="controls">
-      <div class="search-row">
-        <input id="searchInput" class="search-input" type="search" placeholder="چینل تلاش کریں..." />
-      </div>
-      <div class="chips" id="regionChips"></div>
-    </section>
-
-    <main class="grid" id="channelGrid"></main>
-    <div class="status-note" id="statusNote"></div>
-  </div>
-
-  <script>
-    const REGIONS = [
-      { code: "ALL", label: "🌍 تمام" },
-      { code: "FAV", label: "⭐ پسندیدہ" },
-      { code: "PK",  label: "🇵🇰 پاکستان" },
-      { code: "IN",  label: "🇮🇳 بھارت" },
-      { code: "SA",  label: "🇸🇦 سعودی عرب" },
-      { code: "QA",  label: "🇶🇦 قطر" },
-      { code: "US",  label: "🇺🇸 امریکا" },
-      { code: "UK",  label: "🇬🇧 برطانیہ" },
-      { code: "AU",  label: "🇦🇺 آسٹریلیا" },
-      { code: "NZ",  label: "🇳🇿 نیوزی لینڈ" }
-    ];
-
-    const PLAYLISTS = {
-      PK: "https://iptv-org.github.io/iptv/countries/pk.m3u",
-      IN: "https://iptv-org.github.io/iptv/countries/in.m3u",
-      SA: "https://iptv-org.github.io/iptv/countries/sa.m3u",
-      QA: "https://iptv-org.github.io/iptv/countries/qa.m3u",
-      US: "https://iptv-org.github.io/iptv/countries/us.m3u",
-      UK: "https://iptv-org.github.io/iptv/countries/uk.m3u",
-      AU: "https://iptv-org.github.io/iptv/countries/au.m3u",
-      NZ: "https://iptv-org.github.io/iptv/countries/nz.m3u"
-    };
-
-    const player = document.getElementById("player");
-    const grid = document.getElementById("channelGrid");
-    const chipsEl = document.getElementById("regionChips");
-    const searchInput = document.getElementById("searchInput");
-    const nowTitle = document.getElementById("nowTitle");
-    const nowRegion = document.getElementById("nowRegion");
-    const countPill = document.getElementById("countPill");
-    const statusNote = document.getElementById("statusNote");
-
-    let channels = [];
-    let activeRegion = "ALL";
-    let activeUrl = "";
-    let hls = null;
-    let favorites = new Set(JSON.parse(localStorage.getItem("worldtv_favs") || "[]"));
-
-    function renderChips() {
-      chipsEl.innerHTML = "";
-      REGIONS.forEach(r => {
-        const btn = document.createElement("button");
-        btn.className = "chip" + (r.code === activeRegion ? " active" : "");
-        btn.textContent = r.label;
-        btn.onclick = () => {
-          activeRegion = r.code;
-          renderChips();
-          renderGrid();
-        };
-        chipsEl.appendChild(btn);
-      });
-    }
-
-    function parseM3U(text, region) {
-      const lines = text.split(/\r?\n/);
-      const list = [];
-      let currentName = "";
-
-      for (const raw of lines) {
-        const line = raw.trim();
-        if (!line) continue;
-        if (line.startsWith("#EXTINF:")) {
-          const commaIdx = line.lastIndexOf(",");
-          currentName = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : "چینل";
-        } else if (!line.startsWith("#")) {
-          if (line.startsWith("https://")) {
-            list.push({
-              id: `${region}|${line}`,
-              name: currentName || "اسٹریم",
-              region,
-              url: line
-            });
-          }
-          currentName = "";
-        }
-      }
-      return list;
-    }
-
-    function playChannel(ch) {
-      activeUrl = ch.url;
-      nowTitle.textContent = ch.name;
-      nowRegion.textContent = `${ch.region} • لائیو`;
-
-      if (hls) {
-        hls.destroy();
-        hls = null;
-      }
-
-      if (ch.url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
-        hls = new Hls({ enableWorker: true });
-        hls.loadSource(ch.url);
-        hls.attachMedia(player);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => player.play().catch(() => {}));
-      } else {
-        player.src = ch.url;
-        player.play().catch(() => {});
-      }
-      renderGrid();
-    }
-
-    function toggleFav(id, e) {
-      e.stopPropagation();
-      if (favorites.has(id)) favorites.delete(id);
-      else favorites.add(id);
-      localStorage.setItem("worldtv_favs", JSON.stringify([...favorites]));
-      renderGrid();
-    }
-
-    function renderGrid() {
-      const q = searchInput.value.trim().toLowerCase();
-      const filtered = channels.filter(ch => {
-        const regionOk =
-          activeRegion === "ALL" ||
-          (activeRegion === "FAV" ? favorites.has(ch.id) : ch.region === activeRegion);
-        const searchOk = !q || ch.name.toLowerCase().includes(q) || ch.region.toLowerCase().includes(q);
-        return regionOk && searchOk;
-      });
-
-      countPill.textContent = `${filtered.length} چینلز`;
-      grid.innerHTML = "";
-
-      if (!filtered.length) {
-        statusNote.textContent = "اس فلٹر میں کوئی چینل نہیں ملا۔";
-        return;
-      }
-      statusNote.textContent = "";
-
-      const frag = document.createDocumentFragment();
-      filtered.slice(0, 240).forEach(ch => {
-        const card = document.createElement("div");
-        card.className = "card" + (ch.url === activeUrl ? " active" : "");
-        card.onclick = () => playChannel(ch);
-
-        const isFav = favorites.has(ch.id);
-        card.innerHTML = `
-          <div class="card-top">
-            <span class="region-tag">${ch.region}</span>
-            <button class="fav-btn ${isFav ? "saved" : ""}" title="پسندیدہ">★</button>
-          </div>
-          <div class="ch-name">${escapeHtml(ch.name)}</div>
-          <div class="ch-meta">
-            <span>${ch.url === activeUrl ? "چل رہا ہے" : "فوری پلے"}</span>
-            <span class="bars"><i></i><i></i><i></i></span>
-          </div>
-        `;
-        card.querySelector(".fav-btn").onclick = (e) => toggleFav(ch.id, e);
-        frag.appendChild(card);
-      });
-      grid.appendChild(frag);
-    }
-
-    function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    }
-
-    async function loadWorldPlaylists() {
-      statusNote.textContent = "8 ممالک کی پلے لسٹس لوڈ ہو رہی ہیں...";
-      const entries = Object.entries(PLAYLISTS);
-      const results = await Promise.allSettled(
-        entries.map(async ([code, url]) => {
-          const res = await fetch(url);
-          if (!res.ok) throw new Error(code);
-          const text = await res.text();
-          return parseM3U(text, code);
-        })
-      );
-
-      const merged = [];
-      results.forEach(r => {
-        if (r.status === "fulfilled") merged.push(...r.value);
-      });
-
-      channels = merged;
-      renderGrid();
-      if (!channels.length) {
-        statusNote.textContent = "پلے لسٹس لوڈ نہیں ہو سکیں؛ نیٹ ورک یا سورس چیک کریں۔";
-      }
-    }
-
-    searchInput.addEventListener("input", renderGrid);
-    renderChips();
-    loadWorldPlaylists();
-  </script>
-</body>
-</html>
+[
+  {
+    "name": "PTV Sports",
+    "country": "PK",
+    "region": "Asia",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Geo Super",
+    "country": "PK",
+    "region": "Asia",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Star Sports 1 HD",
+    "country": "IN",
+    "region": "Asia",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Watan Sports",
+    "country": "AF",
+    "region": "Asia",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "SuperSport Cricket",
+    "country": "ZA",
+    "region": "Africa",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Sky Sports Cricket",
+    "country": "GB",
+    "region": "Europe",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Fox Cricket",
+    "country": "AU",
+    "region": "Oceania",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Sky Sport NZ 1",
+    "country": "NZ",
+    "region": "Oceania",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Willow Cricket",
+    "country": "US",
+    "region": "North America",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "SSC Sports 1",
+    "country": "SA",
+    "region": "Middle East",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "beIN Sports Cricket",
+    "country": "QA",
+    "region": "Middle East",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Abu Dhabi Sports Cricket",
+    "country": "AE",
+    "region": "Middle East",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Star Gold",
+    "country": "IN",
+    "region": "Asia",
+    "category": "Movies",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Zee Cinema",
+    "country": "IN",
+    "region": "Asia",
+    "category": "Movies",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Sony MAX",
+    "country": "IN",
+    "region": "Asia",
+    "category": "Movies",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Filmazia",
+    "country": "PK",
+    "region": "Asia",
+    "category": "Movies",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "MBC Action",
+    "country": "SA",
+    "region": "Middle East",
+    "category": "Movies",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Geo Entertainment",
+    "country": "PK",
+    "region": "Asia",
+    "category": "Drama",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "ARY Digital",
+    "country": "PK",
+    "region": "Asia",
+    "category": "Drama",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Hum TV",
+    "country": "PK",
+    "region": "Asia",
+    "category": "Drama",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Star Plus",
+    "country": "IN",
+    "region": "Asia",
+    "category": "Drama",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Sony Entertainment Television",
+    "country": "IN",
+    "region": "Asia",
+    "category": "Drama",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "TRT 1",
+    "country": "TR",
+    "region": "Europe/Asia",
+    "category": "Drama",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Tolo TV",
+    "country": "AF",
+    "region": "Asia",
+    "category": "Drama",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "9XM",
+    "country": "IN",
+    "region": "Asia",
+    "category": "Songs",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "MTV Beats",
+    "country": "IN",
+    "region": "Asia",
+    "category": "Songs",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "8XM",
+    "country": "PK",
+    "region": "Asia",
+    "category": "Songs",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Power Turk TV",
+    "country": "TR",
+    "region": "Europe/Asia",
+    "category": "Songs",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "IRIB Varzesh",
+    "country": "IR",
+    "region": "Middle East",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Oman Sports TV",
+    "country": "OM",
+    "region": "Middle East",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  }
+]
