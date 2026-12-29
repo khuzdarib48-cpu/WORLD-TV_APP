@@ -323,7 +323,47 @@
     };
 
     buildFilters();
-    loadInitialChannels();
+    loadInitialChannels();async function loadM3UChannels() {
+  const M3U_URL = "https://iptv-org.github.io/iptv/index.m3u";
+  try {
+    const res = await fetch(M3U_URL);
+    const text = await res.text();
+    const lines = text.split("\n");
+    const list = [];
+    let item = null;
+
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (line.startsWith("#EXTINF:")) {
+        const nameMatch = line.match(/,(.*)$/);
+        const logoMatch = line.match(/tvg-logo="([^"]*)"/);
+        const groupMatch = line.match(/group-title="([^"]*)"/);
+        item = {
+          name: nameMatch ? nameMatch[1].trim() : "Channel",
+          logo: logoMatch ? logoMatch[1] : "",
+          category: groupMatch ? groupMatch[1] : "General",
+          country: "World",
+          stream: ""
+        };
+      } else if (item && (line.startsWith("http://") || line.startsWith("https://"))) {
+        item.stream = line;
+        list.push(item);
+        item = null;
+      }
+    }
+
+    if (list.length && typeof channels !== "undefined" && Array.isArray(channels)) {
+      channels.length = 0;
+      channels.push(...list);
+    }
+    if (typeof buildFilters === "function") buildFilters();
+    if (typeof render === "function") render();
+  } catch (e) {
+    console.error("M3U load failed:", e);
+  }
+}
+loadM3UChannels();
+
   </script>
 </body>
 </html>
