@@ -5,179 +5,325 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WORLD-TV</title>
   <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
   <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #121c30;
+      --card: #182540;
+      --accent: #2563eb;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; }
-    .app-top { padding: 12px 14px; background: #1e293b; border-bottom: 1px solid #334155; }
-    .app-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app-top {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 12px 14px;
+      background: rgba(11, 18, 32, 0.96);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .app-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
     h1 { margin: 0; font-size: 19px; }
-    .clear-btn { padding: 6px 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #e2e8f0; cursor: pointer; font-size: 12px; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    input, select, button { padding: 8px 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; }
-    #catButtons { display: flex; flex-wrap: wrap; gap: 6px; }
-    button.active { background: #2563eb; border-color: #2563eb; }
-    #playerWrap { padding: 12px; background: #020617; display: none; }
-    video { width: 100%; max-height: 260px; background: #000; border-radius: 10px; }
-    #nowPlaying { margin-top: 8px; font-size: 14px; color: #93c5fd; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; padding: 12px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px; cursor: pointer; }
-    .card:hover { border-color: #3b82f6; }
-    .meta { font-size: 12px; color: #cbd5e1; margin-top: 6px; }
+
+    button, input, select {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    button { cursor: pointer; font-weight: 600; }
+    button.active { background: var(--accent); border-color: var(--accent); }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    #catButtons, #countryPills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    #catButtons button, #countryPills button {
+      white-space: nowrap;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    #playerWrap {
+      display: none;
+      margin: 12px 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    video {
+      width: 100%;
+      max-height: 260px;
+      background: #000;
+      display: block;
+    }
+
+    .now-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    #channelGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 10px;
+      padding: 14px;
+    }
+
+    .ch-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ch-name { font-size: 15px; font-weight: 700; }
+    .ch-meta { font-size: 12px; color: var(--muted); }
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
   </style>
 </head>
 <body>
   <div class="app-top" id="appTop">
     <div class="app-bar">
       <h1>WORLD-TV</h1>
-      <button id="toggleTop" class="clear-btn" type="button">Hide Top</button>
+      <button id="toggleTopBtn" type="button">Hide Top</button>
     </div>
     <div class="controls">
-      <input id="search" type="search" placeholder="Search channel..." />
-      <select id="countryFilter"><option value="ALL">All Countries</option></select>
-      <div id="catButtons"></div>
+      <input id="searchInput" type="search" placeholder="Search channel..." />
+      <select id="countrySelect"></select>
     </div>
+    <div id="catButtons"></div>
+    <div id="countryPills" style="margin-top:6px;"></div>
   </div>
 
   <div id="playerWrap">
-    <video id="video" controls autoplay playsinline></video>
-    <div id="nowPlaying"></div>
+    <video id="videoPlayer" controls playsinline></video>
+    <div class="now-bar">
+      <span id="nowPlaying">Ready</span>
+      <button id="closePlayerBtn" type="button">Close</button>
+    </div>
   </div>
 
-  <div id="grid" class="grid"></div>
+  <div id="channelGrid"></div>
 
   <script>
-    const FLAGS = {
-      PK: "🇵🇰", IN: "🇮🇳", AF: "🇦🇫", IR: "🇮🇷", TR: "🇹🇷", SA: "🇸🇦", AE: "🇦🇪",
-      QA: "🇶🇦", OM: "🇴🇲", KW: "🇰🇼", BH: "🇧🇭", EG: "🇪🇬", ZA: "🇿🇦", MA: "🇲🇦",
-      GB: "🇬🇧", DE: "🇩🇪", FR: "🇫🇷", US: "🇺🇸", CA: "🇨🇦", AU: "🇦🇺", NZ: "🇳🇿",
-      BD: "🇧🇩", LK: "🇱🇰", CN: "🇨🇳", JP: "🇯🇵", KR: "🇰🇷", BR: "🇧🇷", AR: "🇦🇷"
-    };
-    const CATEGORIES = ["ALL", "Cricket", "Movies", "Drama", "Songs"];
-    let channels = [], activeCat = "ALL";
+    const COUNTRIES = [
+      "All", "India", "Pakistan", "Afghanistan", "Iran", "Turkey",
+      "Saudi Arabia", "Qatar", "Oman", "Dubai", "United Kingdom",
+      "Africa", "Australia", "New Zealand", "America"
+    ];
+
+    const CATEGORIES = ["ALL", "Cricket", "Movies", "Dramas", "Music", "News"];
+    const STORAGE_KEY = "WORLD_TV_CHANNELS_V1";
+
+    let channels = [];
+    let activeCat = "ALL";
+    let activeCountry = "All";
 
     const appTop = document.getElementById("appTop");
-    const toggleTop = document.getElementById("toggleTop");
-    const grid = document.getElementById("grid");
-    const search = document.getElementById("search");
-    const countryFilter = document.getElementById("countryFilter");
+    const toggleTopBtn = document.getElementById("toggleTopBtn");
+    const searchInput = document.getElementById("searchInput");
+    const countrySelect = document.getElementById("countrySelect");
     const catButtons = document.getElementById("catButtons");
+    const countryPills = document.getElementById("countryPills");
+    const channelGrid = document.getElementById("channelGrid");
     const playerWrap = document.getElementById("playerWrap");
-    const video = document.getElementById("video");
+    const video = document.getElementById("videoPlayer");
     const nowPlaying = document.getElementById("nowPlaying");
 
-    toggleTop.onclick = () => {
-      const hidden = appTop.style.display === "none";
-      appTop.style.display = hidden ? "block" : "none";
-      toggleTop.textContent = hidden ? "Hide Top" : "Show Top";
-    };
-
-    CATEGORIES.forEach(cat => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = cat;
-      if (cat === activeCat) btn.classList.add("active");
-      btn.onclick = () => {
-        activeCat = cat;
-        [...catButtons.children].forEach(b => b.classList.toggle("active", b === btn));
-        render();
-      };
-      catButtons.appendChild(btn);
-    });
-
     function playChannel(ch) {
-  const video = document.querySelector("video");
-  const urls = [ch.streamUrl, ch.fallbackUrl].filter(
-    (u) => u && !u.startsWith("YOUR_")
-  );
+      const urls = [ch.streamUrl, ch.fallbackUrl].filter(u => u && u.trim());
+      playerWrap.style.display = "block";
 
-  playerWrap.style.display = "block";
-  if (window._tvHls) {
-    window._tvHls.destroy();
-    window._tvHls = null;
-  }
+      if (window._tvHls) {
+        window._tvHls.destroy();
+        window._tvHls = null;
+      }
+      video.onerror = null;
 
-  if (!urls.length) {
-    video.removeAttribute("src");
-    nowPlaying.textContent = `${ch.name} کا لائیو لنک نہیں ہے`;
-    return;
-  }
+      if (!urls.length) {
+        video.removeAttribute("src");
+        nowPlaying.textContent = `${ch.name} — ابھی لنک شامل نہیں`;
+        return;
+      }
 
-  let i = 0;
-  const tryNext = () => {
-    if (i >= urls.length) {
-      nowPlaying.textContent = `${ch.name} پلے نہیں ہو سکا`;
-      return;
-    }
-    const url = urls[i++];
-    nowPlaying.textContent = `لوڈ ہو رہا ہے: ${ch.name}`;
-
-    if (url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
-      const hls = new Hls({ enableWorker: true });
-      window._tvHls = hls;
-      hls.loadSource(url);
-      hls.attachMedia(video);
-      hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-      hls.on(Hls.Events.ERROR, (_, d) => {
-        if (d.fatal) {
-          hls.destroy();
-          window._tvHls = null;
-          tryNext();
+      let i = 0;
+      const tryNext = () => {
+        if (i >= urls.length) {
+          nowPlaying.textContent = `${ch.name} — پلے نہیں ہو سکا`;
+          return;
         }
-      });
-    } else {
-      video.src = url;
-      video.play().catch(() => {});
-      video.onerror = tryNext;
-    }
-  };
+        const url = urls[i++].trim();
+        nowPlaying.textContent = `لوڈ ہو رہا ہے: ${ch.name}`;
 
-  tryNext();
+        if (url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
+          const hls = new Hls({ enableWorker: true });
+          window._tvHls = hls;
+          hls.loadSource(url);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+          hls.on(Hls.Events.ERROR, (_, data) => {
+            if (data.fatal) {
+              hls.destroy();
+              window._tvHls = null;
+              tryNext();
+            }
+          });
+        } else {
+          video.src = url;
+          video.play().catch(() => {});
+          video.onerror = tryNext;
+        }
+      };
+
+      tryNext();
     }
+
+    function buildFilters() {
+      countrySelect.innerHTML = COUNTRIES.map(c => `<option value="${c}">${c}</option>`).join("");
+      countrySelect.value = activeCountry;
+
+      catButtons.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = cat;
+        if (cat === activeCat) btn.classList.add("active");
+        btn.onclick = () => { activeCat = cat; buildFilters(); render(); };
+        catButtons.appendChild(btn);
+      });
+
+      countryPills.innerHTML = "";
+      COUNTRIES.forEach(c => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = c;
+        if (c === activeCountry) btn.classList.add("active");
+        btn.onclick = () => { activeCountry = c; countrySelect.value = c; buildFilters(); render(); };
+        countryPills.appendChild(btn);
+      });
     }
 
     function render() {
-      const q = search.value.trim().toLowerCase();
-      const c = countryFilter.value;
-      const list = channels.filter(ch =>
-        (activeCat === "ALL" || ch.category === activeCat) &&
-        (c === "ALL" || ch.country === c) &&
-        (!q || ch.name.toLowerCase().includes(q) || (ch.country || "").toLowerCase().includes(q))
-      );
-      grid.innerHTML = list.map((ch, i) => `
-        <div class="card" data-i="${i}">
-          <div><strong>${FLAGS[ch.country] || "🌍"} ${ch.name}</strong></div>
-          <div class="meta">${ch.country || ""} • ${ch.category || ""}</div>
-        </div>
-      `).join("") || `<p style="padding:12px">Koi channel nahi mila.</p>`;
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = channels.filter(ch => {
+        const matchCat = activeCat === "ALL" || ch.category === activeCat;
+        const matchCountry = activeCountry === "All" || ch.country === activeCountry;
+        const matchQ = !q || ch.name.toLowerCase().includes(q) || (ch.country || "").toLowerCase().includes(q);
+        return matchCat && matchCountry && matchQ;
+      });
 
-      [...grid.querySelectorAll(".card")].forEach(card => {
-        card.onclick = () => playChannel(list[Number(card.dataset.i)]);
+      channelGrid.innerHTML = "";
+      if (!filtered.length) {
+        channelGrid.innerHTML = `<div class="empty-state">ڈھانچہ تیار ہے۔ اگلے مرحلے میں چینلز کی لسٹ شامل ہوگی۔</div>`;
+        return;
+      }
+
+      filtered.forEach(ch => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "ch-card";
+        card.innerHTML = `
+          <div class="ch-name">${ch.name}</div>
+          <div class="ch-meta">${ch.country || ""} • ${ch.category || ""}</div>
+        `;
+        card.onclick = () => playChannel(ch);
+        channelGrid.appendChild(card);
       });
     }
 
-    fetch("./channels.json")
-      .then(r => r.json())
-      .then(data => {
-        channels = Array.isArray(data) ? data : [];
-        const countries = [...new Set(channels.map(x => x.country).filter(Boolean))].sort();
-        countries.forEach(code => {
-          const opt = document.createElement("option");
-          opt.value = code;
-          opt.textContent = `${FLAGS[code] || ""} ${code}`;
-          countryFilter.appendChild(opt);
-        });
-        render();
-      })
-      .catch(() => {
-        grid.innerHTML = `<p style="padding:12px">channels.json load nahi ho saki.</p>`;
-      });
+    async function loadInitialChannels() {
+      try {
+        const res = await fetch("channels.json", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) {
+            channels = data;
+            render();
+            return;
+          }
+        }
+      } catch (_) {}
 
-    search.oninput = render;
-    countryFilter.onchange = render;
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) channels = parsed;
+        }
+      } catch (_) {}
 
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      render();
     }
+
+    searchInput.oninput = render;
+    countrySelect.onchange = () => { activeCountry = countrySelect.value; buildFilters(); render(); };
+
+    toggleTopBtn.onclick = () => {
+      const hidden = appTop.style.display === "none";
+      appTop.style.display = hidden ? "" : "none";
+      toggleTopBtn.textContent = hidden ? "Hide Top" : "Show Top";
+    };
+
+    document.getElementById("closePlayerBtn").onclick = () => {
+      video.pause();
+      playerWrap.style.display = "none";
+    };
+
+    buildFilters();
+    loadInitialChannels();
   </script>
 </body>
 </html>
