@@ -5,7 +5,7 @@
   { "name": "Ten Sports Pakistan", "country": "Pakistan", "region": "Asia", "category": "Cricket", "streamUrl": "", "fallbackUrl": "" },
   { "name": "PTV National", "country": "Pakistan", "region": "Asia", "category": "Dramas", "streamUrl": "", "fallbackUrl": "" },
   { "name": "PTV Home", "country": "Pakistan", "region": "Asia", "category": "Dramas", "streamUrl": "", "fallbackUrl": "" },
-  { "name": "PTV World", "country": "Pakistan", "region": "Asia", "category": "News", "streamUrl": "", "fallbackUrl": "" },
+  { "name": "PTV World", "country": "Pakistan", "region": "Asia", "category": "News", "streamUrl":"https://sscsott.com/7news/live/index.m3u8"", "fallbackUrl": "" },
   { "name": "Hum TV", "country": "Pakistan", "region": "Asia", "category": "Dramas", "streamUrl": "", "fallbackUrl": "" },
   { "name": "Hum Sitaray", "country": "Pakistan", "region": "Asia", "category": "Dramas", "streamUrl": "", "fallbackUrl": "" },
   { "name": "Hum Masala", "country": "Pakistan", "region": "Asia", "category": "Dramas", "streamUrl": "", "fallbackUrl": "" },
