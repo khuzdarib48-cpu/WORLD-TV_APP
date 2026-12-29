@@ -1,0 +1,272 @@
+[
+  {
+    "name": "PTV Sports",
+    "country": "PK",
+    "region": "Asia",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Geo Super",
+    "country": "PK",
+    "region": "Asia",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Star Sports 1 HD",
+    "country": "IN",
+    "region": "Asia",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Watan Sports",
+    "country": "AF",
+    "region": "Asia",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "SuperSport Cricket",
+    "country": "ZA",
+    "region": "Africa",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Sky Sports Cricket",
+    "country": "GB",
+    "region": "Europe",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Fox Cricket",
+    "country": "AU",
+    "region": "Oceania",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Sky Sport NZ 1",
+    "country": "NZ",
+    "region": "Oceania",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Willow Cricket",
+    "country": "US",
+    "region": "North America",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "SSC Sports 1",
+    "country": "SA",
+    "region": "Middle East",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "beIN Sports Cricket",
+    "country": "QA",
+    "region": "Middle East",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Abu Dhabi Sports Cricket",
+    "country": "AE",
+    "region": "Middle East",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Star Gold",
+    "country": "IN",
+    "region": "Asia",
+    "category": "Movies",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Zee Cinema",
+    "country": "IN",
+    "region": "Asia",
+    "category": "Movies",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Sony MAX",
+    "country": "IN",
+    "region": "Asia",
+    "category": "Movies",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Filmazia",
+    "country": "PK",
+    "region": "Asia",
+    "category": "Movies",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "MBC Action",
+    "country": "SA",
+    "region": "Middle East",
+    "category": "Movies",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Geo Entertainment",
+    "country": "PK",
+    "region": "Asia",
+    "category": "Drama",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "ARY Digital",
+    "country": "PK",
+    "region": "Asia",
+    "category": "Drama",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Hum TV",
+    "country": "PK",
+    "region": "Asia",
+    "category": "Drama",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Star Plus",
+    "country": "IN",
+    "region": "Asia",
+    "category": "Drama",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Sony Entertainment Television",
+    "country": "IN",
+    "region": "Asia",
+    "category": "Drama",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "TRT 1",
+    "country": "TR",
+    "region": "Europe/Asia",
+    "category": "Drama",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Tolo TV",
+    "country": "AF",
+    "region": "Asia",
+    "category": "Drama",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "9XM",
+    "country": "IN",
+    "region": "Asia",
+    "category": "Songs",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "MTV Beats",
+    "country": "IN",
+    "region": "Asia",
+    "category": "Songs",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "8XM",
+    "country": "PK",
+    "region": "Asia",
+    "category": "Songs",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Power Turk TV",
+    "country": "TR",
+    "region": "Europe/Asia",
+    "category": "Songs",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "IRIB Varzesh",
+    "country": "IR",
+    "region": "Middle East",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  },
+  {
+    "name": "Oman Sports TV",
+    "country": "OM",
+    "region": "Middle East",
+    "category": "Cricket",
+    "streamUrl": "YOUR_VERIFIED_STREAM_URL",
+    "fallbackUrl": "YOUR_BACKUP_URL",
+    "status": "live"
+  }
+]
