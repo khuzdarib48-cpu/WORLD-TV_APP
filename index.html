@@ -76,19 +76,9 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .tab span {
-      font-size: 13px;
-      line-height: 1.1;
-    }
-    .tab.active {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-    }
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 10px 12px 32px;
-    }
+    .tab span { font-size: 13px; line-height: 1.1; }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 10px 12px 32px; }
     .notice {
       background: var(--card);
       border: 1px solid var(--border);
@@ -99,19 +89,8 @@
       color: var(--muted);
       text-align: center;
     }
-    .section-title {
-      font-size: 18px;
-      font-weight: 800;
-      margin: 10px 0 8px;
-      letter-spacing: 0.1px;
-    }
-    .chips {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 5px;
-      scrollbar-width: none;
-    }
+    .section-title { font-size: 18px; font-weight: 800; margin: 10px 0 8px; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
       background: var(--card);
@@ -124,100 +103,48 @@
       cursor: pointer;
       color: var(--text);
     }
-    .chip.active {
-      background: #e8ecff;
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-    .group-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      margin: 18px 0 9px;
-    }
-    .group-title {
-      font-size: 20px;
-      font-weight: 800;
-      margin: 0;
-      line-height: 1.15;
-    }
-    .group-sub {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin-top: 2px;
-      font-weight: 600;
-    }
-    .see-all {
-      background: none;
-      border: none;
-      color: var(--accent);
-      font-size: 14.5px;
-      font-weight: 800;
-      cursor: pointer;
-      padding: 2px 4px;
-    }
-    .strip-row {
-      display: flex;
-      gap: 9px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-    }
+    .chip.active { background: #e8ecff; color: var(--accent); border-color: var(--accent); }
+    .group-header { display: flex; justify-content: space-between; align-items: flex-end; margin: 18px 0 9px; }
+    .group-title { font-size: 20px; font-weight: 800; margin: 0; line-height: 1.15; }
+    .group-sub { font-size: 13.5px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+    .see-all { background: none; border: none; color: var(--accent); font-size: 14.5px; font-weight: 800; cursor: pointer; padding: 2px 4px; }
+    .strip-row { display: flex; gap: 9px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .strip-row::-webkit-scrollbar { display: none; }
-    .row-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 9px;
-    }
-    @media (min-width: 680px) {
-      .row-grid {
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-        gap: 11px;
-      }
-    }
+    .row-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    @media (min-width: 680px) { .row-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 11px; } }
 
-    /* LIVE TV Cards: Real channel image on top, bold name below */
-    .strip-row .tv-card { flex: 0 0 134px; }
+    /* Screenshot-style White Channel Logo Cards */
+    .strip-row .tv-card { flex: 0 0 132px; }
     .tv-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 11px;
+      background: #ffffff;
+      border: 1px solid #d5dbe7;
+      border-radius: 10px;
       overflow: hidden;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 2px 7px rgba(27, 31, 42, 0.05);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
     }
     .tv-thumb {
       position: relative;
-      height: 92px;
+      height: 102px;
       background: #ffffff;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      border-bottom: 1px solid #eef1f6;
+      padding: 8px;
     }
-    .tv-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 6px;
-      display: block;
-    }
-    .tv-thumb img.is-fallback {
-      object-fit: cover;
-      padding: 0;
-    }
+    .tv-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+    .tv-thumb img.is-fallback { width: 100%; height: 100%; object-fit: cover; padding: 0; border-radius: 6px; }
     .state-tag {
       position: absolute;
-      top: 6px;
-      right: 6px;
-      font-size: 9.5px;
+      top: 5px;
+      right: 5px;
+      font-size: 9px;
       font-weight: 800;
       letter-spacing: 0.3px;
-      padding: 2px 6px;
+      padding: 2px 5px;
       border-radius: 999px;
       line-height: 1.1;
       text-transform: uppercase;
@@ -229,8 +156,9 @@
       font-size: 12.5px;
       font-weight: 700;
       text-align: center;
-      color: var(--text);
-      background: var(--card);
+      color: #1f2937;
+      background: #ffffff;
+      border-top: 1px solid #eef1f6;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -249,197 +177,44 @@
       min-height: 156px;
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
     }
-    .league-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 12.5px;
-      font-weight: 800;
-    }
-    .league-badge {
-      background: rgba(255, 255, 255, 0.24);
-      padding: 4px 10px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-    .league-live {
-      background: #ef4444;
-      color: #fff;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .league-teams {
-      margin: 14px 0 10px;
-      font-size: 18px;
-      font-weight: 900;
-      line-height: 1.25;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
-    }
-    .league-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13.5px;
-      font-weight: 700;
-      opacity: 0.98;
-    }
-    .pick-btn {
-      background: #ffffff;
-      color: #111827;
-      border: none;
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
+    .league-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800; }
+    .league-badge { background: rgba(255, 255, 255, 0.24); padding: 4px 10px; border-radius: 999px; text-transform: uppercase; }
+    .league-live { background: #ef4444; color: #fff; padding: 4px 10px; border-radius: 999px; }
+    .league-teams { margin: 14px 0 10px; font-size: 18px; font-weight: 900; line-height: 1.25; }
+    .league-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 700; }
+    .pick-btn { background: #ffffff; color: #111827; border: none; border-radius: 999px; padding: 6px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
 
     /* Channel Picker Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 1200;
-      background: rgba(15, 23, 42, 0.62);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 1200; background: rgba(15, 23, 42, 0.62); display: none; align-items: center; justify-content: center; padding: 14px; }
     .modal-backdrop.show { display: flex; }
-    .modal-box {
-      width: min(460px, 100%);
-      max-height: 78vh;
-      background: var(--card);
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    }
-    .modal-head {
-      padding: 13px 15px;
-      background: var(--accent);
-      color: #fff;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 800;
-      font-size: 15px;
-    }
-    .modal-list {
-      padding: 10px;
-      overflow-y: auto;
-      display: grid;
-      gap: 8px;
-    }
-    .pick-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: #f8f9fc;
-      cursor: pointer;
-      text-align: left;
-    }
+    .modal-box { width: min(460px, 100%); max-height: 78vh; background: var(--card); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+    .modal-head { padding: 13px 15px; background: var(--accent); color: #fff; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 15px; }
+    .modal-list { padding: 10px; overflow-y: auto; display: grid; gap: 8px; }
+    .pick-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; background: #f8f9fc; cursor: pointer; text-align: left; }
     .pick-row strong { font-size: 14px; color: var(--text); }
     .pick-row span { font-size: 12px; color: var(--muted); }
 
-    /* Draggable / Floating Video Player */
+    /* Draggable Floating Player */
     .player-wrap {
-      position: fixed;
-      left: 10px;
-      bottom: 12px;
-      width: min(400px, calc(100vw - 20px));
-      z-index: 999;
-      background: #0d1017;
-      color: #fff;
-      border-radius: 12px;
-      padding: 8px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      display: none;
-      touch-action: none;
-      user-select: none;
+      position: fixed; left: 10px; bottom: 12px; width: min(400px, calc(100vw - 20px)); z-index: 999;
+      background: #0d1017; color: #fff; border-radius: 12px; padding: 8px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.14);
+      display: none; touch-action: none; user-select: none;
     }
     .player-wrap.show { display: block; }
     .player-wrap.dragging { border-color: rgba(120, 145, 255, 0.75); }
     .player-wrap.mini { width: min(250px, calc(100vw - 20px)); padding: 6px; }
     .player-wrap.mini video { max-height: 130px; }
-    .player-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      gap: 8px;
-      cursor: grab;
-      padding: 4px 6px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.07);
-    }
-    .player-bar:active { cursor: grabbing; }
-    .player-title {
-      font-size: 13px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .player-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; cursor: grab; padding: 4px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.07); }
+    .player-title { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .player-actions { display: flex; gap: 5px; flex-shrink: 0; }
-    .player-actions button {
-      background: rgba(255, 255, 255, 0.15);
-      color: #fff;
-      border: none;
-      border-radius: 5px;
-      padding: 3px 8px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .video-stage {
-      position: relative;
-      border-radius: 7px;
-      overflow: hidden;
-      background: #000;
-      cursor: grab;
-      touch-action: none;
-    }
-    .video-stage:active { cursor: grabbing; }
-    .player-status {
-      font-size: 11.5px;
-      color: #cbd5e1;
-      margin-top: 5px;
-      min-height: 14px;
-    }
-    video {
-      width: 100%;
-      max-height: 230px;
-      border-radius: 7px;
-      background: #000;
-      display: block;
-    }
-    .search-box {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      margin-bottom: 10px;
-      font-size: 14.5px;
-      display: none;
-      background: var(--card);
-    }
+    .player-actions button { background: rgba(255, 255, 255, 0.15); color: #fff; border: none; border-radius: 5px; padding: 3px 8px; font-size: 12px; cursor: pointer; }
+    .video-stage { position: relative; border-radius: 7px; overflow: hidden; background: #000; cursor: grab; touch-action: none; }
+    .player-status { font-size: 11.5px; color: #cbd5e1; margin-top: 5px; min-height: 14px; }
+    video { width: 100%; max-height: 230px; border-radius: 7px; background: #000; display: block; }
+    .search-box { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 10px; font-size: 14.5px; display: none; background: var(--card); }
     .search-box.show { display: block; }
-    .empty-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 20px 14px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.5;
-    }
+    .empty-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px 14px; text-align: center; color: var(--muted); font-size: 14px; }
   </style>
 </head>
 <body>
@@ -499,15 +274,24 @@
     const categories = ["Sports", "Entertainment", "Music", "News", "General", "Radio"];
 
     const LOGO_MAP = {
-      "geo news": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Geo_News_logo.svg/320px-Geo_News_logo.svg.png",
-      "ary news": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/ARY_News_logo.svg/320px-ARY_News_logo.svg.png",
-      "ary digital": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/ARY_Digital_logo.svg/320px-ARY_Digital_logo.svg.png",
-      "dunya news": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Dunya_News_logo.svg/320px-Dunya_News_logo.svg.png",
-      "hum news": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Hum_News_logo.svg/320px-Hum_News_logo.svg.png",
-      "a sports": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/A_Sports_logo.svg/320px-A_Sports_logo.svg.png",
-      "press tv": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Press_TV_logo.svg/320px-Press_TV_logo.svg.png",
-      "ndtv 24x7": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/NDTV_24x7_logo.svg/320px-NDTV_24x7_logo.svg.png",
-      "ndtv india": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/NDTV_India_logo.svg/320px-NDTV_India_logo.svg.png"
+      "8xm": "https://upload.wikimedia.org/wikipedia/en/thumb/5/5b/8XM_logo.png/240px-8XM_logo.png",
+      "92 news": "https://upload.wikimedia.org/wikipedia/en/thumb/2/2b/92_News_HD_logo.png/240px-92_News_HD_logo.png",
+      "a plus": "https://upload.wikimedia.org/wikipedia/en/thumb/9/9c/A-Plus_TV_logo.png/240px-A-Plus_TV_logo.png",
+      "a sports": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/A_Sports_logo.svg/240px-A_Sports_logo.svg.png",
+      "aaj news": "https://upload.wikimedia.org/wikipedia/en/thumb/7/7d/Aaj_News_logo.png/240px-Aaj_News_logo.png",
+      "abb takk": "https://upload.wikimedia.org/wikipedia/en/thumb/4/41/Abb_Takk_News_logo.png/240px-Abb_Takk_News_logo.png",
+      "ary digital": "https://upload.wikimedia.org/wikipedia/en/thumb/3/3a/ARY_Digital_logo.svg/240px-ARY_Digital_logo.svg.png",
+      "ary musik": "https://upload.wikimedia.org/wikipedia/en/thumb/c/c8/ARY_Musik_logo.png/240px-ARY_Musik_logo.png",
+      "ary news": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/ARY_News_logo.svg/240px-ARY_News_logo.svg.png",
+      "ary qtv": "https://upload.wikimedia.org/wikipedia/en/thumb/2/26/ARY_Qtv_logo.png/240px-ARY_Qtv_logo.png",
+      "ary zindagi": "https://upload.wikimedia.org/wikipedia/en/thumb/d/d6/ARY_Zindagi_logo.png/240px-ARY_Zindagi_logo.png",
+      "bol news": "https://upload.wikimedia.org/wikipedia/en/thumb/a/a7/BOL_News_logo.png/240px-BOL_News_logo.png",
+      "geo news": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Geo_News_logo.svg/240px-Geo_News_logo.svg.png",
+      "dunya news": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Dunya_News_logo.svg/240px-Dunya_News_logo.svg.png",
+      "hum news": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Hum_News_logo.svg/240px-Hum_News_logo.svg.png",
+      "press tv": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Press_TV_logo.svg/240px-Press_TV_logo.svg.png",
+      "ndtv 24x7": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/NDTV_24x7_logo.svg/240px-NDTV_24x7_logo.svg.png",
+      "ndtv india": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/NDTV_India_logo.svg/240px-NDTV_India_logo.svg.png"
     };
 
     const LEAGUE_GRADIENTS = {
@@ -549,23 +333,12 @@
     }
 
     function buildChannelArtwork(ch) {
-      const palettes = [
-        ["#0f172a", "#1e3a8a", "#60a5fa"],
-        ["#3b0764", "#7e22ce", "#e879f9"],
-        ["#064e3b", "#047857", "#34d399"],
-        ["#7c2d12", "#c2410c", "#fbbf24"],
-        ["#1e293b", "#475569", "#cbd5e1"]
-      ];
       const cleanName = (ch.name || "TV").replace(/\s*\(.*?\)\s*/g, "").trim();
-      let hash = 0;
-      for (let i = 0; i < cleanName.length; i++) hash = (hash * 31 + cleanName.charCodeAt(i)) >>> 0;
-      const [c1, c2, accent] = palettes[hash % palettes.length];
-      const shortMark = cleanName.split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase().replace(/[<>&"]/g, "") || "TV";
+      const mark = cleanName.split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase().replace(/[<>&"]/g, "") || "TV";
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="160" viewBox="0 0 260 160">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
-        <rect width="260" height="160" fill="url(#g)"/>
-        <rect x="64" y="28" width="132" height="104" rx="22" fill="rgba(255,255,255,0.12)" stroke="${accent}" stroke-width="2.5"/>
-        <text x="130" y="95" text-anchor="middle" font-family="Arial,sans-serif" font-size="40" font-weight="900" fill="#fff">${shortMark}</text>
+        <rect width="260" height="160" fill="#f8fafc"/>
+        <rect x="64" y="28" width="132" height="104" rx="18" fill="#eef2ff" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="130" y="95" text-anchor="middle" font-family="Arial,sans-serif" font-size="38" font-weight="900" fill="#1e3a8a">${mark}</text>
       </svg>`;
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
@@ -737,10 +510,8 @@
       const listEl = document.getElementById("pickerList");
       document.getElementById("pickerTitle").textContent = `${ev.league} — Channels`;
       listEl.innerHTML = "";
-
       const sportsCh = state.channels.filter(c => /sport|cricket|ten|ptv|sony|star|geo|a sports/i.test(`${c.name} ${c.category}`));
       const pool = sportsCh.length ? sportsCh : state.channels;
-
       if (!pool.length) {
         listEl.innerHTML = `<div class="empty-box">No channels available in channels.json.</div>`;
       } else {
@@ -873,11 +644,7 @@
           img.alt = ch.name;
           if (ch.logo) {
             img.src = ch.logo;
-            img.onerror = () => {
-              img.onerror = null;
-              img.classList.add("is-fallback");
-              img.src = fallbackArt;
-            };
+            img.onerror = () => { img.onerror = null; img.classList.add("is-fallback"); img.src = fallbackArt; };
           } else {
             img.classList.add("is-fallback");
             img.src = fallbackArt;
