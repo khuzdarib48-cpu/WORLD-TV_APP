@@ -1,20 +1,44 @@
-const CACHE_NAME = "world-tv-clean-v36";
-
-self.addEventListener("install", () => {
-  self.skipWaiting();
-});
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  event.respondWith(
-    fetch(event.request, { cache: "no-store" }).catch(() => caches.match(event.request))
-  );
-});
+[
+  {
+    "name": "India Channel 1",
+    "country": "India",
+    "type": "tv",
+    "cat": "NEWS",
+    "url": "https://example.com/india1.m3u8"
+  },
+  {
+    "name": "India Channel 2",
+    "country": "India",
+    "type": "tv",
+    "cat": "MOVIES",
+    "url": "https://example.com/india2.m3u8"
+  },
+  {
+    "name": "Pakistan Channel 1",
+    "country": "Pakistan",
+    "type": "tv",
+    "cat": "NEWS",
+    "url": "https://example.com/pak1.m3u8"
+  },
+  {
+    "name": "Sri Lanka Channel 1",
+    "country": "Sri Lanka",
+    "type": "tv",
+    "cat": "ENTERTAINMENT",
+    "url": "https://example.com/sl1.m3u8"
+  },
+  {
+    "name": "Bangladesh Channel 1",
+    "country": "Bangladesh",
+    "type": "tv",
+    "cat": "NEWS",
+    "url": "https://example.com/bd1.m3u8"
+  },
+  {
+    "name": "Global Radio 1",
+    "country": "Pakistan",
+    "type": "radio",
+    "cat": "RADIO",
+    "url": "https://example.com/radio1.m3u8"
+  }
+]
