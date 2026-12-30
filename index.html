@@ -1,426 +1,136 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ur" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#2563eb" />
-  <title>WORLD-TV</title>
+  <title>WORLD TV APP</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-  <style>
-    :root {
-      --bg: #f3f4f6;
-      --surface: #ffffff;
-      --surface-2: #eef2ff;
-      --text: #1c2026;
-      --muted: #6b7280;
-      --accent: #2563eb;
-      --border: #d8dee9;
-      --live: #e11d48;
-      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-    }
-    body.dark {
-      --bg: #0f131a;
-      --surface: #171c26;
-      --surface-2: #222a3a;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #3b82f6;
-      --border: #2a3242;
-      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 300px; }
-
-    .topbar {
-      position: sticky; top: 0; z-index: 30;
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--surface); padding: 12px 14px; border-bottom: 1px solid var(--border);
-    }
-    .brand { font-size: 18px; font-weight: 800; }
-    .theme-btn {
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-
-    .tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      background: var(--surface); border-bottom: 1px solid var(--border);
-    }
-    .tab {
-      padding: 11px 4px; text-align: center; font-size: 12px; font-weight: 800;
-      color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer;
-    }
-    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-
-    .controls { display: flex; gap: 8px; padding: 12px 14px 4px; }
-    .controls input, .controls select {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px; font-size: 14px; color: var(--text);
-    }
-    .controls input { flex: 1; }
-
-    .section { padding: 12px 14px; }
-    .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
-    .section-title { font-size: 18px; font-weight: 800; }
-    .see-all { background: none; border: none; color: var(--accent); font-size: 13px; font-weight: 700; cursor: pointer; }
-
-    .h-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
-    .grid-all { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .ch-card {
-      flex: 0 0 154px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px; box-shadow: var(--shadow);
-      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
-    }
-    .grid-all .ch-card { flex: unset; }
-    .ch-logo {
-      height: 64px; border-radius: 8px; background: var(--surface-2);
-      border: 1px solid var(--border); display: grid; place-items: center;
-      font-weight: 900; font-size: 14px; color: var(--accent); text-align: center; padding: 6px;
-    }
-    .ch-title { font-size: 13px; font-weight: 800; line-height: 1.25; }
-    .ch-sub { font-size: 11px; color: var(--muted); }
-    .ch-actions { display: flex; gap: 6px; }
-    .btn-watch {
-      flex: 1; background: var(--accent); color: #fff; border: none;
-      border-radius: 8px; padding: 7px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .btn-fav {
-      width: 32px; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; font-size: 13px; cursor: pointer;
-    }
-    .hidden { display: none; }
-
-    .player-sheet {
-      position: fixed; left: 10px; bottom: 10px; width: calc(100% - 20px); max-width: 520px;
-      z-index: 40; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; overflow: hidden; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-    }
-    .player-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 12px; background: #0d1320; color: #fff;
-    }
-    .pill-live { background: var(--live); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
-    .player-title { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .p-btn {
-      border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12);
-      color: #fff; border-radius: 8px; padding: 4px 9px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .player-stage { position: relative; aspect-ratio: 16 / 9; background: #090d14; }
-    .player-stage video { width: 100%; height: 100%; object-fit: contain; display: block; background: #090d14; }
-    .player-placeholder {
-      position: absolute; inset: 0; padding: 16px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; gap: 6px; background: #0b0f17; color: #f9fafb;
-    }
-    .player-foot {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 12px; font-size: 12px; color: var(--muted); background: var(--surface);
-    }
-  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">WORLD-TV</div>
-    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
+  <header class="app-header">
+    <h1>WORLD TV</h1>
+    <div class="controls">
+      <select id="groupSelect" aria-label="ملک منتخب کریں">
+        <option value="ALL">تمام ممالک</option>
+      </select>
+      <input id="searchInput" type="search" placeholder="چینل تلاش کریں..." />
+    </div>
   </header>
 
-  <nav class="tabs">
-    <div class="tab active" data-tab="tv" onclick="switchTab('tv', this)">LIVE TV</div>
-    <div class="tab" data-tab="radio" onclick="switchTab('radio', this)">LIVE RADIO</div>
-    <div class="tab" data-tab="favs" onclick="switchTab('favs', this)">FAVOURITES</div>
-  </nav>
+  <main class="app-main">
+    <section class="player-box">
+      <video id="videoPlayer" controls playsinline autoplay></video>
+      <div id="statusText" class="status-text">پلے لسٹ لوڈ ہو رہی ہے...</div>
+    </section>
 
-  <div class="controls">
-    <input id="q" type="search" placeholder="Search channels, countries..." oninput="render()" />
-    <select id="country" onchange="expandedCountry = ''; render()">
-      <option value="">All Countries</option>
-    </select>
-  </div>
+    <section class="channels-section">
+      <div id="channelsList" class="channels-list"></div>
+    </section>
+  </main>
 
-  <main id="app"></main>
+  <script type="module">
+    import { loadPlaylistChannels } from "./js/m3u-loader.js";
 
-  <div class="player-sheet hidden" id="playerSheet">
-    <div class="player-bar">
-      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-        <span class="pill-live">LIVE</span>
-        <span class="player-title" id="playerTitle">Channel</span>
-      </div>
-      <div style="display:flex;gap:6px;">
-        <button class="p-btn" type="button" onclick="toggleMute()">🔊</button>
-        <button class="p-btn" type="button" onclick="closePlayer()">✕</button>
-      </div>
-    </div>
-    <div class="player-stage">
-      <video id="videoPlayer" playsinline controls></video>
-      <div class="player-placeholder hidden" id="playerPlaceholder">
-        <strong id="placeholderTitle">Ready</strong>
-        <span id="placeholderDesc">Select a channel to play</span>
-      </div>
-    </div>
-    <div class="player-foot">
-      <span id="playerStatus">Idle</span>
-      <span id="playerCountry">WORLD-TV</span>
-    </div>
-  </div>
+    const groupSelect = document.getElementById("groupSelect");
+    const searchInput = document.getElementById("searchInput");
+    const channelsList = document.getElementById("channelsList");
+    const video = document.getElementById("videoPlayer");
+    const statusText = document.getElementById("statusText");
 
-  <script>
-    const BUILD = "v37";
-    let channels = [];
-    let currentTab = "tv";
-    let expandedCountry = "";
-    let favs = JSON.parse(localStorage.getItem("wtv_favs") || "[]");
+    let allChannels = [];
     let hlsInstance = null;
-    let activePlayToken = 0;
 
-    function getName(ch) { return String(ch.name || ch.title || "Channel").trim(); }
-    function getCountry(ch) { return String(ch.country || "Other").trim(); }
-    function getType(ch) { return String(ch.type || "tv").toLowerCase().trim(); }
-    function getCat(ch) { return String(ch.cat || ch.category || "TV").toUpperCase().trim(); }
-    function getUrl(ch) { return String(ch.url || ch.stream || ch.streamUrl || ch.m3u8 || ch.link || "").trim(); }
+    function playChannel(channel) {
+      statusText.textContent = `چل رہا ہے: ${channel.name} (${channel.group})`;
 
-    async function loadChannels() {
-      const sources = [
-        "./channels.json?build=" + BUILD + "&t=" + Date.now(),
-        "https://raw.githubusercontent.com/khuzdarib48-cpu/WORLD-TV_APP/main/channels.json?t=" + Date.now()
-      ];
-      for (const src of sources) {
-        try {
-          const res = await fetch(src, { cache: "no-store" });
-          if (!res.ok) continue;
-          const data = await res.json();
-          const list = Array.isArray(data) ? data : (data.channels || []);
-          channels = list.filter(item => item && typeof item === "object");
-          populateCountries();
-          render();
-          return;
-        } catch (_) {}
-      }
-      document.getElementById("app").innerHTML = `<section class="section"><div class="ch-card"><div class="ch-title">channels.json لوڈ نہیں ہو سکی</div></div></section>`;
-    }
-
-    function populateCountries() {
-      const sel = document.getElementById("country");
-      const prev = sel.value;
-      const countries = [...new Set(channels.map(getCountry).filter(Boolean))].sort();
-      sel.innerHTML = `<option value="">All Countries</option>` + countries.map(c => `<option value="${c}">${c}</option>`).join("");
-      if (countries.includes(prev)) sel.value = prev;
-    }
-
-    function switchTab(tab, el) {
-      currentTab = tab;
-      expandedCountry = "";
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-      el.classList.add("active");
-      render();
-    }
-
-    function toggleFav(name) {
-      favs = favs.includes(name) ? favs.filter(x => x !== name) : [...favs, name];
-      localStorage.setItem("wtv_favs", JSON.stringify(favs));
-      render();
-    }
-
-    function applyTheme() {
-      const dark = localStorage.getItem("wtv_dark") === "1";
-      document.body.classList.toggle("dark", dark);
-      document.getElementById("themeBtn").textContent = dark ? "Light Mode" : "Dark Mode";
-    }
-
-    function toggleTheme() {
-      localStorage.setItem("wtv_dark", localStorage.getItem("wtv_dark") === "1" ? "0" : "1");
-      applyTheme();
-    }
-
-    function destroyHls() {
       if (hlsInstance) {
-        try { hlsInstance.destroy(); } catch (_) {}
+        hlsInstance.destroy();
         hlsInstance = null;
       }
-    }
 
-    function showPlaceholder(title, desc, statusText) {
-      const placeholder = document.getElementById("playerPlaceholder");
-      document.getElementById("placeholderTitle").textContent = title;
-      document.getElementById("placeholderDesc").textContent = desc;
-      document.getElementById("playerStatus").textContent = statusText;
-      placeholder.classList.remove("hidden");
-    }
-
-    function hidePlaceholder() {
-      document.getElementById("playerPlaceholder").classList.add("hidden");
-    }
-
-    function watchChannel(index) {
-      const ch = channels[index];
-      if (!ch) return;
-      const token = ++activePlayToken;
-      const title = getName(ch);
-      const country = getCountry(ch);
-      const url = getUrl(ch);
-
-      const sheet = document.getElementById("playerSheet");
-      const vid = document.getElementById("videoPlayer");
-
-      destroyHls();
-      vid.pause();
-      vid.removeAttribute("src");
-      vid.load();
-
-      sheet.classList.remove("hidden");
-      document.getElementById("playerTitle").textContent = title;
-      document.getElementById("playerCountry").textContent = country;
-
-      if (!url) {
-        showPlaceholder(title, "اس چینل کے لیے channels.json میں لنک موجود نہیں ہے۔", "No URL");
-        return;
-      }
-
-      if (location.protocol === "https:" && url.startsWith("http://")) {
-        showPlaceholder(title, "HTTPS پیج پر http:// لنک براؤزر میں بلاک ہوتا ہے۔", "HTTP Blocked");
-        return;
-      }
-
-      hidePlaceholder();
-      document.getElementById("playerStatus").textContent = "Connecting...";
-
-      if (url.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
-        hlsInstance = new window.Hls({ enableWorker: true, lowLatencyMode: true });
-        hlsInstance.loadSource(url);
-        hlsInstance.attachMedia(vid);
-
+      if (channel.url.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
+        hlsInstance = new window.Hls();
+        hlsInstance.loadSource(channel.url);
+        hlsInstance.attachMedia(video);
         hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
-          if (token !== activePlayToken) return;
-          hidePlaceholder();
-          document.getElementById("playerStatus").textContent = "Playing HLS";
-          vid.play().catch(() => {});
-          setTimeout(() => {
-            if (token !== activePlayToken) return;
-            if (vid.videoWidth === 0 && !vid.paused) {
-              document.getElementById("playerStatus").textContent = "Audio Only (Codec)";
-            }
-          }, 2500);
+          video.play().catch(() => {});
         });
-
-        hlsInstance.on(window.Hls.Events.ERROR, (_, data) => {
-          if (token !== activePlayToken) return;
-          if (data && data.fatal) {
-            showPlaceholder(title, "اسٹریم آف لائن، جیو بلاک، یا CORS کی وجہ سے نہیں چل سکی۔", "Error / CORS");
-          }
+        hlsInstance.on(window.Hls.Events.ERROR, () => {
+          statusText.textContent =
+            `براؤزر میں یہ اسٹریم نہیں چل سکا (${channel.name}) — ممکن ہے CORS یا User-Agent/Referer درکار ہو۔`;
         });
       } else {
-        vid.src = url;
-        vid.onplaying = () => {
-          if (token !== activePlayToken) return;
-          hidePlaceholder();
-          document.getElementById("playerStatus").textContent = vid.videoWidth === 0 ? "Audio Only" : "Playing";
-        };
-        vid.onerror = () => {
-          if (token !== activePlayToken) return;
-          showPlaceholder(title, "یہ اسٹریم فارمیٹ یا لنک سپورٹ نہیں ہو رہا۔", "Error");
-        };
-        vid.play().catch(() => {});
+        video.src = channel.url;
+        video.play().catch(() => {
+          statusText.textContent = `اسٹریم لوڈ نہیں ہو سکا: ${channel.name}`;
+        });
       }
     }
 
-    function toggleMute() {
-      const vid = document.getElementById("videoPlayer");
-      vid.muted = !vid.muted;
-    }
+    function renderChannels() {
+      const selectedGroup = groupSelect.value;
+      const query = searchInput.value.trim().toLowerCase();
 
-    function closePlayer() {
-      activePlayToken++;
-      const vid = document.getElementById("videoPlayer");
-      destroyHls();
-      vid.pause();
-      vid.removeAttribute("src");
-      vid.load();
-      hidePlaceholder();
-      document.getElementById("playerSheet").classList.add("hidden");
-    }
+      const filtered = allChannels.filter((ch) => {
+        const matchesGroup = selectedGroup === "ALL" || ch.group === selectedGroup;
+        const matchesQuery = !query || ch.name.toLowerCase().includes(query);
+        return matchesGroup && matchesQuery;
+      });
 
-    function render() {
-      const q = document.getElementById("q").value.trim().toLowerCase();
-      const selectedCountry = document.getElementById("country").value;
+      channelsList.innerHTML = "";
 
-      const filtered = channels
-        .map((ch, idx) => ({ ch, idx }))
-        .filter(({ ch }) => {
-          const name = getName(ch);
-          const country = getCountry(ch);
-          const type = getType(ch);
-          if (currentTab === "tv" && type !== "tv") return false;
-          if (currentTab === "radio" && type !== "radio") return false;
-          if (currentTab === "favs" && !favs.includes(name)) return false;
-          if (selectedCountry && country !== selectedCountry) return false;
-          if (q && !name.toLowerCase().includes(q) && !country.toLowerCase().includes(q)) return false;
-          return true;
-        });
-
-      const grouped = filtered.reduce((acc, item) => {
-        const key = getCountry(item.ch);
-        (acc[key] = acc[key] || []).push(item);
-        return acc;
-      }, {});
-
-      const keys = Object.keys(grouped);
-      if (!keys.length) {
-        document.getElementById("app").innerHTML = `<section class="section"><div class="ch-card"><div class="ch-title">کوئی چینل نہیں ملا</div></div></section>`;
+      if (filtered.length === 0) {
+        channelsList.innerHTML = `<p class="empty">کوئی چینل نہیں ملا۔</p>`;
         return;
       }
 
-      document.getElementById("app").innerHTML = keys.map(country => {
-        const items = grouped[country];
-        const expanded = expandedCountry === country || Boolean(selectedCountry) || Boolean(q);
-        return `
-          <section class="section">
-            <div class="section-head">
-              <div class="section-title">${country}</div>
-              <button class="see-all" onclick="expandedCountry = expandedCountry === '${country.replace(/'/g, "\\'")}' ? '' : '${country.replace(/'/g, "\\'")}'; render();">
-                ${expanded && !selectedCountry && !q ? "Less <" : "See All >"}
-              </button>
-            </div>
-            <div class="${expanded ? "grid-all" : "h-row"}">
-              ${items.map(({ ch, idx }) => {
-                const name = getName(ch);
-                const cat = getCat(ch);
-                const safeName = name.replace(/'/g, "\\'");
-                return `
-                  <div class="ch-card">
-                    <div>
-                      <div class="ch-logo">${name.slice(0, 6).toUpperCase()}</div>
-                      <div class="ch-title" style="margin-top:6px;">${name}</div>
-                      <div class="ch-sub">${country} • ${cat}</div>
-                    </div>
-                    <div class="ch-actions">
-                      <button class="btn-watch" onclick="watchChannel(${idx})">Watch</button>
-                      <button class="btn-fav" onclick="toggleFav('${safeName}')">${favs.includes(name) ? "★" : "☆"}</button>
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          </section>
+      for (const ch of filtered) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "channel-item";
+        btn.innerHTML = `
+          <span class="channel-name">${ch.name}</span>
+          <span class="channel-group">${ch.group}</span>
         `;
-      }).join("");
-    }
-
-    async function boot() {
-      applyTheme();
-      if ("serviceWorker" in navigator) {
-        try {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map(r => r.unregister()));
-          if (window.caches) {
-            const keys = await caches.keys();
-            await Promise.all(keys.map(k => caches.delete(k)));
-          }
-          await navigator.serviceWorker.register("./sw.js?v=" + BUILD);
-        } catch (_) {}
+        btn.addEventListener("click", () => playChannel(ch));
+        channelsList.appendChild(btn);
       }
-      loadChannels();
     }
 
-    boot();
+    function populateGroups() {
+      const groups = [...new Set(allChannels.map((c) => c.group))];
+      groupSelect.innerHTML = `<option value="ALL">تمام ممالک (${allChannels.length})</option>`;
+      for (const g of groups) {
+        const count = allChannels.filter((c) => c.group === g).length;
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = `${g} (${count})`;
+        groupSelect.appendChild(opt);
+      }
+    }
+
+    async function init() {
+      try {
+        allChannels = await loadPlaylistChannels();
+        populateGroups();
+        renderChannels();
+        statusText.textContent = `کل ${allChannels.length} چینلز لوڈ ہو گئے۔ کسی چینل پر کلک کریں۔`;
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = "playlist.m3u لوڈ کرنے میں مسئلہ آیا۔";
+      }
+    }
+
+    groupSelect.addEventListener("change", renderChannels);
+    searchInput.addEventListener("input", renderChannels);
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    init();
   </script>
 </body>
 </html>
