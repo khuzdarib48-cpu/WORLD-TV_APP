@@ -140,12 +140,27 @@
     .see-all {
       background: none;
       border: none;
-      color: var(--text);
+      color: var(--accent);
       font-size: 13.5px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       padding: 2px 4px;
     }
+    /* Horizontal Strip for default country view */
+    .strip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .strip-row::-webkit-scrollbar { display: none; }
+    .strip-row .card {
+      flex: 0 0 116px;
+      min-height: 116px;
+    }
+    /* Expanded Grid when "See All >" is clicked */
     .row-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -217,13 +232,8 @@
       user-select: none;
     }
     .player-wrap.show { display: block; }
-    .player-wrap.dragging {
-      border-color: rgba(120, 145, 255, 0.75);
-    }
-    .player-wrap.mini {
-      width: min(250px, calc(100vw - 20px));
-      padding: 6px;
-    }
+    .player-wrap.dragging { border-color: rgba(120, 145, 255, 0.75); }
+    .player-wrap.mini { width: min(250px, calc(100vw - 20px)); padding: 6px; }
     .player-wrap.mini video { max-height: 130px; }
     .player-bar {
       display: flex;
@@ -243,11 +253,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .player-actions {
-      display: flex;
-      gap: 5px;
-      flex-shrink: 0;
-    }
+    .player-actions { display: flex; gap: 5px; flex-shrink: 0; }
     .player-actions button {
       background: rgba(255, 255, 255, 0.15);
       color: #fff;
@@ -307,11 +313,8 @@
       font-size: 13.5px;
       line-height: 1.5;
     }
-    .live-badge {
-      color: #d92d20;
-      font-weight: 700;
-      font-size: 11.5px;
-    }
+    .live-badge { color: #d92d20; font-weight: 700; font-size: 11.5px; }
+    .upcoming-badge { color: #3949ab; font-weight: 700; font-size: 11.5px; }
   </style>
 </head>
 <body>
@@ -359,14 +362,18 @@
   <script>
     const COUNTRY_ORDER = ["Pakistan", "India", "Iran", "Mexico", "Sint Maarten"];
     const categories = ["Sports", "Entertainment", "Music", "News", "General", "Radio"];
+
     const eventsData = [
-      { league: "Cricket", title: "3rd Test, Day 5", teams: "Australia vs New Zealand", status: "● LIVE" },
-      { league: "Premier League", title: "Football", teams: "Fulham vs Arsenal", status: "Tomorrow, 12:30 AM" },
-      { league: "Saudi Pro League", title: "Football", teams: "Al Ittihad vs Al Taawoun", status: "Dec 31, 10:00 PM" }
+      { league: "Cricket", title: "3rd Test, Day 5", teams: "Australia vs New Zealand", bucket: "LIVE NOW", status: "● LIVE" },
+      { league: "Football", title: "Premier League", teams: "Fulham vs Arsenal", bucket: "TODAY'S", status: "Today, 12:30 AM" },
+      { league: "Football", title: "Saudi Pro League", teams: "Al Ittihad vs Al Taawoun", bucket: "TODAY'S", status: "Today, 10:00 PM" },
+      { league: "Cricket", title: "T20 Series", teams: "Pakistan vs England", bucket: "TOMORROW", status: "Tomorrow, 8:00 PM" },
+      { league: "Football", title: "La Liga", teams: "Real Madrid vs Sevilla", bucket: "TOMORROW", status: "Tomorrow, 11:15 PM" }
     ];
 
     const state = {
       tab: "LIVE TV",
+      eventFilter: "All",
       category: "ALL",
       countryFilter: "ALL",
       search: "",
@@ -414,16 +421,27 @@
         .filter(Boolean);
     }
 
+    async function fetchJsonSafe(path) {
+      try {
+        const res = await fetch(`${path}?v=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return [];
+        return normalizeChannels(await res.json());
+      } catch {
+        return [];
+      }
+    }
+
     async function loadChannels() {
       const notice = document.getElementById("noticeBar");
-      try {
-        const res = await fetch("./channels.json?v=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        state.channels = normalizeChannels(data);
-        notice.textContent = `Important Notice 👉 Live channels loaded from channels.json (${state.channels.length} channels)`;
-      } catch (err) {
-        state.channels = [];
+      const [mainList, extraList] = await Promise.all([
+        fetchJsonSafe("./channels.json"),
+        fetchJsonSafe("./extra-channels.json")
+      ]);
+      const combined = normalizeChannels([...mainList, ...extraList]);
+      state.channels = combined;
+      if (combined.length) {
+        notice.textContent = `Important Notice 👉 Live channels loaded (${combined.length} channels)`;
+      } else {
         notice.textContent = "Important Notice 👉 Could not load channels.json";
       }
       render();
@@ -594,17 +612,36 @@
     function renderEvents(root) {
       const filterBar = document.createElement("div");
       filterBar.className = "chips";
-      ["All", "LIVE NOW", "TODAY'S", "TOMORROW"].forEach((label, i) => {
+      ["All", "LIVE NOW", "TODAY'S", "TOMORROW"].forEach(label => {
+        const active = state.eventFilter === label;
         const chip = document.createElement("button");
-        chip.className = "chip" + (i === 0 ? " active" : "");
-        chip.textContent = (i === 0 ? "✓ " : "") + label;
+        chip.className = "chip" + (active ? " active" : "");
+        chip.textContent = (active ? "✓ " : "") + label;
+        chip.onclick = () => { state.eventFilter = label; render(); };
         filterBar.appendChild(chip);
       });
       root.appendChild(filterBar);
-      eventsData.forEach(ev => {
+
+      const q = state.search.trim().toLowerCase();
+      const filtered = eventsData.filter(ev => {
+        const matchBucket = state.eventFilter === "All" || ev.bucket === state.eventFilter;
+        const matchSearch = !q || `${ev.league} ${ev.title} ${ev.teams}`.toLowerCase().includes(q);
+        return matchBucket && matchSearch;
+      });
+
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-box";
+        empty.textContent = "No events in this filter.";
+        root.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(ev => {
         const card = document.createElement("div");
         card.className = "event-card";
-        card.innerHTML = `<div class="live-badge">${ev.status}</div><strong>${ev.league}</strong><div>${ev.teams}</div>`;
+        const badgeClass = ev.bucket === "LIVE NOW" ? "live-badge" : "upcoming-badge";
+        card.innerHTML = `<div class="${badgeClass}">${ev.status}</div><strong>${ev.league} · ${ev.title}</strong><div>${ev.teams}</div>`;
         root.appendChild(card);
       });
     }
@@ -656,7 +693,7 @@
         header.className = "group-header";
         const isExpanded = state.countryFilter === country;
         header.innerHTML = `
-          <h2 class="group-title">${country}</h2>
+          <h2 class="group-title">${country} (${items.length})</h2>
           <button class="see-all">${isExpanded ? "Back <" : "See All >"}</button>
         `;
         header.querySelector(".see-all").addEventListener("click", () => {
@@ -665,10 +702,9 @@
         });
         root.appendChild(header);
 
-        const grid = document.createElement("div");
-        grid.className = "row-grid";
-        const shown = isExpanded ? items : items.slice(0, 6);
-        shown.forEach(ch => {
+        const strip = document.createElement("div");
+        strip.className = isExpanded ? "row-grid" : "strip-row";
+        items.forEach(ch => {
           const card = document.createElement("div");
           card.className = "card";
           const shortTag = (ch.name || "TV").replace(/\s*\(.*?\)\s*/g, "").slice(0, 10).toUpperCase();
@@ -690,9 +726,9 @@
           card.appendChild(logoBox);
           card.appendChild(nameEl);
           card.addEventListener("click", () => playChannel(ch));
-          grid.appendChild(card);
+          strip.appendChild(card);
         });
-        root.appendChild(grid);
+        root.appendChild(strip);
       });
     }
 
