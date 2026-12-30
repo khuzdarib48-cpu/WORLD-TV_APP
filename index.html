@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
   <title>WORLD-TV</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     :root {
       --bg: #070b14;
       --card: #111827;
-      --card-2: #182235;
       --border: #263248;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #2563eb;
-      --accent-2: #1d4ed8;
-      --ok: #059669;
     }
     * { box-sizing: border-box; }
     body {
@@ -23,68 +24,34 @@
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      padding-bottom: 240px;
+      padding-bottom: 235px;
     }
     header {
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: rgba(7, 11, 20, 0.95);
-      backdrop-filter: blur(8px);
+      z-index: 30;
+      background: rgba(7, 11, 20, 0.96);
       border-bottom: 1px solid var(--border);
       padding: 12px 14px;
     }
-    .brand {
+    .top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 10px;
     }
-    .brand h1 {
-      margin: 0;
-      font-size: 18px;
-      letter-spacing: 0.5px;
-    }
+    h1 { margin: 0; font-size: 18px; letter-spacing: 0.4px; }
     .badge {
-      font-size: 11px;
-      padding: 4px 8px;
-      border-radius: 999px;
       background: #172554;
       color: #93c5fd;
       border: 1px solid #1d4ed8;
-    }
-    .tabs, .filters {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      scrollbar-width: none;
-    }
-    .tabs::-webkit-scrollbar, .filters::-webkit-scrollbar { display: none; }
-    button {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
       border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 13px;
+      padding: 4px 10px;
+      font-size: 12px;
       font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
     }
-    button.active {
-      background: var(--accent);
-      border-color: #60a5fa;
-      color: #fff;
-    }
-    .toolbar {
-      display: flex;
-      gap: 8px;
-      padding: 12px 14px 0;
-      max-width: 1080px;
-      margin: 0 auto;
-    }
+    .controls { display: flex; gap: 8px; }
     input, select {
       background: var(--card);
       color: var(--text);
@@ -95,15 +62,12 @@
       outline: none;
     }
     input { flex: 1; min-width: 0; }
-    main {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 12px 14px;
-    }
+    select { max-width: 46%; }
+    main { max-width: 1080px; margin: 0 auto; padding: 14px; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
     }
     .card {
       background: var(--card);
@@ -115,41 +79,50 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .meta { font-size: 11px; color: #60a5fa; font-weight: 700; text-transform: uppercase; }
-    .title { font-size: 15px; font-weight: 700; margin-top: 4px; }
-    .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .actions { display: flex; gap: 8px; }
-    .btn-watch {
-      flex: 1;
+    .logo-box {
+      height: 54px;
       border-radius: 10px;
-      background: var(--accent);
-      border-color: var(--accent-2);
+      background: #0b1220;
+      border: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
     }
-    .btn-fav { border-radius: 10px; }
-    .btn-fav.saved { background: var(--ok); border-color: #10b981; }
+    .logo-box img { max-height: 100%; max-width: 100%; object-fit: contain; }
+    .logo-fallback { font-size: 18px; font-weight: 800; color: #60a5fa; }
+    .name { font-size: 15px; font-weight: 700; margin-top: 8px; }
+    .country { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .watch-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .empty {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 28px;
       text-align: center;
       color: var(--muted);
+      padding: 40px 16px;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
     }
-    .player-dock {
+    .dock {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: 50;
+      z-index: 40;
       background: #090f1d;
       border-top: 1px solid #334155;
       padding: 10px 14px;
     }
-    .player-inner {
-      max-width: 1080px;
-      margin: 0 auto;
-    }
-    .player-top {
+    .dock-inner { max-width: 1080px; margin: 0 auto; }
+    .dock-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -157,303 +130,229 @@
       margin-bottom: 8px;
       font-size: 13px;
     }
-    #nowPlaying { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #nowPlaying {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #stopBtn {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
     video {
       width: 100%;
-      max-height: 185px;
+      max-height: 175px;
       border-radius: 10px;
       background: #000;
-    }
-    .status-note {
-      margin-top: 12px;
-      font-size: 12px;
-      color: var(--muted);
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">
+    <div class="top-row">
       <h1>WORLD-TV</h1>
-      <span id="statusBadge" class="badge">Loading...</span>
+      <span id="countBadge" class="badge">Loading...</span>
     </div>
-    <div class="tabs" id="tabsBar">
-      <button class="active" data-tab="EVENTS">EVENTS</button>
-      <button data-tab="LIVE TV">LIVE TV</button>
-      <button data-tab="LIVE RADIO">LIVE RADIO</button>
-      <button data-tab="FAVOURITES">FAVOURITES</button>
-    </div>
-    <div class="filters" id="sportFilters" style="margin-top:8px;">
-      <button class="active" data-sport="All">All</button>
-      <button data-sport="Cricket">Cricket</button>
-      <button data-sport="Football">Football</button>
-      <button data-sport="Other">Other</button>
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="Search channel or country..." />
+      <select id="countrySelect">
+        <option value="ALL">All Countries</option>
+      </select>
     </div>
   </header>
 
-  <div class="toolbar">
-    <input id="searchInput" type="search" placeholder="Search channel, match, country..." />
-    <select id="countrySelect">
-      <option value="ALL">All Countries</option>
-    </select>
-  </div>
-
   <main>
-    <div id="cardsGrid" class="grid"></div>
-    <div id="statusNote" class="status-note"></div>
+    <div id="grid" class="grid"></div>
   </main>
 
-  <div class="player-dock">
-    <div class="player-inner">
-      <div class="player-top">
-        <span id="nowPlaying">Select any match, TV channel, or radio to play</span>
-        <button id="stopBtn" type="button" style="padding:5px 10px;border-radius:8px;">Stop</button>
+  <div class="dock">
+    <div class="dock-inner">
+      <div class="dock-top">
+        <span id="nowPlaying">Select any channel to play</span>
+        <button id="stopBtn" type="button">Stop</button>
       </div>
       <video id="videoPlayer" controls playsinline></video>
     </div>
   </div>
 
   <script>
-    const FALLBACK = {
-      events: [
-        { id: "ev-1", title: "Cricket Live Stream", sport: "Cricket", country: "International", status: "LIVE", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
-        { id: "ev-2", title: "Football Match Feed", sport: "Football", country: "International", status: "LIVE", url: "https://test-streams.mux.dev/pts_shift/index.m3u8" },
-        { id: "ev-3", title: "Action Highlights", sport: "Other", country: "Global", status: "LIVE", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" }
-      ],
-      tv: [
-        { id: "tv-pk-1", name: "PTV / Sports Demo", country: "Pakistan", category: "Sports", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
-        { id: "tv-uk-1", name: "Global News HD", country: "UK", category: "News", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" },
-        { id: "tv-us-1", name: "Cinema 24/7", country: "USA", category: "Entertainment", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4" },
-        { id: "tv-ae-1", name: "Gulf Sports Feed", country: "UAE", category: "Sports", url: "https://test-streams.mux.dev/pts_shift/index.m3u8" }
-      ],
-      radio: [
-        { id: "r-1", name: "BBC World Service", country: "UK", category: "News", url: "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service" },
-        { id: "r-2", name: "BBC Radio 1", country: "UK", category: "Music", url: "https://stream.live.vc.bbcmedia.co.uk/bbc_radio_one" }
-      ]
-    };
+    const COUNTRY_FEEDS = [
+      { code: "pk", name: "Pakistan" },
+      { code: "in", name: "India" },
+      { code: "af", name: "Afghanistan" },
+      { code: "qa", name: "Qatar" },
+      { code: "om", name: "Oman" },
+      { code: "sa", name: "Saudi Arabia" },
+      { code: "ae", name: "UAE / Dubai" },
+      { code: "ir", name: "Iran" },
+      { code: "iq", name: "Iraq" },
+      { code: "np", name: "Nepal" },
+      { code: "lk", name: "Sri Lanka" },
+      { code: "bd", name: "Bangladesh" },
+      { code: "gb", name: "UK / England" },
+      { code: "nz", name: "New Zealand" },
+      { code: "au", name: "Australia" },
+      { code: "za", name: "South Africa" },
+      { code: "us", name: "USA" },
+      { code: "ru", name: "Russia" },
+      { code: "es", name: "Spain" },
+      { code: "tr", name: "Turkey" }
+    ];
 
-    const state = {
-      tab: "EVENTS",
-      sport: "All",
-      country: "ALL",
-      query: "",
-      events: FALLBACK.events,
-      tv: FALLBACK.tv,
-      radio: FALLBACK.radio,
-      favs: JSON.parse(localStorage.getItem("wtv_favs_v2") || "[]"),
-      sourceLabel: "Demo + IPTV ready"
-    };
+    const state = { channels: [], country: "ALL", query: "" };
+    let hls = null;
 
-    let hlsInstance = null;
-
-    function saveFavs() {
-      localStorage.setItem("wtv_favs_v2", JSON.stringify(state.favs));
-    }
-
-    function isFav(id) {
-      return state.favs.some(x => x.id === id);
-    }
-
-    function toggleFav(item) {
-      if (isFav(item.id)) state.favs = state.favs.filter(x => x.id !== item.id);
-      else state.favs.push(item);
-      saveFavs();
-      render();
-    }
-
-    function playMedia(title, url) {
+    function playChannel(ch) {
       const video = document.getElementById("videoPlayer");
-      const label = document.getElementById("nowPlaying");
-      label.textContent = "Playing: " + title;
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-      }
-      if (url.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
-        hlsInstance = new window.Hls();
-        hlsInstance.loadSource(url);
-        hlsInstance.attachMedia(video);
-        hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+      document.getElementById("nowPlaying").textContent = `${ch.name} (${ch.country})`;
+      if (hls) { hls.destroy(); hls = null; }
+      if (ch.url.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
+        hls = new window.Hls();
+        hls.loadSource(ch.url);
+        hls.attachMedia(video);
+        hls.on(window.Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
       } else {
-        video.src = url;
+        video.src = ch.url;
         video.play().catch(() => {});
       }
     }
 
-    function parseM3U(text) {
+    function parseM3U(text, fallbackCountry) {
       const lines = text.split(/\r?\n/);
-      const channels = [];
-      let current = null;
+      const list = [];
+      let meta = null;
       for (const line of lines) {
         if (line.startsWith("#EXTINF:")) {
-          const countryMatch = line.match(/tvg-country="([^"]+)"/i);
-          const groupMatch = line.match(/group-title="([^"]+)"/i);
-          const name = line.split(",").pop().trim() || "TV Channel";
-          current = {
-            name,
-            country: (countryMatch && countryMatch[1]) || (groupMatch && groupMatch[1]) || "International",
-            category: (groupMatch && groupMatch[1]) || "Live TV"
-          };
-        } else if (line.startsWith("http") && current) {
-          channels.push({
-            id: "iptv-" + channels.length,
-            name: current.name,
-            country: current.country,
-            category: current.category,
-            url: line.trim()
-          });
-          current = null;
+          const logo = line.match(/tvg-logo="([^"]+)"/i);
+          const name = line.split(",").pop().trim() || "Channel";
+          meta = { name, country: fallbackCountry, logo: (logo && logo[1]) || "" };
+        } else if (line.startsWith("http") && meta) {
+          list.push({ ...meta, url: line.trim() });
+          meta = null;
         }
       }
-      return channels.slice(0, 600);
+      return list;
     }
 
-    async function loadAllSources() {
-      const badge = document.getElementById("statusBadge");
-      try {
-        const res = await fetch("./channels.json?v=" + Date.now(), { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.events) && data.events.length) state.events = data.events;
-          if (Array.isArray(data.tv) && data.tv.length) state.tv = data.tv;
-          if (Array.isArray(data.radio) && data.radio.length) state.radio = data.radio;
-          state.sourceLabel = "channels.json loaded";
-        }
-      } catch (_) {}
-
-      // Public IPTV-org worldwide playlist (best-effort)
-      try {
-        const m3uRes = await fetch("https://iptv-org.github.io/iptv/index.m3u");
-        if (m3uRes.ok) {
-          const parsed = parseM3U(await m3uRes.text());
-          if (parsed.length) {
-            state.tv = [...state.tv, ...parsed];
-            state.sourceLabel = `World TV loaded (${state.tv.length} channels)`;
-          }
-        }
-      } catch (_) {}
-
-      badge.textContent = state.sourceLabel;
-      populateCountries();
-      render();
-    }
-
-    function populateCountries() {
-      const select = document.getElementById("countrySelect");
-      const all = [...state.events, ...state.tv, ...state.radio]
-        .map(x => (x.country || "").trim())
-        .filter(Boolean);
-      const unique = [...new Set(all)].sort((a, b) => a.localeCompare(b));
-      select.innerHTML = `<option value="ALL">All Countries</option>` +
-        unique.map(c => `<option value="${c}">${c}</option>`).join("");
-      select.value = state.country;
-    }
-
-    function matchFilters(item) {
-      const q = state.query.toLowerCase();
-      const title = (item.title || item.name || "").toLowerCase();
-      const country = item.country || "International";
-      const okQuery = !q || title.includes(q) || country.toLowerCase().includes(q);
-      const okCountry = state.country === "ALL" || country === state.country;
-      return okQuery && okCountry;
+    function renderCountries() {
+      const sel = document.getElementById("countrySelect");
+      const countries = [...new Set(state.channels.map(c => c.country).filter(Boolean))].sort();
+      sel.innerHTML = `<option value="ALL">All Countries</option>` +
+        countries.map(c => `<option value="${c}">${c}</option>`).join("");
+      sel.value = state.country;
     }
 
     function render() {
-      const grid = document.getElementById("cardsGrid");
-      const sportBar = document.getElementById("sportFilters");
-      sportBar.style.display = state.tab === "EVENTS" ? "flex" : "none";
+      const grid = document.getElementById("grid");
+      const q = state.query.trim().toLowerCase();
+      const filtered = state.channels.filter(ch => {
+        const okC = state.country === "ALL" || ch.country === state.country;
+        const okQ = !q || ch.name.toLowerCase().includes(q) || ch.country.toLowerCase().includes(q);
+        return okC && okQ;
+      });
 
-      let items = [];
-      if (state.tab === "EVENTS") {
-        items = state.events.filter(ev =>
-          (state.sport === "All" || (ev.sport || "Other").toLowerCase() === state.sport.toLowerCase()) &&
-          matchFilters(ev)
-        );
-      } else if (state.tab === "LIVE TV") {
-        items = state.tv.filter(matchFilters);
-      } else if (state.tab === "LIVE RADIO") {
-        items = state.radio.filter(matchFilters);
-      } else {
-        items = state.favs.filter(matchFilters);
-      }
+      document.getElementById("countBadge").textContent = `${filtered.length} channels`;
+      grid.innerHTML = "";
 
-      if (!items.length) {
-        grid.innerHTML = `<div class="empty">No items match your current filter.</div>`;
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty">No channels matched your filter.</div>`;
         return;
       }
 
-      grid.innerHTML = "";
-      items.slice(0, 120).forEach((item, idx) => {
-        const id = item.id || `${state.tab}-${idx}`;
-        const title = item.title || item.name || "Channel";
-        const sub = `${item.country || "International"} • ${item.sport || item.category || state.tab}`;
-        const url = item.url || item.streamUrl || "";
-        const saved = isFav(id);
-
+      filtered.slice(0, 1200).forEach(ch => {
+        const initials = ch.name.slice(0, 2).toUpperCase();
         const card = document.createElement("div");
         card.className = "card";
         card.innerHTML = `
           <div>
-            <div class="meta">${item.status || state.tab}</div>
-            <div class="title">${title}</div>
-            <div class="sub">${sub}</div>
+            <div class="logo-box">
+              ${ch.logo
+                ? `<img src="${ch.logo}" alt="${ch.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><span class="logo-fallback" style="display:none;">${initials}</span>`
+                : `<span class="logo-fallback">${initials}</span>`}
+            </div>
+            <div class="name">${ch.name}</div>
+            <div class="country">${ch.country}</div>
           </div>
-          <div class="actions">
-            <button class="btn-watch" type="button">Watch</button>
-            <button class="btn-fav ${saved ? "saved" : ""}" type="button">${saved ? "Saved" : "Save"}</button>
-          </div>
+          <button class="watch-btn" type="button">Watch</button>
         `;
-        card.querySelector(".btn-watch").addEventListener("click", () => playMedia(title, url));
-        card.querySelector(".btn-fav").addEventListener("click", () =>
-          toggleFav({ id, title, country: item.country || "International", category: item.sport || item.category || state.tab, url })
-        );
+        card.querySelector(".watch-btn").addEventListener("click", () => playChannel(ch));
         grid.appendChild(card);
       });
-
-      document.getElementById("statusNote").textContent =
-        `Showing ${Math.min(items.length, 120)} of ${items.length} items • Note: Live streams depend on source CORS & regional availability.`;
     }
 
-    document.querySelectorAll("#tabsBar button").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#tabsBar button").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.tab = btn.dataset.tab;
-        render();
-      });
-    });
+    async function loadChannels() {
+      const merged = [];
+      const seen = new Set();
 
-    document.querySelectorAll("#sportFilters button").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#sportFilters button").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.sport = btn.dataset.sport;
-        render();
-      });
-    });
+      const addItem = (item) => {
+        const url = (item.url || "").trim();
+        if (!url || seen.has(url)) return;
+        seen.add(url);
+        merged.push({
+          name: (item.name || "Channel").trim(),
+          country: (item.country || "International").trim(),
+          logo: (item.logo || "").trim(),
+          url
+        });
+      };
+
+      // 1. Custom channels.json (only items with a non-empty URL)
+      try {
+        const r = await fetch("./channels.json?v=" + Date.now(), { cache: "no-store" });
+        if (r.ok) {
+          const data = await r.json();
+          const all = [...(data.tv || []), ...(data.events || []), ...(data.radio || [])];
+          all.forEach(item => addItem({
+            name: item.name || item.title || "Channel",
+            country: item.country || "International",
+            logo: item.logo || "",
+            url: item.url || item.streamUrl || ""
+          }));
+        }
+      } catch (_) {}
+
+      // 2. Country M3U feeds
+      await Promise.all(COUNTRY_FEEDS.map(async (feed) => {
+        try {
+          const res = await fetch(`https://iptv-org.github.io/iptv/countries/${feed.code}.m3u`);
+          if (res.ok) parseM3U(await res.text(), feed.name).forEach(addItem);
+        } catch (_) {}
+      }));
+
+      // 3. Arabic language feed
+      try {
+        const arRes = await fetch("https://iptv-org.github.io/iptv/languages/ara.m3u");
+        if (arRes.ok) parseM3U(await arRes.text(), "Arabic").forEach(addItem);
+      } catch (_) {}
+
+      state.channels = merged;
+      renderCountries();
+      render();
+    }
 
     document.getElementById("searchInput").addEventListener("input", e => {
       state.query = e.target.value;
       render();
     });
-
     document.getElementById("countrySelect").addEventListener("change", e => {
       state.country = e.target.value;
       render();
     });
-
     document.getElementById("stopBtn").addEventListener("click", () => {
-      const video = document.getElementById("videoPlayer");
-      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
+      const v = document.getElementById("videoPlayer");
+      if (hls) { hls.destroy(); hls = null; }
+      v.pause();
+      v.removeAttribute("src");
+      v.load();
       document.getElementById("nowPlaying").textContent = "Stopped";
     });
 
-    populateCountries();
-    render();
-    loadAllSources();
+    loadChannels();
   </script>
 </body>
 </html>
