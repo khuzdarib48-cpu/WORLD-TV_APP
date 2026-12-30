@@ -106,7 +106,7 @@
       color: #fff; border-radius: 8px; padding: 4px 9px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .player-stage { position: relative; aspect-ratio: 16 / 9; background: #090d14; }
-    .player-stage video { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .player-stage video { width: 100%; height: 100%; object-fit: contain; display: block; background: #090d14; }
     .player-placeholder {
       position: absolute; inset: 0; padding: 16px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -152,7 +152,7 @@
     </div>
     <div class="player-stage">
       <video id="videoPlayer" playsinline controls></video>
-      <div class="player-placeholder" id="playerPlaceholder">
+      <div class="player-placeholder hidden" id="playerPlaceholder">
         <strong id="placeholderTitle">Ready</strong>
         <span id="placeholderDesc">Select a channel to play</span>
       </div>
@@ -164,12 +164,13 @@
   </div>
 
   <script>
-    const BUILD = "v36";
+    const BUILD = "v37";
     let channels = [];
     let currentTab = "tv";
     let expandedCountry = "";
     let favs = JSON.parse(localStorage.getItem("wtv_favs") || "[]");
     let hlsInstance = null;
+    let activePlayToken = 0;
 
     function getName(ch) { return String(ch.name || ch.title || "Channel").trim(); }
     function getCountry(ch) { return String(ch.country || "Other").trim(); }
@@ -231,69 +232,91 @@
     }
 
     function destroyHls() {
-      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+      if (hlsInstance) {
+        try { hlsInstance.destroy(); } catch (_) {}
+        hlsInstance = null;
+      }
+    }
+
+    function showPlaceholder(title, desc, statusText) {
+      const placeholder = document.getElementById("playerPlaceholder");
+      document.getElementById("placeholderTitle").textContent = title;
+      document.getElementById("placeholderDesc").textContent = desc;
+      document.getElementById("playerStatus").textContent = statusText;
+      placeholder.classList.remove("hidden");
+    }
+
+    function hidePlaceholder() {
+      document.getElementById("playerPlaceholder").classList.add("hidden");
     }
 
     function watchChannel(index) {
       const ch = channels[index];
       if (!ch) return;
+      const token = ++activePlayToken;
       const title = getName(ch);
       const country = getCountry(ch);
       const url = getUrl(ch);
 
       const sheet = document.getElementById("playerSheet");
       const vid = document.getElementById("videoPlayer");
-      const placeholder = document.getElementById("playerPlaceholder");
-      const status = document.getElementById("playerStatus");
 
       destroyHls();
+      vid.pause();
+      vid.removeAttribute("src");
+      vid.load();
+
       sheet.classList.remove("hidden");
       document.getElementById("playerTitle").textContent = title;
       document.getElementById("playerCountry").textContent = country;
 
       if (!url) {
-        vid.pause(); vid.removeAttribute("src");
-        placeholder.classList.remove("hidden");
-        document.getElementById("placeholderTitle").textContent = title;
-        document.getElementById("placeholderDesc").textContent = "اس چینل کے لیے channels.json میں لنک موجود نہیں ہے۔";
-        status.textContent = "No URL";
+        showPlaceholder(title, "اس چینل کے لیے channels.json میں لنک موجود نہیں ہے۔", "No URL");
         return;
       }
 
       if (location.protocol === "https:" && url.startsWith("http://")) {
-        vid.pause(); vid.removeAttribute("src");
-        placeholder.classList.remove("hidden");
-        document.getElementById("placeholderTitle").textContent = title;
-        document.getElementById("placeholderDesc").textContent = "HTTPS پیج پر http:// لنک براؤزر میں بلاک ہوتا ہے۔";
-        status.textContent = "HTTP Blocked";
+        showPlaceholder(title, "HTTPS پیج پر http:// لنک براؤزر میں بلاک ہوتا ہے۔", "HTTP Blocked");
         return;
       }
 
-      placeholder.classList.add("hidden");
-      status.textContent = "Connecting...";
+      hidePlaceholder();
+      document.getElementById("playerStatus").textContent = "Connecting...";
 
       if (url.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
-        hlsInstance = new window.Hls();
+        hlsInstance = new window.Hls({ enableWorker: true, lowLatencyMode: true });
         hlsInstance.loadSource(url);
         hlsInstance.attachMedia(vid);
+
         hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
-          status.textContent = "Playing HLS";
+          if (token !== activePlayToken) return;
+          hidePlaceholder();
+          document.getElementById("playerStatus").textContent = "Playing HLS";
           vid.play().catch(() => {});
+          setTimeout(() => {
+            if (token !== activePlayToken) return;
+            if (vid.videoWidth === 0 && !vid.paused) {
+              document.getElementById("playerStatus").textContent = "Audio Only (Codec)";
+            }
+          }, 2500);
         });
-        hlsInstance.on(window.Hls.Events.ERROR, () => {
-          status.textContent = "Error / CORS";
-          placeholder.classList.remove("hidden");
-          document.getElementById("placeholderTitle").textContent = title;
-          document.getElementById("placeholderDesc").textContent = "اسٹریم آف لائن، جیو بلاک، یا CORS کی وجہ سے نہیں چل سکی۔";
+
+        hlsInstance.on(window.Hls.Events.ERROR, (_, data) => {
+          if (token !== activePlayToken) return;
+          if (data && data.fatal) {
+            showPlaceholder(title, "اسٹریم آف لائن، جیو بلاک، یا CORS کی وجہ سے نہیں چل سکی۔", "Error / CORS");
+          }
         });
       } else {
         vid.src = url;
-        vid.onplaying = () => { status.textContent = "Playing"; };
+        vid.onplaying = () => {
+          if (token !== activePlayToken) return;
+          hidePlaceholder();
+          document.getElementById("playerStatus").textContent = vid.videoWidth === 0 ? "Audio Only" : "Playing";
+        };
         vid.onerror = () => {
-          status.textContent = "Error";
-          placeholder.classList.remove("hidden");
-          document.getElementById("placeholderTitle").textContent = title;
-          document.getElementById("placeholderDesc").textContent = "یہ اسٹریم فارمیٹ یا لنک سپورٹ نہیں ہو رہا۔";
+          if (token !== activePlayToken) return;
+          showPlaceholder(title, "یہ اسٹریم فارمیٹ یا لنک سپورٹ نہیں ہو رہا۔", "Error");
         };
         vid.play().catch(() => {});
       }
@@ -305,9 +328,13 @@
     }
 
     function closePlayer() {
+      activePlayToken++;
       const vid = document.getElementById("videoPlayer");
       destroyHls();
-      vid.pause(); vid.removeAttribute("src");
+      vid.pause();
+      vid.removeAttribute("src");
+      vid.load();
+      hidePlaceholder();
       document.getElementById("playerSheet").classList.add("hidden");
     }
 
