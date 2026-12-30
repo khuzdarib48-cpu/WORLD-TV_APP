@@ -36,9 +36,9 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.5px;
-      font-size: 18px;
+      font-size: 19px;
       text-transform: uppercase;
     }
     .icon-btn {
@@ -51,7 +51,7 @@
     }
     .tabs {
       position: sticky;
-      top: 53px;
+      top: 55px;
       z-index: 19;
       background: var(--card);
       display: grid;
@@ -63,7 +63,7 @@
       border: none;
       border-bottom: 3px solid transparent;
       padding: 8px 2px;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.3px;
       color: var(--muted);
@@ -89,15 +89,15 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 8px 14px;
+      padding: 9px 14px;
       margin-bottom: 12px;
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--muted);
       text-align: center;
     }
     .section-title {
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 17px;
+      font-weight: 800;
       margin: 10px 0 8px;
       letter-spacing: 0.1px;
     }
@@ -113,9 +113,9 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 13px;
-      font-weight: 600;
+      padding: 7px 15px;
+      font-size: 13.5px;
+      font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
       color: var(--text);
@@ -129,31 +129,32 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      margin: 16px 0 8px;
+      margin: 18px 0 9px;
     }
     .group-title {
-      font-size: 18px;
-      font-weight: 700;
+      font-size: 20px;
+      font-weight: 800;
       margin: 0;
       line-height: 1.15;
     }
     .group-sub {
-      font-size: 12.5px;
+      font-size: 13.5px;
       color: var(--muted);
       margin-top: 2px;
+      font-weight: 600;
     }
     .see-all {
       background: none;
       border: none;
       color: var(--accent);
-      font-size: 13.5px;
-      font-weight: 700;
+      font-size: 14.5px;
+      font-weight: 800;
       cursor: pointer;
       padding: 2px 4px;
     }
     .strip-row {
       display: flex;
-      gap: 8px;
+      gap: 9px;
       overflow-x: auto;
       padding-bottom: 6px;
       scrollbar-width: none;
@@ -163,30 +164,30 @@
     .row-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
+      gap: 9px;
     }
     @media (min-width: 680px) {
       .row-grid {
-        grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
-        gap: 10px;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 11px;
       }
     }
 
-    /* LIVE TV Cards: Image on top (no text inside), name below */
-    .strip-row .tv-card { flex: 0 0 124px; }
+    /* LIVE TV Cards: Image on top, bold name below */
+    .strip-row .tv-card { flex: 0 0 132px; }
     .tv-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       overflow: hidden;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 2px 6px rgba(27, 31, 42, 0.04);
+      box-shadow: 0 2px 7px rgba(27, 31, 42, 0.05);
     }
     .tv-thumb {
       position: relative;
-      height: 82px;
+      height: 88px;
       background: #101626;
       overflow: hidden;
     }
@@ -198,21 +199,21 @@
     }
     .state-tag {
       position: absolute;
-      top: 5px;
-      right: 5px;
-      font-size: 8.5px;
+      top: 6px;
+      right: 6px;
+      font-size: 9.5px;
       font-weight: 800;
       letter-spacing: 0.3px;
-      padding: 2px 5px;
+      padding: 2px 6px;
       border-radius: 999px;
-      line-height: 1;
+      line-height: 1.1;
       text-transform: uppercase;
     }
     .state-tag.live { background: #dc2626; color: #fff; }
-    .state-tag.offline { background: rgba(15, 23, 42, 0.82); color: #e2e8f0; }
+    .state-tag.offline { background: rgba(15, 23, 42, 0.85); color: #e2e8f0; }
     .tv-footer-name {
-      padding: 6px 6px 7px;
-      font-size: 11px;
+      padding: 7px 6px 8px;
+      font-size: 12.5px;
       font-weight: 700;
       text-align: center;
       color: var(--text);
@@ -222,60 +223,62 @@
       text-overflow: ellipsis;
     }
 
-    /* Full-color League Event Cards */
-    .strip-row .league-card { flex: 0 0 264px; }
+    /* Full-color League Event Cards with larger typography */
+    .strip-row .league-card { flex: 0 0 296px; }
     .league-card {
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 15px;
       color: #fff;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 132px;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+      min-height: 156px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
     }
     .league-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 11px;
+      font-size: 12.5px;
       font-weight: 800;
     }
     .league-badge {
-      background: rgba(255, 255, 255, 0.22);
-      padding: 3px 8px;
+      background: rgba(255, 255, 255, 0.24);
+      padding: 4px 10px;
       border-radius: 999px;
       text-transform: uppercase;
+      letter-spacing: 0.3px;
     }
     .league-live {
       background: #ef4444;
       color: #fff;
-      padding: 3px 8px;
+      padding: 4px 10px;
       border-radius: 999px;
     }
     .league-teams {
-      margin: 10px 0 6px;
-      font-size: 14px;
-      font-weight: 800;
+      margin: 14px 0 10px;
+      font-size: 18px;
+      font-weight: 900;
       line-height: 1.25;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
     }
     .league-bottom {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11px;
-      opacity: 0.95;
+      font-size: 13.5px;
+      font-weight: 700;
+      opacity: 0.98;
     }
     .pick-btn {
-      background: rgba(255, 255, 255, 0.95);
+      background: #ffffff;
       color: #111827;
       border: none;
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 10.5px;
+      padding: 6px 14px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -285,7 +288,7 @@
       position: fixed;
       inset: 0;
       z-index: 1200;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.62);
       display: none;
       align-items: center;
       justify-content: center;
@@ -303,13 +306,14 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
     .modal-head {
-      padding: 12px 14px;
+      padding: 13px 15px;
       background: var(--accent);
       color: #fff;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-weight: 700;
+      font-weight: 800;
+      font-size: 15px;
     }
     .modal-list {
       padding: 10px;
@@ -321,15 +325,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 9px 11px;
+      padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 9px;
       background: #f8f9fc;
       cursor: pointer;
       text-align: left;
     }
-    .pick-row strong { font-size: 13px; color: var(--text); }
-    .pick-row span { font-size: 11px; color: var(--muted); }
+    .pick-row strong { font-size: 14px; color: var(--text); }
+    .pick-row span { font-size: 12px; color: var(--muted); }
 
     /* Draggable / Floating Video Player */
     .player-wrap {
@@ -365,7 +369,7 @@
     }
     .player-bar:active { cursor: grabbing; }
     .player-title {
-      font-size: 12.5px;
+      font-size: 13px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -376,8 +380,8 @@
       color: #fff;
       border: none;
       border-radius: 5px;
-      padding: 3px 7px;
-      font-size: 11.5px;
+      padding: 3px 8px;
+      font-size: 12px;
       cursor: pointer;
     }
     .video-stage {
@@ -390,7 +394,7 @@
     }
     .video-stage:active { cursor: grabbing; }
     .player-status {
-      font-size: 11px;
+      font-size: 11.5px;
       color: #cbd5e1;
       margin-top: 5px;
       min-height: 14px;
@@ -404,11 +408,11 @@
     }
     .search-box {
       width: 100%;
-      padding: 9px 12px;
+      padding: 10px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       margin-bottom: 10px;
-      font-size: 14px;
+      font-size: 14.5px;
       display: none;
       background: var(--card);
     }
@@ -420,7 +424,7 @@
       padding: 20px 14px;
       text-align: center;
       color: var(--muted);
-      font-size: 13.5px;
+      font-size: 14px;
       line-height: 1.5;
     }
   </style>
@@ -511,21 +515,22 @@
 
     function buildChannelArtwork(ch) {
       const palettes = [
-        ["#0f172a", "#1e3a8a"],
-        ["#3b0764", "#7e22ce"],
-        ["#064e3b", "#047857"],
-        ["#7c2d12", "#c2410c"],
-        ["#1e293b", "#475569"]
+        ["#0f172a", "#1e3a8a", "#60a5fa"],
+        ["#3b0764", "#7e22ce", "#e879f9"],
+        ["#064e3b", "#047857", "#34d399"],
+        ["#7c2d12", "#c2410c", "#fbbf24"],
+        ["#1e293b", "#475569", "#cbd5e1"]
       ];
-      const text = (ch.name || "TV").replace(/\s*\(.*?\)\s*/g, "").trim();
+      const cleanName = (ch.name || "TV").replace(/\s*\(.*?\)\s*/g, "").trim();
       let hash = 0;
-      for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
-      const [c1, c2] = palettes[hash % palettes.length];
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="150" viewBox="0 0 260 150">
+      for (let i = 0; i < cleanName.length; i++) hash = (hash * 31 + cleanName.charCodeAt(i)) >>> 0;
+      const [c1, c2, accent] = palettes[hash % palettes.length];
+      const shortMark = cleanName.split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase().replace(/[<>&"]/g, "") || "TV";
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="160" viewBox="0 0 260 160">
         <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
-        <rect width="260" height="150" fill="url(#g)"/>
-        <rect x="78" y="34" width="104" height="82" rx="18" fill="rgba(255,255,255,0.14)"/>
-        <polygon points="116,56 116,94 152,75" fill="#fff"/>
+        <rect width="260" height="160" fill="url(#g)"/>
+        <rect x="64" y="28" width="132" height="104" rx="22" fill="rgba(255,255,255,0.12)" stroke="${accent}" stroke-width="2.5"/>
+        <text x="130" y="95" text-anchor="middle" font-family="Arial,sans-serif" font-size="40" font-weight="900" fill="#fff">${shortMark}</text>
       </svg>`;
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
