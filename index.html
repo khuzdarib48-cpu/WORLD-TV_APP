@@ -92,16 +92,19 @@
 
     /* Sections */
     .section { padding: 12px 14px; }
-    .section-title { font-size: 18px; font-weight: 800; margin-bottom: 2px; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
+    .section-title { font-size: 18px; font-weight: 800; }
     .section-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .see-all {
+      background: none; border: none; color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+      white-space: nowrap;
+    }
 
-    /* HD STREAMZ Match Cards */
+    /* HD STREAMZ Match Cards (EVENTS - untouched structure) */
     .matches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .match-card {
-      position: relative;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 8px; box-shadow: var(--shadow);
-      cursor: pointer; overflow: hidden;
+      position: relative; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px; box-shadow: var(--shadow); cursor: pointer; overflow: hidden;
     }
     .match-top {
       display: flex; justify-content: center; align-items: center; gap: 6px;
@@ -136,27 +139,34 @@
     }
     .team-name { font-size: 11px; font-weight: 700; line-height: 1.2; }
 
-    /* Channel Cards */
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .card {
+    /* Country Channel Rows (HD STREAMZ style) */
+    .h-row {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px;
+      scroll-snap-type: x mandatory;
+    }
+    .grid-all { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .ch-card {
+      flex: 0 0 146px; scroll-snap-align: start;
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; box-shadow: var(--shadow);
-      display: flex; flex-direction: column; justify-content: space-between;
+      border-radius: 12px; padding: 10px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
     }
-    .live-badge {
-      display: inline-flex; align-items: center; gap: 5px;
-      font-size: 11px; font-weight: 800; color: var(--live); margin-bottom: 6px;
+    .grid-all .ch-card { flex: unset; }
+    .ch-logo {
+      height: 68px; border-radius: 8px; background: var(--surface-2);
+      border: 1px solid var(--border); display: grid; place-items: center;
+      font-weight: 900; font-size: 14px; color: var(--accent); text-align: center; padding: 6px;
     }
-    .title { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
-    .meta { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
-    .actions { display: flex; gap: 6px; }
+    .ch-title { font-size: 13px; font-weight: 800; line-height: 1.25; }
+    .ch-sub { font-size: 10px; color: var(--muted); }
+    .ch-actions { display: flex; gap: 6px; }
     .btn-watch {
       flex: 1; background: var(--accent); color: #fff; border: none;
-      border-radius: 8px; padding: 8px; font-weight: 700; cursor: pointer;
+      border-radius: 8px; padding: 6px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .btn-fav {
-      width: 36px; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; font-size: 15px; cursor: pointer;
+      width: 30px; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; font-size: 13px; cursor: pointer;
     }
     .hidden { display: none; }
 
@@ -175,9 +185,7 @@
       transition: opacity 0.22s ease;
     }
     .player-sheet.controls-hidden .player-overlay-bar,
-    .player-sheet.controls-hidden .player-foot {
-      opacity: 0; pointer-events: none;
-    }
+    .player-sheet.controls-hidden .player-foot { opacity: 0; pointer-events: none; }
     .player-meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .pill-live {
       background: var(--live); color: #fff; font-size: 10px; font-weight: 800;
@@ -187,15 +195,12 @@
       font-size: 13px; font-weight: 800; color: #ffffff;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .player-actions { display: flex; gap: 6px; }
     .p-btn {
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(15, 23, 42, 0.72); color: #ffffff;
-      border-radius: 8px; padding: 5px 10px; font-size: 13px; font-weight: 800; cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(15, 23, 42, 0.72);
+      color: #ffffff; border-radius: 8px; padding: 5px 10px; font-size: 13px; font-weight: 800; cursor: pointer;
     }
     .player-stage {
-      position: relative; aspect-ratio: 16 / 9; background: #090d14;
-      display: grid; place-items: center;
+      position: relative; aspect-ratio: 16 / 9; background: #090d14; display: grid; place-items: center;
     }
     .player-stage video { width: 100%; height: 100%; object-fit: contain; display: block; }
     .player-placeholder {
@@ -240,15 +245,12 @@
     <button class="chip" data-chip="tomorrow" onclick="setChip('tomorrow', this)">TOMORROW</button>
   </div>
 
-  <div class="notice">👉 Notice: Live &amp; upcoming matches with auto countdown.</div>
+  <div class="notice">👉 Notice: Add working stream URLs in index.html for playback.</div>
 
   <div class="controls hidden" id="controls">
     <input id="q" type="search" placeholder="Search channels, countries..." oninput="render()" />
-    <select id="country" onchange="render()">
+    <select id="country" onchange="expandedCountry = ''; render()">
       <option value="">All Countries</option>
-      <option value="Pakistan">Pakistan</option>
-      <option value="Afghanistan">Afghanistan</option>
-      <option value="Australia">Australia</option>
     </select>
   </div>
 
@@ -262,7 +264,7 @@
           <span class="pill-live">LIVE</span>
           <div class="player-title" id="playerTitle">Channel</div>
         </div>
-        <div class="player-actions">
+        <div style="display:flex;gap:6px;">
           <button class="p-btn" type="button" onclick="event.stopPropagation(); toggleFullscreen()">⛶</button>
           <button class="p-btn" type="button" aria-label="Close" onclick="event.stopPropagation(); closePlayer()">✕</button>
         </div>
@@ -280,49 +282,13 @@
   </div>
 
   <script>
-    // Add ISO startTime (local/UTC) so today/tomorrow/live countdown updates automatically
     const now = Date.now();
     const eventsData = [
-      {
-        league: "Cricket", sport: "Cricket", sideLabel: "3rd Test, Day 5",
-        teamA: { code: "AUS", name: "Australia" },
-        teamB: { code: "NZ", name: "New Zealand" },
-        startTs: now - 2 * 3600 * 1000,
-        endTs: now + 5 * 3600 * 1000 + 7 * 60 * 1000 + 23 * 1000,
-        url: ""
-      },
-      {
-        league: "Cricket", sport: "Cricket", sideLabel: "Super Smash",
-        teamA: { code: "SS", name: "Super Smash" },
-        teamB: { code: "T20", name: "Live XI" },
-        startTs: now - 1 * 3600 * 1000,
-        endTs: now + 1 * 3600 * 1000 + 52 * 1000,
-        url: ""
-      },
-      {
-        league: "Premier League", sport: "Football", sideLabel: "EPL",
-        teamA: { code: "FUL", name: "Fulham" },
-        teamB: { code: "ARS", name: "Arsenal" },
-        startTs: now + 26 * 3600 * 1000,
-        endTs: now + 28 * 3600 * 1000,
-        url: ""
-      },
-      {
-        league: "Premier League", sport: "Football", sideLabel: "EPL",
-        teamA: { code: "MUN", name: "Manchester United" },
-        teamB: { code: "SUN", name: "Sunderland" },
-        startTs: now + 27 * 3600 * 1000,
-        endTs: now + 29 * 3600 * 1000,
-        url: ""
-      },
-      {
-        league: "Saudi Pro League", sport: "Football", sideLabel: "SPL",
-        teamA: { code: "ITT", name: "Al Ittihad" },
-        teamB: { code: "TAW", name: "Al Taawoun" },
-        startTs: now + 36 * 3600 * 1000,
-        endTs: now + 38 * 3600 * 1000,
-        url: ""
-      }
+      { league: "Cricket", sport: "Cricket", sideLabel: "3rd Test, Day 5", teamA: { code: "AUS", name: "Australia" }, teamB: { code: "NZ", name: "New Zealand" }, startTs: now - 2*3600e3, endTs: now + 5*3600e3 + 7*60e3 + 23e3, url: "" },
+      { league: "Cricket", sport: "Cricket", sideLabel: "Super Smash", teamA: { code: "SS", name: "Super Smash" }, teamB: { code: "T20", name: "Live XI" }, startTs: now - 1*3600e3, endTs: now + 1*3600e3 + 52e3, url: "" },
+      { league: "Premier League", sport: "Football", sideLabel: "EPL", teamA: { code: "FUL", name: "Fulham" }, teamB: { code: "ARS", name: "Arsenal" }, startTs: now + 26*3600e3, endTs: now + 28*3600e3, url: "" },
+      { league: "Premier League", sport: "Football", sideLabel: "EPL", teamA: { code: "MUN", name: "Manchester United" }, teamB: { code: "SUN", name: "Sunderland" }, startTs: now + 27*3600e3, endTs: now + 29*3600e3, url: "" },
+      { league: "Saudi Pro League", sport: "Football", sideLabel: "SPL", teamA: { code: "ITT", name: "Al Ittihad" }, teamB: { code: "TAW", name: "Al Taawoun" }, startTs: now + 36*3600e3, endTs: now + 38*3600e3, url: "" }
     ];
 
     const channels = [
@@ -330,7 +296,10 @@
       { name: "Vash News", country: "Pakistan", type: "tv", cat: "news", live: true, url: "" },
       { name: "PTV Bolan", country: "Pakistan", type: "tv", cat: "news", live: true, url: "" },
       { name: "24 News HD", country: "Pakistan", type: "tv", cat: "news", live: true, url: "" },
-      { name: "92 News HD (720p)", country: "Pakistan", type: "tv", cat: "news", live: true, url: "" },
+      { name: "92 News HD", country: "Pakistan", type: "tv", cat: "news", live: true, url: "" },
+      { name: "8XM", country: "Pakistan", type: "tv", cat: "entertainment", live: true, url: "" },
+      { name: "A Plus", country: "Pakistan", type: "tv", cat: "entertainment", live: true, url: "" },
+      { name: "A Sports", country: "Pakistan", type: "tv", cat: "sports", live: true, url: "" },
       // Afghanistan
       { name: "Watan TV", country: "Afghanistan", type: "tv", cat: "news", live: true, url: "" },
       { name: "4 Afghanistan", country: "Afghanistan", type: "tv", cat: "news", live: true, url: "" },
@@ -338,15 +307,99 @@
       // Australia
       { name: "9Gem (720p)", country: "Australia", type: "tv", cat: "sports", live: false, url: "" },
       { name: "9Go! (720p)", country: "Australia", type: "tv", cat: "sports", live: true, url: "" },
+      // Bangladesh
+      { name: "Alpona TV", country: "Bangladesh", type: "tv", cat: "entertainment", live: true, url: "" },
+      { name: "Ananda TV", country: "Bangladesh", type: "tv", cat: "entertainment", live: true, url: "" },
+      { name: "Asian TV", country: "Bangladesh", type: "tv", cat: "entertainment", live: true, url: "" },
+      { name: "ATN Bangla", country: "Bangladesh", type: "tv", cat: "news", live: true, url: "" },
+      // India
+      { name: "5 AAB TV", country: "India", type: "tv", cat: "entertainment", live: true, url: "" },
+      { name: "9X Jalwa", country: "India", type: "tv", cat: "entertainment", live: true, url: "" },
+      { name: "9x Jhakaas", country: "India", type: "tv", cat: "entertainment", live: true, url: "" },
+      { name: "9X Tashan", country: "India", type: "tv", cat: "entertainment", live: true, url: "" },
+      // USA
+      { name: "AMC", country: "USA", type: "tv", cat: "entertainment", live: true, url: "" },
+      { name: "beIN Sports", country: "USA", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "Big Ten Network", country: "USA", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "CBS Sports", country: "USA", type: "tv", cat: "sports", live: true, url: "" },
+      // UK
+      { name: "4 Seven", country: "UK", type: "tv", cat: "entertainment", live: true, url: "" },
+      { name: "BBC 1", country: "UK", type: "tv", cat: "news", live: true, url: "" },
+      { name: "BBC 2", country: "UK", type: "tv", cat: "news", live: true, url: "" },
+      { name: "BBC Three", country: "UK", type: "tv", cat: "entertainment", live: true, url: "" },
+      // Turkey
+      { name: "ATV", country: "Turkey", type: "tv", cat: "entertainment", live: true, url: "" },
+      { name: "Beyaz TV", country: "Turkey", type: "tv", cat: "news", live: true, url: "" },
+      { name: "Bi Kanal", country: "Turkey", type: "tv", cat: "entertainment", live: true, url: "" },
+      { name: "Kanal 7", country: "Turkey", type: "tv", cat: "news", live: true, url: "" },
+      // Canada
+      { name: "Fubo Sports", country: "Canada", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "TSN 1", country: "Canada", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "TSN 2", country: "Canada", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "TSN 3", country: "Canada", type: "tv", cat: "sports", live: true, url: "" },
+      // South Africa
+      { name: "Zee World", country: "South Africa", type: "tv", cat: "entertainment", live: true, url: "" },
+      // Germany
+      { name: "DAZN 1", country: "Germany", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "DAZN F1", country: "Germany", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "DAZN Women", country: "Germany", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "DW", country: "Germany", type: "tv", cat: "news", live: true, url: "" },
+      // Spain
+      { name: "FOX Sports", country: "Spain", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "LaLiga TV", country: "Spain", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "Olympic Channel", country: "Spain", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "Real Madrid TV", country: "Spain", type: "tv", cat: "sports", live: true, url: "" },
+      // France
+      { name: "L'Équipe", country: "France", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "RTL9 HD", country: "France", type: "tv", cat: "entertainment", live: true, url: "" },
+      { name: "TF1", country: "France", type: "tv", cat: "entertainment", live: true, url: "" },
+      // UAE
+      { name: "AD Sports 1", country: "UAE", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "AD Sports 2", country: "UAE", type: "tv", cat: "sports", live: true, url: "" },
+      // Serbia
+      { name: "Arena Sports 1", country: "Serbia", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "Arena Sports 2", country: "Serbia", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "Arena Sports 3", country: "Serbia", type: "tv", cat: "sports", live: true, url: "" },
+      // Portugal
+      { name: "Sport TV 1", country: "Portugal", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "Sport TV 2", country: "Portugal", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "Sport TV 3", country: "Portugal", type: "tv", cat: "sports", live: true, url: "" },
+      // Qatar
+      { name: "Al Jazeera", country: "Qatar", type: "tv", cat: "news", live: true, url: "" },
+      { name: "Al Kass One", country: "Qatar", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "Al Kass Two", country: "Qatar", type: "tv", cat: "sports", live: true, url: "" },
+      // Italy
+      { name: "Sky Sport 1", country: "Italy", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "Sky Sport 2", country: "Italy", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "Sky Sport 3", country: "Italy", type: "tv", cat: "sports", live: true, url: "" },
+      // New Zealand
+      { name: "Sky Sport NZ 1", country: "New Zealand", type: "tv", cat: "sports", live: true, url: "" },
+      { name: "Sky Sport NZ 2", country: "New Zealand", type: "tv", cat: "sports", live: true, url: "" },
+      // Other
+      { name: "Animal Planet", country: "Other", type: "tv", cat: "entertainment", live: true, url: "" },
+      { name: "Animax", country: "Other", type: "tv", cat: "entertainment", live: true, url: "" },
+      { name: "Aniplus", country: "Other", type: "tv", cat: "entertainment", live: true, url: "" },
+      { name: "Astro Cricket", country: "Other", type: "tv", cat: "sports", live: true, url: "" },
       // Radio
+      { name: "Bangladesh Betar", country: "Bangladesh", type: "radio", cat: "news", live: true, url: "" },
+      { name: "AIR Vividh Bharati", country: "India", type: "radio", cat: "entertainment", live: true, url: "" },
+      { name: "Amor FM India", country: "India", type: "radio", cat: "entertainment", live: true, url: "" },
+      { name: "Artist Aloud", country: "India", type: "radio", cat: "entertainment", live: true, url: "" },
       { name: "World Radio FM", country: "Pakistan", type: "radio", cat: "news", live: true, url: "" }
     ];
 
     let currentTab = "events";
     let currentChip = "all";
+    let expandedCountry = "";
     let favs = JSON.parse(localStorage.getItem("wtv_favs") || "[]");
     let hlsInstance = null;
     let hideControlsTimer = null;
+
+    function populateCountries() {
+      const sel = document.getElementById("country");
+      const countries = [...new Set(channels.map(c => c.country))];
+      sel.innerHTML = `<option value="">All Countries</option>` + countries.map(c => `<option value="${c}">${c}</option>`).join("");
+    }
 
     function formatDuration(ms) {
       const totalSec = Math.max(0, Math.floor(ms / 1000));
@@ -360,16 +413,11 @@
       const t = Date.now();
       const d = new Date(ev.startTs);
       const today = new Date();
-      const isToday = d.toDateString() === today.toDateString();
       const tomorrow = new Date(today.getTime() + 86400000);
-      const isTomorrow = d.toDateString() === tomorrow.toDateString();
-
-      if (t >= ev.startTs && t <= ev.endTs) {
-        return { status: "live", label: `${formatDuration(ev.endTs - t)} <span class="live-dot"></span> LIVE` };
-      }
+      if (t >= ev.startTs && t <= ev.endTs) return { status: "live", label: `${formatDuration(ev.endTs - t)} <span class="live-dot"></span> LIVE` };
       const timeStr = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      if (isToday) return { status: "today", label: `Today, ${timeStr}` };
-      if (isTomorrow) return { status: "tomorrow", label: `Tomorrow, ${timeStr}` };
+      if (d.toDateString() === today.toDateString()) return { status: "today", label: `Today, ${timeStr}` };
+      if (d.toDateString() === tomorrow.toDateString()) return { status: "tomorrow", label: `Tomorrow, ${timeStr}` };
       return { status: "upcoming", label: d.toLocaleDateString([], { month: "short", day: "numeric" }) + `, ${timeStr}` };
     }
 
@@ -380,13 +428,13 @@
     }
 
     function toggleTheme() {
-      const next = localStorage.getItem("wtv_dark") === "1" ? "0" : "1";
-      localStorage.setItem("wtv_dark", next);
+      localStorage.setItem("wtv_dark", localStorage.getItem("wtv_dark") === "1" ? "0" : "1");
       applyTheme();
     }
 
     function switchTab(tab, el) {
       currentTab = tab;
+      expandedCountry = "";
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
       el.classList.add("active");
       const isEvents = tab === "events";
@@ -409,20 +457,15 @@
       render();
     }
 
-    // Free-drag player
     const sheet = document.getElementById("playerSheet");
     let dragState = { active: false, moved: false, pointerId: null, startX: 0, startY: 0, originLeft: 10, originTop: 0 };
 
-    function destroyHls() {
-      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
-    }
+    function destroyHls() { if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; } }
 
     function scheduleControlsHide() {
       clearTimeout(hideControlsTimer);
       sheet.classList.remove("controls-hidden");
-      hideControlsTimer = setTimeout(() => {
-        if (!sheet.classList.contains("hidden")) sheet.classList.add("controls-hidden");
-      }, 3000);
+      hideControlsTimer = setTimeout(() => { if (!sheet.classList.contains("hidden")) sheet.classList.add("controls-hidden"); }, 3000);
     }
 
     function clampPosition(left, top) {
@@ -445,14 +488,11 @@
 
     sheet.addEventListener("pointermove", (e) => {
       if (!dragState.active || e.pointerId !== dragState.pointerId) return;
-      const dx = e.clientX - dragState.startX;
-      const dy = e.clientY - dragState.startY;
+      const dx = e.clientX - dragState.startX, dy = e.clientY - dragState.startY;
       if (Math.hypot(dx, dy) > 8) dragState.moved = true;
       if (!dragState.moved) return;
       const clamped = clampPosition(dragState.originLeft + dx, dragState.originTop + dy);
-      sheet.style.left = clamped.left + "px";
-      sheet.style.top = clamped.top + "px";
-      sheet.style.bottom = "auto";
+      sheet.style.left = clamped.left + "px"; sheet.style.top = clamped.top + "px"; sheet.style.bottom = "auto";
     });
 
     function finishPointer(e) {
@@ -471,38 +511,28 @@
       const vid = document.getElementById("videoPlayer");
       const placeholder = document.getElementById("playerPlaceholder");
       const status = document.getElementById("playerStatus");
-
       destroyHls();
-      sheet.style.left = "10px";
-      sheet.style.top = "auto";
-      sheet.style.bottom = "10px";
+      sheet.style.left = "10px"; sheet.style.top = "auto"; sheet.style.bottom = "10px";
       sheet.classList.remove("hidden");
       scheduleControlsHide();
-
       document.getElementById("playerTitle").textContent = title;
       document.getElementById("playerCountry").textContent = subtitle;
 
       if (!url || !url.trim()) {
-        vid.pause();
-        vid.removeAttribute("src");
+        vid.pause(); vid.removeAttribute("src");
         placeholder.classList.remove("hidden");
         document.getElementById("placeholderTitle").textContent = title + " — No Stream URL";
-        document.getElementById("placeholderDesc").textContent = "Add stream URL in index.html to play this match/channel.";
-        status.textContent = "Schedule / URL missing";
+        document.getElementById("placeholderDesc").textContent = "Add stream URL in index.html to play this channel.";
+        status.textContent = "URL missing";
         return;
       }
-
       placeholder.classList.add("hidden");
       status.textContent = "Connecting...";
-
       if (url.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
         hlsInstance = new window.Hls();
         hlsInstance.loadSource(url);
         hlsInstance.attachMedia(vid);
-        hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
-          status.textContent = "Playing HLS";
-          vid.play().catch(() => {});
-        });
+        hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => { status.textContent = "Playing HLS"; vid.play().catch(() => {}); });
       } else {
         vid.src = url;
         vid.onplaying = () => { status.textContent = "Playing"; };
@@ -510,17 +540,8 @@
       }
     }
 
-    function watchEvent(index) {
-      const ev = eventsData[index];
-      if (!ev) return;
-      openStream({ title: `${ev.teamA.name} vs ${ev.teamB.name}`, subtitle: ev.league, url: ev.url });
-    }
-
-    function watchChannel(index) {
-      const ch = channels[index];
-      if (!ch) return;
-      openStream({ title: ch.name, subtitle: ch.country, url: ch.url });
-    }
+    function watchEvent(i) { const ev = eventsData[i]; if (ev) openStream({ title: `${ev.teamA.name} vs ${ev.teamB.name}`, subtitle: ev.league, url: ev.url }); }
+    function watchChannel(i) { const ch = channels[i]; if (ch) openStream({ title: ch.name, subtitle: ch.country, url: ch.url }); }
 
     function toggleFullscreen() {
       const stage = document.getElementById("playerStage");
@@ -531,29 +552,22 @@
 
     function closePlayer() {
       const vid = document.getElementById("videoPlayer");
-      clearTimeout(hideControlsTimer);
-      destroyHls();
-      vid.pause();
-      vid.removeAttribute("src");
-      sheet.classList.add("hidden");
-      sheet.classList.remove("controls-hidden");
+      clearTimeout(hideControlsTimer); destroyHls();
+      vid.pause(); vid.removeAttribute("src");
+      sheet.classList.add("hidden"); sheet.classList.remove("controls-hidden");
     }
 
     function renderEvents() {
-      const filtered = eventsData
-        .map((ev, idx) => ({ ...ev, idx, state: getEventState(ev) }))
-        .filter(ev => {
-          if (currentChip === "live") return ev.state.status === "live";
-          if (currentChip === "today") return ev.state.status === "live" || ev.state.status === "today";
-          if (currentChip === "tomorrow") return ev.state.status === "tomorrow";
-          return true;
-        });
-
+      const filtered = eventsData.map((ev, idx) => ({ ...ev, idx, state: getEventState(ev) })).filter(ev => {
+        if (currentChip === "live") return ev.state.status === "live";
+        if (currentChip === "today") return ev.state.status === "live" || ev.state.status === "today";
+        if (currentChip === "tomorrow") return ev.state.status === "tomorrow";
+        return true;
+      });
       const grouped = filtered.reduce((acc, ev) => {
         (acc[ev.league] = acc[ev.league] || { sport: ev.sport, items: [] }).items.push(ev);
         return acc;
       }, {});
-
       document.getElementById("eventsView").innerHTML = Object.keys(grouped).length
         ? Object.entries(grouped).map(([league, grp]) => `
             <section class="section">
@@ -566,14 +580,8 @@
                     <div class="match-body">
                       <div class="side-badge">${ev.sideLabel}</div>
                       <div class="teams-split">
-                        <div class="team-box">
-                          <div class="team-badge">${ev.teamA.code}</div>
-                          <div class="team-name">${ev.teamA.name}</div>
-                        </div>
-                        <div class="team-box">
-                          <div class="team-badge">${ev.teamB.code}</div>
-                          <div class="team-name">${ev.teamB.name}</div>
-                        </div>
+                        <div class="team-box"><div class="team-badge">${ev.teamA.code}</div><div class="team-name">${ev.teamA.name}</div></div>
+                        <div class="team-box"><div class="team-badge">${ev.teamB.code}</div><div class="team-name">${ev.teamB.name}</div></div>
                       </div>
                     </div>
                   </div>
@@ -581,58 +589,59 @@
               </div>
             </section>
           `).join("")
-        : `<section class="section"><div class="card"><div class="title">No events in this filter</div></div></section>`;
+        : `<section class="section"><div class="ch-card"><div class="ch-title">No events in this filter</div></div></section>`;
     }
 
     function render() {
-      if (currentTab === "events") {
-        renderEvents();
-        return;
-      }
+      if (currentTab === "events") { renderEvents(); return; }
       const q = document.getElementById("q").value.trim().toLowerCase();
       const c = document.getElementById("country").value;
 
-      const list = channels
-        .map((ch, idx) => ({ ...ch, idx }))
-        .filter(ch => {
-          if (currentTab === "tv" && ch.type !== "tv") return false;
-          if (currentTab === "radio" && ch.type !== "radio") return false;
-          if (currentTab === "favs" && !favs.includes(ch.name)) return false;
-          if (currentChip === "live" && !ch.live) return false;
-          if (c && ch.country !== c) return false;
-          if (q && !ch.name.toLowerCase().includes(q) && !ch.country.toLowerCase().includes(q)) return false;
-          return true;
-        });
+      const list = channels.map((ch, idx) => ({ ...ch, idx })).filter(ch => {
+        if (currentTab === "tv" && ch.type !== "tv") return false;
+        if (currentTab === "radio" && ch.type !== "radio") return false;
+        if (currentTab === "favs" && !favs.includes(ch.name)) return false;
+        if (currentChip === "live" && !ch.live) return false;
+        if (c && ch.country !== c) return false;
+        if (q && !ch.name.toLowerCase().includes(q) && !ch.country.toLowerCase().includes(q)) return false;
+        return true;
+      });
 
-      const grouped = list.reduce((acc, ch) => {
-        (acc[ch.country] = acc[ch.country] || []).push(ch);
-        return acc;
-      }, {});
+      const grouped = list.reduce((acc, ch) => { (acc[ch.country] = acc[ch.country] || []).push(ch); return acc; }, {});
 
       document.getElementById("app").innerHTML = Object.keys(grouped).length
-        ? Object.entries(grouped).map(([country, items]) => `
-            <section class="section">
-              <div class="section-title">${country}</div>
-              <div class="grid">
-                ${items.map(ch => `
-                  <div class="card">
-                    <div>
-                      ${ch.live ? `<div class="live-badge"><span class="live-dot"></span>LIVE</div>` : ""}
-                      <div class="title">${ch.name}</div>
-                      <div class="meta">${ch.country} • ${ch.cat.toUpperCase()}</div>
+        ? Object.entries(grouped).map(([country, items]) => {
+            const isExpanded = expandedCountry === country || Boolean(c) || Boolean(q);
+            return `
+              <section class="section">
+                <div class="section-head">
+                  <div class="section-title">${country}</div>
+                  <button class="see-all" onclick="expandedCountry = expandedCountry === '${country}' ? '' : '${country}'; render();">
+                    ${isExpanded && !c && !q ? "Less <" : "See All >"}
+                  </button>
+                </div>
+                <div class="${isExpanded ? "grid-all" : "h-row"}">
+                  ${items.map(ch => `
+                    <div class="ch-card">
+                      <div>
+                        <div class="ch-logo">${ch.name.slice(0, 6).toUpperCase()}</div>
+                        <div class="ch-title" style="margin-top:6px;">${ch.name}</div>
+                        <div class="ch-sub">${ch.country} • ${ch.cat.toUpperCase()}</div>
+                      </div>
+                      <div class="ch-actions">
+                        <button class="btn-watch" onclick="watchChannel(${ch.idx})">Watch</button>
+                        <button class="btn-fav" onclick="toggleFav('${ch.name.replace(/'/g, "\\'")}')">${favs.includes(ch.name) ? "★" : "☆"}</button>
+                      </div>
                     </div>
-                    <div class="actions">
-                      <button class="btn-watch" onclick="watchChannel(${ch.idx})">Watch</button>
-                      <button class="btn-fav" onclick="toggleFav('${ch.name.replace(/'/g, "\\'")}')">${favs.includes(ch.name) ? "★" : "☆"}</button>
-                    </div>
-                  </div>
-                `).join("")}
-              </div>
-            </section>
-          `).join("")
-        : `<section class="section"><div class="card"><div class="title">No matching channels</div></div></section>`;
+                  `).join("")}
+                </div>
+              </section>
+            `;
+          }).join("")
+        : `<section class="section"><div class="ch-card"><div class="ch-title">No matching channels</div></div></section>`;
     }
 
+    populateCountries();
     applyTheme();
     render();
     setInterval(() => { if (currentTab === "events") renderEvents(); }, 1000);
