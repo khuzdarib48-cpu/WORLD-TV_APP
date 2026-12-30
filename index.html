@@ -283,12 +283,20 @@
     }
     .video-stage { position: relative; border-radius: 7px; overflow: hidden; background: #000; cursor: grab; touch-action: none; }
     .seek-controls {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
       display: none;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      margin-top: 4px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      padding: 4px 6px;
+      border-radius: 8px;
+      background: rgba(13, 16, 23, 0.72);
+      backdrop-filter: blur(4px);
     }
     .player-wrap.controls-visible .seek-controls,
     .player-wrap.landscape-mode .seek-controls {
@@ -296,14 +304,15 @@
     }
     .seek-controls button,
     .seek-controls select {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 5px;
       padding: 2px 7px;
       font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
     .seek-controls select option {
       background: #0d1017;
@@ -364,14 +373,14 @@
     </div>
     <div class="video-stage" id="videoStage" title="Tap for controls, drag to move">
       <video id="videoPlayer" controls playsinline autoplay></video>
-    </div>
-    <div class="seek-controls">
-      <button id="back10Btn" type="button" title="Back 10 seconds">-10s</button>
-      <button id="stopBtn" type="button" title="Stop stream">■ Stop</button>
-      <button id="fwd10Btn" type="button" title="Forward 10 seconds">+10s</button>
-      <select id="qualitySelect" title="Stream Quality">
-        <option value="-1">Auto</option>
-      </select>
+      <div class="seek-controls">
+        <button id="back10Btn" type="button" title="Back 10 seconds">-10s</button>
+        <button id="stopBtn" type="button" title="Stop stream">■ Stop</button>
+        <button id="fwd10Btn" type="button" title="Forward 10 seconds">+10s</button>
+        <select id="qualitySelect" title="Stream Quality">
+          <option value="-1">Auto</option>
+        </select>
+      </div>
     </div>
     <div class="player-status" id="playerStatus"></div>
   </div>
@@ -469,16 +478,18 @@
     }
 
     function normalizeCountry(name) {
-      const raw = (name || "Other").replace(/\s+/g, " ").trim();
-      const lower = raw.toLowerCase();
+      const raw = String(name || "Other").replace(/\s+/g, " ").trim();
+      const base = raw.split(/\s*[-–—|]\s*/)[0].trim();
+      const lower = base.toLowerCase();
       const aliases = {
         "india": "India", "iran": "Iran", "mexico": "Mexico", "pakistan": "Pakistan",
-        "sint maarten": "Sint Maarten", "st maarten": "Sint Maarten", "saint martin": "Sint Maarten",
-        "usa": "United States", "u.s.a.": "United States", "us": "United States",
-        "uk": "United Kingdom", "u.k.": "United Kingdom", "ksa": "Saudi Arabia", "emirates": "UAE"
+        "sint maarten": "Sint Maarten", "st maarten": "Sint Maarten", "saint martin": "Sint Maarten", "sx": "Sint Maarten",
+        "usa": "United States", "u.s.a.": "United States", "us": "United States", "united states of america": "United States",
+        "uk": "United Kingdom", "u.k.": "United Kingdom", "gb": "United Kingdom",
+        "ksa": "Saudi Arabia", "sa": "Saudi Arabia", "emirates": "UAE", "ae": "UAE", "pk": "Pakistan", "in": "India"
       };
       if (aliases[lower]) return aliases[lower];
-      return raw.split(" ").map(w => w.length <= 3 && w === w.toUpperCase() ? w : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ") || "Other";
+      return base.split(" ").map(w => w.length <= 3 && w === w.toUpperCase() ? w : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ") || "Other";
     }
 
     function normalizeChannels(rawData) {
@@ -508,55 +519,54 @@
     }
 
     async function fetchM3uSafe(path) {
-  try {
-    const res = await fetch(`${path}?v=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return [];
-    const text = await res.text();
-    const lines = text.split(/\r?\n/);
-    const items = [];
-    let current = null;
+      try {
+        const res = await fetch(`${path}?v=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return [];
+        const text = await res.text();
+        const lines = text.split(/\r?\n/);
+        const items = [];
+        let current = null;
 
-    for (const rawLine of lines) {
-      const line = rawLine.trim();
-      if (!line) continue;
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
 
-      if (line.startsWith("#EXTINF:")) {
-        const nameMatch = line.match(/,(.*)$/);
-        const groupMatch = line.match(/group-title="([^"]*)"/i);
-        const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
-        current = {
-          name: nameMatch ? nameMatch[1].trim() : "Channel",
-          country: groupMatch ? groupMatch[1].trim() : "Other",
-          logo: logoMatch ? logoMatch[1].trim() : "",
-          url: ""
-        };
-      } else if (!line.startsWith("#") && current) {
-        current.url = line;
-        items.push(current);
-        current = null;
+          if (line.startsWith("#EXTINF:")) {
+            const nameMatch = line.match(/,(.*)$/);
+            const groupMatch = line.match(/group-title="([^"]*)"/i);
+            const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
+            current = {
+              name: nameMatch ? nameMatch[1].trim() : "Channel",
+              country: groupMatch ? groupMatch[1].trim() : "Other",
+              logo: logoMatch ? logoMatch[1].trim() : "",
+              url: ""
+            };
+          } else if (!line.startsWith("#") && current) {
+            current.url = line;
+            items.push(current);
+            current = null;
+          }
+        }
+        return normalizeChannels(items);
+      } catch {
+        return [];
       }
     }
-    return normalizeChannels(items);
-  } catch {
-    return [];
-  }
-}
 
-async function loadChannels() {
-  const notice = document.getElementById("noticeBar");
-  const [mainList, extraList] = await Promise.all([
-    fetchJsonSafe("./channels.json"),
-    fetchM3uSafe("./extra-channels.m3u")
-  ]);
-  const combined = normalizeChannels([...mainList, ...extraList]);
-  state.channels = combined;
-  const countryCount = new Set(combined.map(c => c.country)).size;
-  notice.textContent = combined.length
-    ? `Important Notice 👉 Live channels loaded (${combined.length} channels · ${countryCount} countries)`
-    : "Important Notice 👉 Could not load channels.json";
-  render();
-}
-
+    async function loadChannels() {
+      const notice = document.getElementById("noticeBar");
+      const [mainList, extraList] = await Promise.all([
+        fetchJsonSafe("./channels.json"),
+        fetchM3uSafe("./extra-channels.m3u")
+      ]);
+      const combined = normalizeChannels([...mainList, ...extraList]);
+      state.channels = combined;
+      const countryCount = new Set(combined.map(c => c.country)).size;
+      notice.textContent = combined.length
+        ? `Important Notice 👉 Live channels loaded (${combined.length} channels · ${countryCount} countries)`
+        : "Important Notice 👉 Could not load channels.json";
+      render();
+    }
 
     function setPlayerStatus(msg) { document.getElementById("playerStatus").textContent = msg || ""; }
     function destroyHls() { if (state.hls) { state.hls.destroy(); state.hls = null; } populateQualityOptions([]); }
@@ -829,8 +839,9 @@ async function loadChannels() {
         if (state.tab === "LIVE RADIO" && !isRadio) return false;
         if (state.tab === "LIVE TV" && isRadio) return false;
         const matchCat = state.category === "ALL" || (ch.category || "").toLowerCase() === state.category.toLowerCase();
-        const matchCountry = state.countryFilter === "ALL" || (ch.country || "") === state.countryFilter;
-        const matchSearch = !q || `${ch.name} ${ch.country} ${ch.category}`.toLowerCase().includes(q);
+        const countryKey = normalizeCountry(ch.country);
+        const matchCountry = state.countryFilter === "ALL" || countryKey === state.countryFilter;
+        const matchSearch = !q || `${ch.name} ${countryKey} ${ch.category}`.toLowerCase().includes(q);
         return matchCat && matchCountry && matchSearch;
       });
 
@@ -843,7 +854,11 @@ async function loadChannels() {
       }
 
       const grouped = {};
-      for (const ch of filtered) { const g = ch.country || "Other"; if (!grouped[g]) grouped[g] = []; grouped[g].push(ch); }
+      for (const ch of filtered) {
+        const g = normalizeCountry(ch.country) || "Other";
+        if (!grouped[g]) grouped[g] = [];
+        grouped[g].push(ch);
+      }
 
       sortCountries(Object.entries(grouped)).forEach(([country, items]) => {
         const header = document.createElement("div");
