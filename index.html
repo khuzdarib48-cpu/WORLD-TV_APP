@@ -17,6 +17,7 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #2563eb;
+      --fav: #f59e0b;
     }
     * { box-sizing: border-box; }
     body {
@@ -24,7 +25,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      padding-bottom: 235px;
+      padding-bottom: 40px;
     }
     header {
       position: sticky;
@@ -62,7 +63,7 @@
       outline: none;
     }
     input { flex: 1; min-width: 0; }
-    select { max-width: 46%; }
+    select { max-width: 52%; }
     main { max-width: 1080px; margin: 0 auto; padding: 14px; }
     .grid {
       display: grid;
@@ -94,8 +95,9 @@
     .logo-fallback { font-size: 18px; font-weight: 800; color: #60a5fa; }
     .name { font-size: 15px; font-weight: 700; margin-top: 8px; }
     .country { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .card-actions { display: flex; gap: 8px; }
     .watch-btn {
-      width: 100%;
+      flex: 1;
       background: var(--accent);
       color: #fff;
       border: 0;
@@ -104,6 +106,20 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .fav-btn {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fav-btn.active {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border-color: var(--fav);
+    }
     .empty {
       text-align: center;
       color: var(--muted);
@@ -111,45 +127,46 @@
       border: 1px dashed var(--border);
       border-radius: 14px;
     }
+
+    /* Draggable floating player */
     .dock {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 40;
+      left: 12px;
+      bottom: 12px;
+      width: min(380px, calc(100vw - 24px));
+      z-index: 50;
       background: #090f1d;
-      border-top: 1px solid #334155;
-      padding: 10px 14px;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
     }
-    .dock-inner { max-width: 1080px; margin: 0 auto; }
     .dock-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 8px;
       font-size: 13px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
     }
-    #nowPlaying {
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    #stopBtn {
+    .dock-top:active { cursor: grabbing; }
+    .drag-grip { color: #93c5fd; font-weight: 800; letter-spacing: -1px; padding: 2px 4px; }
+    #nowPlaying { flex: 1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dock-actions { display: flex; gap: 6px; }
+    .dock-btn {
       background: #1e293b;
       color: #fff;
       border: 1px solid #334155;
       border-radius: 8px;
-      padding: 5px 10px;
+      padding: 4px 8px;
+      font-size: 12px;
       cursor: pointer;
     }
-    video {
-      width: 100%;
-      max-height: 175px;
-      border-radius: 10px;
-      background: #000;
-    }
+    video { width: 100%; max-height: 185px; border-radius: 10px; background: #000; display: block; }
+    .dock.minimized video { display: none; }
   </style>
 </head>
 <body>
@@ -162,6 +179,10 @@
       <input id="searchInput" type="search" placeholder="Search channel or country..." />
       <select id="countrySelect">
         <option value="ALL">All Countries</option>
+        <option value="FAVORITES">Favorites</option>
+        <option value="MOVIES_HD">Movies &amp; HD</option>
+        <option value="SPORTS">Sports</option>
+        <option value="DOCS_NATURE">Docs &amp; Nature</option>
       </select>
     </div>
   </header>
@@ -170,17 +191,25 @@
     <div id="grid" class="grid"></div>
   </main>
 
-  <div class="dock">
-    <div class="dock-inner">
-      <div class="dock-top">
-        <span id="nowPlaying">Select any channel to play</span>
-        <button id="stopBtn" type="button">Stop</button>
+  <div id="dock" class="dock">
+    <div id="dockHandle" class="dock-top" title="Drag to move player">
+      <span class="drag-grip">⋮⋮</span>
+      <span id="nowPlaying">Select any channel to play</span>
+      <div class="dock-actions">
+        <button id="minBtn" class="dock-btn" type="button">_</button>
+        <button id="stopBtn" class="dock-btn" type="button">Stop</button>
       </div>
-      <video id="videoPlayer" controls playsinline></video>
     </div>
+    <video id="videoPlayer" controls playsinline></video>
   </div>
 
   <script>
+    const FAV_STORAGE_KEY = "world_tv_favorites_v1";
+    const BLOCKED_RE = /\b(xxx|adult|nsfw|porn|sex|erotic|hentai)\b/i;
+    const SPORTS_RE = /(sport|cricket|football|soccer|tennis|match|espn|dd\s*sports|sports\s*18|khel)/i;
+    const MOVIES_HD_RE = /(movie|cinema|film|drama|series|b4u|hd\b|4k\b|entertainment)/i;
+    const DOCS_NATURE_RE = /(discovery|animal|planet|nature|wildlife|nat\s*geo|national\s*geographic|docu|history|science|earth)/i;
+
     const COUNTRY_FEEDS = [
       { code: "pk", name: "Pakistan" },
       { code: "in", name: "India" },
@@ -204,12 +233,102 @@
       { code: "tr", name: "Turkey" }
     ];
 
-    const state = { channels: [], country: "ALL", query: "" };
+    const BUILTIN_CUSTOM_CHANNELS = [
+      { name: "Vash News", country: "Pakistan", category: "Balochi / News", url: "" },
+      { name: "PTV Bolan", country: "Pakistan", category: "Balochi / TV", url: "" },
+      { name: "DD Sports", country: "India", category: "Sports", url: "" },
+      { name: "Sports18 (Khel 18)", country: "India", category: "Sports", url: "" },
+      { name: "B4U Movies", country: "India", category: "Movies", url: "" },
+      { name: "B4U Music", country: "India", category: "Music", url: "" }
+    ];
+
+    const state = {
+      channels: [],
+      country: "ALL",
+      query: "",
+      favorites: new Set(loadFavorites())
+    };
     let hls = null;
+
+    function isSafeChannel(name, url) {
+      if (!name || BLOCKED_RE.test(name) || BLOCKED_RE.test(url || "")) return false;
+      const clean = name.trim().toLowerCase();
+      if (/^dd\s+/.test(clean) && !/^dd\s*sports\b/.test(clean)) return false;
+      return true;
+    }
+
+    function isSports(ch) {
+      return SPORTS_RE.test(`${ch.name} ${ch.category || ""}`);
+    }
+
+    function isMoviesOrHD(ch) {
+      return MOVIES_HD_RE.test(`${ch.name} ${ch.category || ""}`);
+    }
+
+    function isDocsOrNature(ch) {
+      return DOCS_NATURE_RE.test(`${ch.name} ${ch.category || ""}`);
+    }
+
+    function loadFavorites() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(FAV_STORAGE_KEY) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) { return []; }
+    }
+
+    function saveFavorites() {
+      try { localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify([...state.favorites])); } catch (_) {}
+    }
+
+    function toggleFavorite(url) {
+      if (state.favorites.has(url)) state.favorites.delete(url);
+      else state.favorites.add(url);
+      saveFavorites();
+      render();
+    }
+
+    (function enableDockDrag() {
+      const dock = document.getElementById("dock");
+      const handle = document.getElementById("dockHandle");
+      let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      handle.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button")) return;
+        const rect = dock.getBoundingClientRect();
+        dragging = true;
+        dock.style.left = rect.left + "px";
+        dock.style.top = rect.top + "px";
+        dock.style.bottom = "auto";
+        startX = e.clientX; startY = e.clientY;
+        origLeft = rect.left; origTop = rect.top;
+        handle.setPointerCapture(e.pointerId);
+      });
+
+      handle.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const maxLeft = Math.max(0, window.innerWidth - dock.offsetWidth);
+        const maxTop = Math.max(0, window.innerHeight - dock.offsetHeight);
+        dock.style.left = Math.min(maxLeft, Math.max(0, origLeft + (e.clientX - startX))) + "px";
+        dock.style.top = Math.min(maxTop, Math.max(0, origTop + (e.clientY - startY))) + "px";
+      });
+
+      const endDrag = () => { dragging = false; };
+      handle.addEventListener("pointerup", endDrag);
+      handle.addEventListener("pointercancel", endDrag);
+    })();
+
+    document.getElementById("minBtn").addEventListener("click", () => {
+      const dock = document.getElementById("dock");
+      const btn = document.getElementById("minBtn");
+      dock.classList.toggle("minimized");
+      btn.textContent = dock.classList.contains("minimized") ? "+" : "_";
+    });
 
     function playChannel(ch) {
       const video = document.getElementById("videoPlayer");
       document.getElementById("nowPlaying").textContent = `${ch.name} (${ch.country})`;
+      document.getElementById("dock").classList.remove("minimized");
+      document.getElementById("minBtn").textContent = "_";
       if (hls) { hls.destroy(); hls = null; }
       if (ch.url.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
         hls = new window.Hls();
@@ -222,15 +341,21 @@
       }
     }
 
-    function parseM3U(text, fallbackCountry) {
+    function parseM3U(text, fallbackCountry, fallbackCategory = "") {
       const lines = text.split(/\r?\n/);
       const list = [];
       let meta = null;
       for (const line of lines) {
         if (line.startsWith("#EXTINF:")) {
           const logo = line.match(/tvg-logo="([^"]+)"/i);
+          const group = line.match(/group-title="([^"]+)"/i);
           const name = line.split(",").pop().trim() || "Channel";
-          meta = { name, country: fallbackCountry, logo: (logo && logo[1]) || "" };
+          meta = {
+            name,
+            country: fallbackCountry,
+            category: (group && group[1]) || fallbackCategory,
+            logo: (logo && logo[1]) || ""
+          };
         } else if (line.startsWith("http") && meta) {
           list.push({ ...meta, url: line.trim() });
           meta = null;
@@ -242,7 +367,12 @@
     function renderCountries() {
       const sel = document.getElementById("countrySelect");
       const countries = [...new Set(state.channels.map(c => c.country).filter(Boolean))].sort();
-      sel.innerHTML = `<option value="ALL">All Countries</option>` +
+      sel.innerHTML =
+        `<option value="ALL">All Countries</option>` +
+        `<option value="FAVORITES">Favorites (${state.favorites.size})</option>` +
+        `<option value="MOVIES_HD">Movies &amp; HD</option>` +
+        `<option value="SPORTS">Sports</option>` +
+        `<option value="DOCS_NATURE">Docs &amp; Nature</option>` +
         countries.map(c => `<option value="${c}">${c}</option>`).join("");
       sel.value = state.country;
     }
@@ -251,21 +381,42 @@
       const grid = document.getElementById("grid");
       const q = state.query.trim().toLowerCase();
       const filtered = state.channels.filter(ch => {
-        const okC = state.country === "ALL" || ch.country === state.country;
+        const isFav = state.favorites.has(ch.url);
+        const okC =
+          state.country === "ALL" ||
+          (state.country === "FAVORITES" && isFav) ||
+          (state.country === "MOVIES_HD" && isMoviesOrHD(ch)) ||
+          (state.country === "SPORTS" && isSports(ch)) ||
+          (state.country === "DOCS_NATURE" && isDocsOrNature(ch)) ||
+          ch.country === state.country;
         const okQ = !q || ch.name.toLowerCase().includes(q) || ch.country.toLowerCase().includes(q);
         return okC && okQ;
       });
+
+      const favOpt = document.querySelector('#countrySelect option[value="FAVORITES"]');
+      if (favOpt) favOpt.textContent = `Favorites (${state.favorites.size})`;
 
       document.getElementById("countBadge").textContent = `${filtered.length} channels`;
       grid.innerHTML = "";
 
       if (!filtered.length) {
-        grid.innerHTML = `<div class="empty">No channels matched your filter.</div>`;
+        grid.innerHTML = `<div class="empty">${
+          state.country === "FAVORITES"
+            ? "No favorite channels yet. Tap ★ on any channel."
+            : state.country === "MOVIES_HD"
+              ? "No Movies or HD streams available in current feeds."
+              : state.country === "SPORTS"
+                ? "No Sports streams available in current feeds."
+                : state.country === "DOCS_NATURE"
+                  ? "No Docs & Nature streams available in current feeds."
+                  : "No channels matched your filter."
+        }</div>`;
         return;
       }
 
       filtered.slice(0, 1200).forEach(ch => {
         const initials = ch.name.slice(0, 2).toUpperCase();
+        const isFav = state.favorites.has(ch.url);
         const card = document.createElement("div");
         card.className = "card";
         card.innerHTML = `
@@ -278,9 +429,13 @@
             <div class="name">${ch.name}</div>
             <div class="country">${ch.country}</div>
           </div>
-          <button class="watch-btn" type="button">Watch</button>
+          <div class="card-actions">
+            <button class="watch-btn" type="button">Watch</button>
+            <button class="fav-btn ${isFav ? "active" : ""}" type="button" title="Favorite">${isFav ? "★" : "☆"}</button>
+          </div>
         `;
         card.querySelector(".watch-btn").addEventListener("click", () => playChannel(ch));
+        card.querySelector(".fav-btn").addEventListener("click", () => toggleFavorite(ch.url));
         grid.appendChild(card);
       });
     }
@@ -291,17 +446,20 @@
 
       const addItem = (item) => {
         const url = (item.url || "").trim();
-        if (!url || seen.has(url)) return;
+        const name = (item.name || "Channel").trim();
+        if (!url || seen.has(url) || !isSafeChannel(name, url)) return;
         seen.add(url);
         merged.push({
-          name: (item.name || "Channel").trim(),
-          country: (item.country || "International").trim(),
+          name,
+          country: (item.country || "World").trim(),
+          category: (item.category || "").trim(),
           logo: (item.logo || "").trim(),
           url
         });
       };
 
-      // 1. Custom channels.json (only items with a non-empty URL)
+      BUILTIN_CUSTOM_CHANNELS.forEach(addItem);
+
       try {
         const r = await fetch("./channels.json?v=" + Date.now(), { cache: "no-store" });
         if (r.ok) {
@@ -309,14 +467,14 @@
           const all = [...(data.tv || []), ...(data.events || []), ...(data.radio || [])];
           all.forEach(item => addItem({
             name: item.name || item.title || "Channel",
-            country: item.country || "International",
+            country: item.country || "World",
+            category: item.category || "",
             logo: item.logo || "",
             url: item.url || item.streamUrl || ""
           }));
         }
       } catch (_) {}
 
-      // 2. Country M3U feeds
       await Promise.all(COUNTRY_FEEDS.map(async (feed) => {
         try {
           const res = await fetch(`https://iptv-org.github.io/iptv/countries/${feed.code}.m3u`);
@@ -324,10 +482,29 @@
         } catch (_) {}
       }));
 
-      // 3. Arabic language feed
       try {
         const arRes = await fetch("https://iptv-org.github.io/iptv/languages/ara.m3u");
         if (arRes.ok) parseM3U(await arRes.text(), "Arabic").forEach(addItem);
+      } catch (_) {}
+
+      try {
+        const mvRes = await fetch("https://iptv-org.github.io/iptv/categories/movies.m3u");
+        if (mvRes.ok) parseM3U(await mvRes.text(), "World", "Movies").forEach(addItem);
+      } catch (_) {}
+
+      try {
+        const spRes = await fetch("https://iptv-org.github.io/iptv/categories/sports.m3u");
+        if (spRes.ok) parseM3U(await spRes.text(), "World", "Sports").forEach(addItem);
+      } catch (_) {}
+
+      try {
+        const docRes = await fetch("https://iptv-org.github.io/iptv/categories/documentary.m3u");
+        if (docRes.ok) parseM3U(await docRes.text(), "World", "Documentary").forEach(addItem);
+      } catch (_) {}
+
+      try {
+        const glRes = await fetch("https://iptv-org.github.io/iptv/index.m3u");
+        if (glRes.ok) parseM3U(await glRes.text(), "World").forEach(addItem);
       } catch (_) {}
 
       state.channels = merged;
@@ -335,14 +512,8 @@
       render();
     }
 
-    document.getElementById("searchInput").addEventListener("input", e => {
-      state.query = e.target.value;
-      render();
-    });
-    document.getElementById("countrySelect").addEventListener("change", e => {
-      state.country = e.target.value;
-      render();
-    });
+    document.getElementById("searchInput").addEventListener("input", e => { state.query = e.target.value; render(); });
+    document.getElementById("countrySelect").addEventListener("change", e => { state.country = e.target.value; render(); });
     document.getElementById("stopBtn").addEventListener("click", () => {
       const v = document.getElementById("videoPlayer");
       if (hls) { hls.destroy(); hls = null; }
