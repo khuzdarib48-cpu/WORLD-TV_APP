@@ -38,20 +38,20 @@
       gap: 14px;
       font-weight: 800;
       letter-spacing: 0.5px;
-      font-size: 19px;
+      font-size: 20px;
       text-transform: uppercase;
     }
     .icon-btn {
       background: none;
       border: none;
-      font-size: 19px;
+      font-size: 20px;
       cursor: pointer;
       color: var(--text);
       padding: 4px 7px;
     }
     .tabs {
       position: sticky;
-      top: 55px;
+      top: 57px;
       z-index: 19;
       background: var(--card);
       display: grid;
@@ -62,19 +62,23 @@
       background: none;
       border: none;
       border-bottom: 3px solid transparent;
-      padding: 8px 2px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
+      padding: 10px 3px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.25px;
       color: var(--muted);
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .tab span {
+      font-size: 13px;
+      line-height: 1.1;
     }
     .tab.active {
       color: var(--accent);
@@ -96,7 +100,7 @@
       text-align: center;
     }
     .section-title {
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 800;
       margin: 10px 0 8px;
       letter-spacing: 0.1px;
@@ -105,7 +109,7 @@
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 4px;
+      padding-bottom: 5px;
       scrollbar-width: none;
     }
     .chips::-webkit-scrollbar { display: none; }
@@ -113,9 +117,9 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 7px 15px;
-      font-size: 13.5px;
-      font-weight: 700;
+      padding: 8px 16px;
+      font-size: 15px;
+      font-weight: 800;
       white-space: nowrap;
       cursor: pointer;
       color: var(--text);
@@ -173,8 +177,8 @@
       }
     }
 
-    /* LIVE TV Cards: Image on top, bold name below */
-    .strip-row .tv-card { flex: 0 0 132px; }
+    /* LIVE TV Cards: Real channel image on top, bold name below */
+    .strip-row .tv-card { flex: 0 0 134px; }
     .tv-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -187,15 +191,24 @@
     }
     .tv-thumb {
       position: relative;
-      height: 88px;
-      background: #101626;
+      height: 92px;
+      background: #ffffff;
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid #eef1f6;
     }
     .tv-thumb img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      padding: 6px;
       display: block;
+    }
+    .tv-thumb img.is-fallback {
+      object-fit: cover;
+      padding: 0;
     }
     .state-tag {
       position: absolute;
@@ -223,7 +236,7 @@
       text-overflow: ellipsis;
     }
 
-    /* Full-color League Event Cards with larger typography */
+    /* Full-color League Event Cards */
     .strip-row .league-card { flex: 0 0 296px; }
     .league-card {
       border-radius: 14px;
@@ -283,7 +296,7 @@
       cursor: pointer;
     }
 
-    /* Channel Picker Modal for Leagues */
+    /* Channel Picker Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -485,6 +498,18 @@
     const PRIORITY_COUNTRIES = ["Pakistan", "India", "Iran", "Mexico", "Sint Maarten"];
     const categories = ["Sports", "Entertainment", "Music", "News", "General", "Radio"];
 
+    const LOGO_MAP = {
+      "geo news": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Geo_News_logo.svg/320px-Geo_News_logo.svg.png",
+      "ary news": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/ARY_News_logo.svg/320px-ARY_News_logo.svg.png",
+      "ary digital": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/ARY_Digital_logo.svg/320px-ARY_Digital_logo.svg.png",
+      "dunya news": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Dunya_News_logo.svg/320px-Dunya_News_logo.svg.png",
+      "hum news": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Hum_News_logo.svg/320px-Hum_News_logo.svg.png",
+      "a sports": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/A_Sports_logo.svg/320px-A_Sports_logo.svg.png",
+      "press tv": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Press_TV_logo.svg/320px-Press_TV_logo.svg.png",
+      "ndtv 24x7": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/NDTV_24x7_logo.svg/320px-NDTV_24x7_logo.svg.png",
+      "ndtv india": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/NDTV_India_logo.svg/320px-NDTV_India_logo.svg.png"
+    };
+
     const LEAGUE_GRADIENTS = {
       "Cricket": "linear-gradient(135deg, #065f46, #10b981)",
       "Big Bash League": "linear-gradient(135deg, #1d4ed8, #38bdf8)",
@@ -512,6 +537,16 @@
       current: null,
       hls: null
     };
+
+    function resolveChannelLogo(name, rawLogo) {
+      if (rawLogo && /^https?:\/\//i.test(rawLogo.trim())) return rawLogo.trim();
+      const base = (name || "").replace(/\s*\(.*?\)\s*/g, "").trim().toLowerCase();
+      if (LOGO_MAP[base]) return LOGO_MAP[base];
+      for (const [k, url] of Object.entries(LOGO_MAP)) {
+        if (base.includes(k)) return url;
+      }
+      return "";
+    }
 
     function buildChannelArtwork(ch) {
       const palettes = [
@@ -561,7 +596,8 @@
         seen.add(key);
         const rawOnline = item.online ?? item.isLive ?? item.live;
         const isOnline = typeof rawOnline === "boolean" ? rawOnline : String(item.status || "").toLowerCase() === "offline" ? false : Boolean(url);
-        return { name, country, category: (item.category || item.type || "General").trim(), logo: (item.logo || item.tvgLogo || "").trim(), url, isOnline };
+        const logo = resolveChannelLogo(name, item.logo || item.tvgLogo || "");
+        return { name, country, category: (item.category || item.type || "General").trim(), logo, url, isOnline };
       }).filter(Boolean);
     }
 
@@ -832,10 +868,20 @@
           thumb.className = "tv-thumb";
           const fallbackArt = buildChannelArtwork(ch);
           const img = document.createElement("img");
-          img.src = ch.logo || fallbackArt;
-          img.alt = ch.name;
+          img.referrerPolicy = "no-referrer";
           img.loading = "lazy";
-          img.onerror = () => { img.onerror = null; img.src = fallbackArt; };
+          img.alt = ch.name;
+          if (ch.logo) {
+            img.src = ch.logo;
+            img.onerror = () => {
+              img.onerror = null;
+              img.classList.add("is-fallback");
+              img.src = fallbackArt;
+            };
+          } else {
+            img.classList.add("is-fallback");
+            img.src = fallbackArt;
+          }
           thumb.appendChild(img);
 
           const tag = document.createElement("span");
