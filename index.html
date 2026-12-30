@@ -293,15 +293,15 @@
     ];
 
     // Sirf wohi channels jin ke haqooq/links aap ke paas hon; Play Store se pehle khali URLs hata dein ya bhar dein
-    const channels = [
-      { name: "Vash News", country: "Pakistan", type: "tv", cat: "news", live: true, url: "" },
-      { name: "PTV Bolan", country: "Pakistan", type: "tv", cat: "news", live: true, url: "" },
-      { name: "24 News HD", country: "Pakistan", type: "tv", cat: "news", live: true, url: "" },
-      { name: "Watan TV", country: "Afghanistan", type: "tv", cat: "news", live: true, url: "" },
-      { name: "4 Afghanistan", country: "Afghanistan", type: "tv", cat: "news", live: true, url: "" },
-      { name: "9Gem (720p)", country: "Australia", type: "tv", cat: "sports", live: false, url: "" },
-      { name: "World Radio FM", country: "Pakistan", type: "radio", cat: "news", live: true, url: "" }
-    ];
+    const channels = [];
+fetch("https://raw.githubusercontent.com/khuzdarib48-cpu/WORLD-TV_APP/main/channels.json")
+  .then(r => r.json())
+  .then(d => {
+    channels.splice(0, channels.length, ...(Array.isArray(d) ? d : (d.channels || [])));
+    populateCountries();
+    render();
+  });
+
 
     let currentTab = "events";
     let currentChip = "all";
