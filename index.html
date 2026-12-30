@@ -13,11 +13,11 @@
       --surface-2: #eef2ff;
       --text: #1c2026;
       --muted: #6b7280;
-      --accent: #3f46e5;
-      --border: #dfe3ea;
+      --accent: #2563eb;
+      --border: #d8dee9;
       --live: #e11d48;
       --chip-active: #e5e7eb;
-      --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
     }
     body.dark {
       --bg: #0f131a;
@@ -25,13 +25,13 @@
       --surface-2: #222a3a;
       --text: #f3f4f6;
       --muted: #9ca3af;
-      --accent: #6366f1;
+      --accent: #3b82f6;
       --border: #2a3242;
       --chip-active: #273042;
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 110px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 310px; }
 
     /* Top App Bar */
     .topbar {
@@ -54,8 +54,9 @@
       background: var(--surface); border-bottom: 1px solid var(--border);
     }
     .tab {
-      padding: 10px 4px; text-align: center; font-size: 11px; font-weight: 700;
+      padding: 10px 2px; text-align: center; font-size: 11px; font-weight: 700;
       color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
     .tab span { display: block; font-size: 18px; margin-bottom: 3px; }
@@ -74,10 +75,11 @@
 
     /* Notice Banner */
     .notice {
-      margin: 12px 14px 0; padding: 11px 14px;
+      margin: 12px 14px 0; padding: 11px 16px;
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 999px; font-size: 13px; font-weight: 600;
       display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
     /* Search & Country */
@@ -90,28 +92,49 @@
 
     /* Sections */
     .section { padding: 12px 14px; }
-    .section-title { font-size: 17px; font-weight: 800; margin-bottom: 2px; }
+    .section-title { font-size: 18px; font-weight: 800; margin-bottom: 2px; }
     .section-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
 
-    /* Match Cards (EVENTS) */
+    /* HD STREAMZ Match Cards */
     .matches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .match-card {
+      position: relative;
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px; box-shadow: var(--shadow);
+      border-radius: 12px; padding: 8px; box-shadow: var(--shadow);
+      cursor: pointer; overflow: hidden;
     }
     .match-top {
       display: flex; justify-content: center; align-items: center; gap: 6px;
-      font-size: 11px; font-weight: 700; border: 1px solid var(--border);
-      border-radius: 8px; padding: 4px 6px; margin-bottom: 8px;
+      font-size: 11px; font-weight: 800; border: 1px solid var(--border);
+      border-radius: 8px; padding: 4px 6px; margin-bottom: 8px; background: var(--surface);
     }
     .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); display: inline-block; }
-    .teams { display: grid; grid-template-columns: 1fr 1fr; text-align: center; gap: 6px; }
-    .team-badge {
-      width: 42px; height: 42px; margin: 4px auto; border-radius: 50%;
-      background: var(--surface-2); color: var(--accent); font-weight: 800;
-      display: grid; place-items: center; font-size: 12px; border: 1px solid var(--border);
+    .match-body {
+      position: relative; display: flex; align-items: stretch;
+      border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+      min-height: 92px; background: var(--surface);
     }
-    .team-name { font-size: 12px; font-weight: 700; }
+    .side-badge {
+      writing-mode: vertical-rl; transform: rotate(180deg);
+      background: var(--accent); color: #fff; font-size: 10px; font-weight: 800;
+      padding: 6px 3px; text-align: center; letter-spacing: 0.3px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .teams-split {
+      position: relative; flex: 1; display: grid; grid-template-columns: 1fr 1fr;
+      align-items: center; text-align: center; padding: 8px 4px;
+    }
+    .teams-split::after {
+      content: ""; position: absolute; top: -10%; bottom: -10%; left: 50%;
+      width: 1px; background: var(--border); transform: rotate(18deg);
+    }
+    .team-box { z-index: 1; padding: 2px; }
+    .team-badge {
+      width: 38px; height: 38px; margin: 0 auto 4px; border-radius: 50%;
+      background: var(--surface-2); color: var(--accent); font-weight: 800;
+      display: grid; place-items: center; font-size: 11px; border: 1px solid var(--border);
+    }
+    .team-name { font-size: 11px; font-weight: 700; line-height: 1.2; }
 
     /* Channel Cards */
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -137,17 +160,56 @@
     }
     .hidden { display: none; }
 
-    /* Mini Player */
-    .player-bar {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-      background: var(--surface); border-top: 1px solid var(--border);
-      padding: 10px 14px; box-shadow: 0 -4px 14px rgba(0,0,0,0.12);
+    /* Free-Drag Docked Player */
+    .player-sheet {
+      position: fixed; left: 10px; bottom: 10px; width: calc(100% - 20px); max-width: 520px;
+      z-index: 40; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; overflow: hidden; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+      touch-action: none; user-select: none;
     }
-    .player-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
-    .player-title { font-size: 13px; font-weight: 800; }
-    .player-note { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-    .close-btn { border: none; background: var(--bg); color: var(--text); border-radius: 6px; padding: 5px 10px; font-weight: 700; cursor: pointer; }
-    video { width: 100%; max-height: 210px; border-radius: 10px; background: #000; }
+    .player-overlay-bar {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px;
+      background: linear-gradient(180deg, rgba(9, 13, 20, 0.85), rgba(9, 13, 20, 0));
+      transition: opacity 0.22s ease;
+    }
+    .player-sheet.controls-hidden .player-overlay-bar,
+    .player-sheet.controls-hidden .player-foot {
+      opacity: 0; pointer-events: none;
+    }
+    .player-meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .pill-live {
+      background: var(--live); color: #fff; font-size: 10px; font-weight: 800;
+      padding: 3px 7px; border-radius: 999px; letter-spacing: 0.4px;
+    }
+    .player-title {
+      font-size: 13px; font-weight: 800; color: #ffffff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .player-actions { display: flex; gap: 6px; }
+    .p-btn {
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(15, 23, 42, 0.72); color: #ffffff;
+      border-radius: 8px; padding: 5px 10px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .player-stage {
+      position: relative; aspect-ratio: 16 / 9; background: #090d14;
+      display: grid; place-items: center;
+    }
+    .player-stage video { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .player-placeholder {
+      position: absolute; inset: 0; padding: 18px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 6px; background: linear-gradient(180deg, #111827, #0b0f17); color: #f9fafb;
+    }
+    .player-placeholder strong { font-size: 15px; }
+    .player-placeholder span { font-size: 12px; color: #9ca3af; max-width: 340px; }
+    .player-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 14px; font-size: 12px; color: var(--muted); background: var(--surface);
+      transition: opacity 0.22s ease;
+    }
   </style>
 </head>
 <body>
@@ -165,8 +227,8 @@
   </header>
 
   <nav class="tabs">
-    <div class="tab" data-tab="events" onclick="switchTab('events', this)"><span>📡</span>EVENTS</div>
-    <div class="tab active" data-tab="tv" onclick="switchTab('tv', this)"><span>📺</span>LIVE TV</div>
+    <div class="tab active" data-tab="events" onclick="switchTab('events', this)"><span>📡</span>EVENTS</div>
+    <div class="tab" data-tab="tv" onclick="switchTab('tv', this)"><span>📺</span>LIVE TV</div>
     <div class="tab" data-tab="radio" onclick="switchTab('radio', this)"><span>📻</span>LIVE RADIO</div>
     <div class="tab" data-tab="favs" onclick="switchTab('favs', this)"><span>🖤</span>FAVOURITES</div>
   </nav>
@@ -174,13 +236,13 @@
   <div class="chips" id="chips">
     <button class="chip active" data-chip="all" onclick="setChip('all', this)">✓ All</button>
     <button class="chip" data-chip="live" onclick="setChip('live', this)">LIVE NOW</button>
-    <button class="chip" data-chip="news" onclick="setChip('news', this)">NEWS</button>
-    <button class="chip" data-chip="sports" onclick="setChip('sports', this)">SPORTS</button>
+    <button class="chip" data-chip="today" onclick="setChip('today', this)">TODAY'S</button>
+    <button class="chip" data-chip="tomorrow" onclick="setChip('tomorrow', this)">TOMORROW</button>
   </div>
 
-  <div class="notice">👉 Notice: Tap Watch on any channel to open the mini player.</div>
+  <div class="notice">👉 Notice: Live &amp; upcoming matches with auto countdown.</div>
 
-  <div class="controls" id="controls">
+  <div class="controls hidden" id="controls">
     <input id="q" type="search" placeholder="Search channels, countries..." oninput="render()" />
     <select id="country" onchange="render()">
       <option value="">All Countries</option>
@@ -190,39 +252,79 @@
     </select>
   </div>
 
-  <section class="section hidden" id="eventsView">
-    <div class="section-title">Cricket &amp; Football</div>
-    <div class="section-sub">Live &amp; Upcoming</div>
-    <div class="matches">
-      <div class="match-card">
-        <div class="match-top">04:48:09 <span class="live-dot"></span> LIVE</div>
-        <div class="teams">
-          <div><div class="team-badge">AUS</div><div class="team-name">Australia</div></div>
-          <div><div class="team-badge">NZ</div><div class="team-name">New Zealand</div></div>
+  <section id="eventsView"></section>
+  <main id="app" class="hidden"></main>
+
+  <div class="player-sheet hidden" id="playerSheet">
+    <div class="player-stage" id="playerStage">
+      <div class="player-overlay-bar" id="playerOverlayBar">
+        <div class="player-meta">
+          <span class="pill-live">LIVE</span>
+          <div class="player-title" id="playerTitle">Channel</div>
+        </div>
+        <div class="player-actions">
+          <button class="p-btn" type="button" onclick="event.stopPropagation(); toggleFullscreen()">⛶</button>
+          <button class="p-btn" type="button" aria-label="Close" onclick="event.stopPropagation(); closePlayer()">✕</button>
         </div>
       </div>
-      <div class="match-card">
-        <div class="match-top">Tomorrow, 12:30 AM</div>
-        <div class="teams">
-          <div><div class="team-badge">FUL</div><div class="team-name">Fulham</div></div>
-          <div><div class="team-badge">ARS</div><div class="team-name">Arsenal</div></div>
-        </div>
+      <video id="videoPlayer" playsinline></video>
+      <div class="player-placeholder" id="playerPlaceholder">
+        <strong id="placeholderTitle">Stream Ready</strong>
+        <span id="placeholderDesc">Add stream URL in index.html</span>
       </div>
     </div>
-  </section>
-
-  <main id="app"></main>
-
-  <div class="player-bar hidden" id="playerBar">
-    <div class="player-top">
-      <div class="player-title" id="playerTitle">Playing...</div>
-      <button class="close-btn" onclick="closePlayer()">Close</button>
+    <div class="player-foot">
+      <span id="playerStatus">Idle</span>
+      <span id="playerCountry">WORLD-TV</span>
     </div>
-    <div class="player-note hidden" id="playerNote"></div>
-    <video id="videoPlayer" controls autoplay playsinline></video>
   </div>
 
   <script>
+    // Add ISO startTime (local/UTC) so today/tomorrow/live countdown updates automatically
+    const now = Date.now();
+    const eventsData = [
+      {
+        league: "Cricket", sport: "Cricket", sideLabel: "3rd Test, Day 5",
+        teamA: { code: "AUS", name: "Australia" },
+        teamB: { code: "NZ", name: "New Zealand" },
+        startTs: now - 2 * 3600 * 1000,
+        endTs: now + 5 * 3600 * 1000 + 7 * 60 * 1000 + 23 * 1000,
+        url: ""
+      },
+      {
+        league: "Cricket", sport: "Cricket", sideLabel: "Super Smash",
+        teamA: { code: "SS", name: "Super Smash" },
+        teamB: { code: "T20", name: "Live XI" },
+        startTs: now - 1 * 3600 * 1000,
+        endTs: now + 1 * 3600 * 1000 + 52 * 1000,
+        url: ""
+      },
+      {
+        league: "Premier League", sport: "Football", sideLabel: "EPL",
+        teamA: { code: "FUL", name: "Fulham" },
+        teamB: { code: "ARS", name: "Arsenal" },
+        startTs: now + 26 * 3600 * 1000,
+        endTs: now + 28 * 3600 * 1000,
+        url: ""
+      },
+      {
+        league: "Premier League", sport: "Football", sideLabel: "EPL",
+        teamA: { code: "MUN", name: "Manchester United" },
+        teamB: { code: "SUN", name: "Sunderland" },
+        startTs: now + 27 * 3600 * 1000,
+        endTs: now + 29 * 3600 * 1000,
+        url: ""
+      },
+      {
+        league: "Saudi Pro League", sport: "Football", sideLabel: "SPL",
+        teamA: { code: "ITT", name: "Al Ittihad" },
+        teamB: { code: "TAW", name: "Al Taawoun" },
+        startTs: now + 36 * 3600 * 1000,
+        endTs: now + 38 * 3600 * 1000,
+        url: ""
+      }
+    ];
+
     const channels = [
       // Pakistan
       { name: "Vash News", country: "Pakistan", type: "tv", cat: "news", live: true, url: "" },
@@ -240,10 +342,36 @@
       { name: "World Radio FM", country: "Pakistan", type: "radio", cat: "news", live: true, url: "" }
     ];
 
-    let currentTab = "tv";
+    let currentTab = "events";
     let currentChip = "all";
     let favs = JSON.parse(localStorage.getItem("wtv_favs") || "[]");
     let hlsInstance = null;
+    let hideControlsTimer = null;
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function getEventState(ev) {
+      const t = Date.now();
+      const d = new Date(ev.startTs);
+      const today = new Date();
+      const isToday = d.toDateString() === today.toDateString();
+      const tomorrow = new Date(today.getTime() + 86400000);
+      const isTomorrow = d.toDateString() === tomorrow.toDateString();
+
+      if (t >= ev.startTs && t <= ev.endTs) {
+        return { status: "live", label: `${formatDuration(ev.endTs - t)} <span class="live-dot"></span> LIVE` };
+      }
+      const timeStr = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (isToday) return { status: "today", label: `Today, ${timeStr}` };
+      if (isTomorrow) return { status: "tomorrow", label: `Tomorrow, ${timeStr}` };
+      return { status: "upcoming", label: d.toLocaleDateString([], { month: "short", day: "numeric" }) + `, ${timeStr}` };
+    }
 
     function applyTheme() {
       const isDark = localStorage.getItem("wtv_dark") === "1";
@@ -261,9 +389,10 @@
       currentTab = tab;
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
       el.classList.add("active");
-      document.getElementById("eventsView").classList.toggle("hidden", tab !== "events");
-      document.getElementById("controls").classList.toggle("hidden", tab === "events");
-      document.getElementById("app").classList.toggle("hidden", tab === "events");
+      const isEvents = tab === "events";
+      document.getElementById("eventsView").classList.toggle("hidden", !isEvents);
+      document.getElementById("controls").classList.toggle("hidden", isEvents);
+      document.getElementById("app").classList.toggle("hidden", isEvents);
       render();
     }
 
@@ -280,57 +409,186 @@
       render();
     }
 
+    // Free-drag player
+    const sheet = document.getElementById("playerSheet");
+    let dragState = { active: false, moved: false, pointerId: null, startX: 0, startY: 0, originLeft: 10, originTop: 0 };
+
     function destroyHls() {
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
+      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+    }
+
+    function scheduleControlsHide() {
+      clearTimeout(hideControlsTimer);
+      sheet.classList.remove("controls-hidden");
+      hideControlsTimer = setTimeout(() => {
+        if (!sheet.classList.contains("hidden")) sheet.classList.add("controls-hidden");
+      }, 3000);
+    }
+
+    function clampPosition(left, top) {
+      const rect = sheet.getBoundingClientRect();
+      const pad = 8;
+      return {
+        left: Math.min(Math.max(pad, left), Math.max(pad, window.innerWidth - rect.width - pad)),
+        top: Math.min(Math.max(pad, top), Math.max(pad, window.innerHeight - rect.height - pad))
+      };
+    }
+
+    sheet.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".p-btn")) return;
+      const rect = sheet.getBoundingClientRect();
+      dragState = { active: true, moved: false, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, originLeft: rect.left, originTop: rect.top };
+      sheet.setPointerCapture(e.pointerId);
+      clearTimeout(hideControlsTimer);
+      sheet.classList.remove("controls-hidden");
+    });
+
+    sheet.addEventListener("pointermove", (e) => {
+      if (!dragState.active || e.pointerId !== dragState.pointerId) return;
+      const dx = e.clientX - dragState.startX;
+      const dy = e.clientY - dragState.startY;
+      if (Math.hypot(dx, dy) > 8) dragState.moved = true;
+      if (!dragState.moved) return;
+      const clamped = clampPosition(dragState.originLeft + dx, dragState.originTop + dy);
+      sheet.style.left = clamped.left + "px";
+      sheet.style.top = clamped.top + "px";
+      sheet.style.bottom = "auto";
+    });
+
+    function finishPointer(e) {
+      if (!dragState.active || e.pointerId !== dragState.pointerId) return;
+      const wasTap = !dragState.moved;
+      dragState.active = false;
+      try { sheet.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (wasTap) sheet.classList.toggle("controls-hidden");
+      scheduleControlsHide();
+    }
+
+    sheet.addEventListener("pointerup", finishPointer);
+    sheet.addEventListener("pointercancel", finishPointer);
+
+    function openStream({ title, subtitle, url }) {
+      const vid = document.getElementById("videoPlayer");
+      const placeholder = document.getElementById("playerPlaceholder");
+      const status = document.getElementById("playerStatus");
+
+      destroyHls();
+      sheet.style.left = "10px";
+      sheet.style.top = "auto";
+      sheet.style.bottom = "10px";
+      sheet.classList.remove("hidden");
+      scheduleControlsHide();
+
+      document.getElementById("playerTitle").textContent = title;
+      document.getElementById("playerCountry").textContent = subtitle;
+
+      if (!url || !url.trim()) {
+        vid.pause();
+        vid.removeAttribute("src");
+        placeholder.classList.remove("hidden");
+        document.getElementById("placeholderTitle").textContent = title + " — No Stream URL";
+        document.getElementById("placeholderDesc").textContent = "Add stream URL in index.html to play this match/channel.";
+        status.textContent = "Schedule / URL missing";
+        return;
       }
+
+      placeholder.classList.add("hidden");
+      status.textContent = "Connecting...";
+
+      if (url.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
+        hlsInstance = new window.Hls();
+        hlsInstance.loadSource(url);
+        hlsInstance.attachMedia(vid);
+        hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
+          status.textContent = "Playing HLS";
+          vid.play().catch(() => {});
+        });
+      } else {
+        vid.src = url;
+        vid.onplaying = () => { status.textContent = "Playing"; };
+        vid.play().catch(() => {});
+      }
+    }
+
+    function watchEvent(index) {
+      const ev = eventsData[index];
+      if (!ev) return;
+      openStream({ title: `${ev.teamA.name} vs ${ev.teamB.name}`, subtitle: ev.league, url: ev.url });
     }
 
     function watchChannel(index) {
       const ch = channels[index];
       if (!ch) return;
-      const bar = document.getElementById("playerBar");
-      const vid = document.getElementById("videoPlayer");
-      const note = document.getElementById("playerNote");
-      const title = document.getElementById("playerTitle");
+      openStream({ title: ch.name, subtitle: ch.country, url: ch.url });
+    }
 
-      destroyHls();
-      bar.classList.remove("hidden");
-
-      if (!ch.url) {
-        title.textContent = ch.name + " (" + ch.country + ")";
-        vid.pause();
-        vid.removeAttribute("src");
-        note.textContent = "Stream URL khali hai. index.html mein is channel ke aage url add karein.";
-        note.classList.remove("hidden");
-        return;
-      }
-
-      title.textContent = ch.name + " (" + ch.country + ")";
-      note.classList.add("hidden");
-
-      if (ch.url.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
-        hlsInstance = new window.Hls();
-        hlsInstance.loadSource(ch.url);
-        hlsInstance.attachMedia(vid);
-        hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => vid.play().catch(() => {}));
-      } else {
-        vid.src = ch.url;
-        vid.play().catch(() => {});
-      }
+    function toggleFullscreen() {
+      const stage = document.getElementById("playerStage");
+      if (!document.fullscreenElement && stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
+      else if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      scheduleControlsHide();
     }
 
     function closePlayer() {
       const vid = document.getElementById("videoPlayer");
+      clearTimeout(hideControlsTimer);
       destroyHls();
       vid.pause();
       vid.removeAttribute("src");
-      document.getElementById("playerBar").classList.add("hidden");
+      sheet.classList.add("hidden");
+      sheet.classList.remove("controls-hidden");
+    }
+
+    function renderEvents() {
+      const filtered = eventsData
+        .map((ev, idx) => ({ ...ev, idx, state: getEventState(ev) }))
+        .filter(ev => {
+          if (currentChip === "live") return ev.state.status === "live";
+          if (currentChip === "today") return ev.state.status === "live" || ev.state.status === "today";
+          if (currentChip === "tomorrow") return ev.state.status === "tomorrow";
+          return true;
+        });
+
+      const grouped = filtered.reduce((acc, ev) => {
+        (acc[ev.league] = acc[ev.league] || { sport: ev.sport, items: [] }).items.push(ev);
+        return acc;
+      }, {});
+
+      document.getElementById("eventsView").innerHTML = Object.keys(grouped).length
+        ? Object.entries(grouped).map(([league, grp]) => `
+            <section class="section">
+              <div class="section-title">${league}</div>
+              <div class="section-sub">${grp.sport}</div>
+              <div class="matches">
+                ${grp.items.map(ev => `
+                  <div class="match-card" onclick="watchEvent(${ev.idx})">
+                    <div class="match-top">${ev.state.label}</div>
+                    <div class="match-body">
+                      <div class="side-badge">${ev.sideLabel}</div>
+                      <div class="teams-split">
+                        <div class="team-box">
+                          <div class="team-badge">${ev.teamA.code}</div>
+                          <div class="team-name">${ev.teamA.name}</div>
+                        </div>
+                        <div class="team-box">
+                          <div class="team-badge">${ev.teamB.code}</div>
+                          <div class="team-name">${ev.teamB.name}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </section>
+          `).join("")
+        : `<section class="section"><div class="card"><div class="title">No events in this filter</div></div></section>`;
     }
 
     function render() {
-      if (currentTab === "events") return;
+      if (currentTab === "events") {
+        renderEvents();
+        return;
+      }
       const q = document.getElementById("q").value.trim().toLowerCase();
       const c = document.getElementById("country").value;
 
@@ -341,8 +599,6 @@
           if (currentTab === "radio" && ch.type !== "radio") return false;
           if (currentTab === "favs" && !favs.includes(ch.name)) return false;
           if (currentChip === "live" && !ch.live) return false;
-          if (currentChip === "news" && ch.cat !== "news") return false;
-          if (currentChip === "sports" && ch.cat !== "sports") return false;
           if (c && ch.country !== c) return false;
           if (q && !ch.name.toLowerCase().includes(q) && !ch.country.toLowerCase().includes(q)) return false;
           return true;
@@ -379,6 +635,7 @@
 
     applyTheme();
     render();
+    setInterval(() => { if (currentTab === "events") renderEvents(); }, 1000);
   </script>
 </body>
 </html>
