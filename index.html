@@ -113,7 +113,7 @@
     .row-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
     @media (min-width: 680px) { .row-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 11px; } }
 
-    /* White Channel Logo Cards */
+    /* Clean White Channel Logo Cards */
     .strip-row .tv-card { flex: 0 0 132px; }
     .tv-card {
       background: #ffffff;
@@ -127,15 +127,22 @@
     }
     .tv-thumb {
       position: relative;
-      height: 102px;
+      height: 104px;
       background: #ffffff;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 6px;
+      padding: 8px;
     }
-    .tv-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 6px; }
+    .tv-thumb img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
     .state-tag {
       position: absolute;
       top: 5px;
@@ -301,40 +308,35 @@
       hls: null
     };
 
+    function resolveLogoUrl(rawLogo) {
+      const val = (rawLogo || "").trim();
+      if (!val) return "";
+      if (/^(https?:\/\/|\.\/|\/|data:image\/)/i.test(val)) return val;
+      return "";
+    }
+
     function buildChannelArtwork(ch) {
       const cleanName = (ch.name || "TV").replace(/\s*\(.*?\)\s*/g, "").trim();
       const lower = cleanName.toLowerCase();
-      let bg = "#0f172a", accent = "#38bdf8", badge = "TV";
+      let color = "#1e3a8a", label = "";
 
-      if (lower.includes("geo")) { bg = "#065f46"; accent = "#facc15"; badge = "GEO"; }
-      else if (lower.includes("ary")) { bg = "#7f1d1d"; accent = "#fbbf24"; badge = "ARY"; }
-      else if (lower.includes("dunya")) { bg = "#1e3a8a"; accent = "#93c5fd"; badge = "DUNYA"; }
-      else if (lower.includes("metro")) { bg = "#312e81"; accent = "#a5b4fc"; badge = "METRO"; }
-      else if (lower.includes("mh 1") || lower.includes("mh1")) { bg = "#581c87"; accent = "#f0abfc"; badge = "MH 1"; }
-      else if (lower.includes("press")) { bg = "#14532d"; accent = "#86efac"; badge = "PRESS"; }
-      else if (lower.includes("ifilm") || lower.includes("ifil")) { bg = "#7c2d12"; accent = "#fdba74"; badge = "iFILM"; }
-      else if (lower.includes("247")) { bg = "#0f766e"; accent = "#5eead4"; badge = "247"; }
+      if (lower.includes("geo")) { color = "#0f766e"; label = "GEO"; }
+      else if (lower.includes("ary")) { color = "#b91c1c"; label = "ARY"; }
+      else if (lower.includes("dunya")) { color = "#1d4ed8"; label = "DUNYA"; }
+      else if (lower.includes("metro")) { color = "#4338ca"; label = "METRO"; }
+      else if (lower.includes("mh 1") || lower.includes("mh1")) { color = "#7e22ce"; label = "MH1"; }
+      else if (lower.includes("press")) { color = "#047857"; label = "PRESS"; }
+      else if (lower.includes("ifilm") || lower.includes("ifil")) { color = "#c2410c"; label = "iFILM"; }
       else {
-        const palettes = [
-          ["#1e3a8a", "#93c5fd"],
-          ["#065f46", "#6ee7b7"],
-          ["#7f1d1d", "#fca5a5"],
-          ["#581c87", "#d8b4fe"],
-          ["#7c2d12", "#fdba74"]
-        ];
-        let hash = 0;
-        for (let i = 0; i < cleanName.length; i++) hash = (hash * 31 + cleanName.charCodeAt(i)) >>> 0;
-        [bg, accent] = palettes[hash % palettes.length];
-        badge = cleanName.split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "TV";
+        const words = cleanName.split(/\s+/).filter(w => !/^\d+p$/i.test(w));
+        label = (words[0] || "TV").slice(0, 6).toUpperCase();
       }
 
-      const safeBadge = badge.slice(0, 6).replace(/[<>&"]/g, "");
-      const safeCountry = (ch.country || "LIVE").slice(0, 10).replace(/[<>&"]/g, "");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="180" viewBox="0 0 280 180">
-        <rect width="280" height="180" rx="14" fill="${bg}"/>
-        <rect x="14" y="14" width="252" height="152" rx="10" fill="rgba(255,255,255,0.08)" stroke="${accent}" stroke-width="2"/>
-        <text x="140" y="96" text-anchor="middle" font-family="Arial,sans-serif" font-size="38" font-weight="900" fill="#ffffff">${safeBadge}</text>
-        <text x="140" y="138" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="${accent}">${safeCountry}</text>
+      const safeLabel = label.replace(/[<>&"]/g, "");
+      const fontSize = safeLabel.length >= 5 ? 28 : 38;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">
+        <rect width="240" height="160" fill="#ffffff"/>
+        <text x="120" y="96" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="${fontSize}" font-weight="900" fill="${color}">${safeLabel}</text>
       </svg>`;
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
@@ -365,8 +367,8 @@
         seen.add(key);
         const rawOnline = item.online ?? item.isLive ?? item.live;
         const isOnline = typeof rawOnline === "boolean" ? rawOnline : String(item.status || "").toLowerCase() === "offline" ? false : Boolean(url);
-        const rawLogo = (item.logo || item.tvgLogo || "").trim();
-        return { name, country, category: (item.category || item.type || "General").trim(), logo: rawLogo, url, isOnline };
+        const logo = resolveLogoUrl(item.logo || item.tvgLogo || "");
+        return { name, country, category: (item.category || item.type || "General").trim(), logo, url, isOnline };
       }).filter(Boolean);
     }
 
