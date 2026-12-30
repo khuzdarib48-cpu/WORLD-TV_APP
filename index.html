@@ -132,7 +132,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 6px;
+      padding: 8px;
     }
     .tv-thumb img {
       max-width: 100%;
@@ -141,14 +141,6 @@
       height: auto;
       object-fit: contain;
       display: block;
-    }
-    .tv-thumb img.is-snap {
-      width: 100%;
-      height: 100%;
-      max-width: none;
-      max-height: none;
-      object-fit: cover;
-      border-radius: 6px;
     }
     .state-tag {
       position: absolute;
@@ -206,7 +198,6 @@
     .pick-row strong { font-size: 14px; color: var(--text); }
     .pick-row span { font-size: 12px; color: var(--muted); }
 
-    /* Small Floating Player with Auto-Hide Controls */
     .player-wrap {
       position: fixed;
       left: 10px;
@@ -308,7 +299,7 @@
       </div>
     </div>
     <div class="video-stage" id="videoStage" title="Tap for controls, drag to move">
-      <video id="videoPlayer" playsinline autoplay crossorigin="anonymous"></video>
+      <video id="videoPlayer" playsinline autoplay></video>
     </div>
     <div class="player-status" id="playerStatus"></div>
   </div>
@@ -355,13 +346,8 @@
       favs: JSON.parse(localStorage.getItem("world_tv_favs") || localStorage.getItem("hd_streamz_favs") || "[]"),
       current: null,
       hls: null,
-      snapshots: {},
       hideTimer: null
     };
-
-    function channelKey(ch) {
-      return `${(ch.country || "").toLowerCase()}|${(ch.name || "").toLowerCase()}`;
-    }
 
     function resolveChannelLogo(name, rawLogo) {
       const val = (rawLogo || "").trim();
@@ -374,10 +360,13 @@
       return "";
     }
 
-    function toProxyLogo(url) {
-      if (!url || !/^https?:\/\//i.test(url)) return "";
+    function getProxyCandidates(url) {
+      if (!url || !/^https?:\/\//i.test(url)) return [];
       const clean = url.replace(/^https?:\/\//i, "");
-      return `https://images.weserv.nl/?url=${encodeURIComponent(clean)}&w=240&output=png`;
+      return [
+        `https://images.weserv.nl/?url=${encodeURIComponent(clean)}&w=240&output=png`,
+        `https://wsrv.nl/?url=${encodeURIComponent(clean)}&w=240&output=png`
+      ];
     }
 
     function normalizeCountry(name) {
@@ -438,20 +427,6 @@
       state.hideTimer = setTimeout(() => wrap.classList.remove("controls-visible"), 3500);
     }
 
-    function captureCurrentFrame() {
-      const video = document.getElementById("videoPlayer");
-      if (!state.current || video.readyState < 2 || !video.videoWidth) return;
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = 240;
-        canvas.height = 140;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        state.snapshots[channelKey(state.current)] = canvas.toDataURL("image/jpeg", 0.75);
-        render();
-      } catch {}
-    }
-
     function setPlayerStatus(msg) { document.getElementById("playerStatus").textContent = msg || ""; }
     function destroyHls() { if (state.hls) { state.hls.destroy(); state.hls = null; } }
 
@@ -479,12 +454,7 @@
         const hls = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 });
         hls.loadSource(ch.url);
         hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => {
-          ch.isOnline = true;
-          setPlayerStatus("Live");
-          video.play().then(() => setTimeout(captureCurrentFrame, 1200)).catch(() => {});
-          render();
-        });
+        hls.on(Hls.Events.MANIFEST_PARSED, () => { ch.isOnline = true; setPlayerStatus("Live"); video.play().catch(() => {}); render(); });
         hls.on(Hls.Events.ERROR, (_, data) => {
           if (data.fatal) {
             if (data.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
@@ -495,16 +465,10 @@
         state.hls = hls;
       } else {
         video.src = ch.url;
-        video.play().then(() => {
-          ch.isOnline = true;
-          setPlayerStatus("Live");
-          setTimeout(captureCurrentFrame, 1200);
-          render();
-        }).catch(() => {});
+        video.play().then(() => { ch.isOnline = true; setPlayerStatus("Live"); render(); }).catch(() => {});
       }
     }
 
-    document.getElementById("videoPlayer").addEventListener("loadeddata", () => setTimeout(captureCurrentFrame, 800));
     document.getElementById("videoPlayer").addEventListener("error", () => {
       if (state.current && !state.hls && state.current.url) { state.current.isOnline = false; render(); }
     });
@@ -709,23 +673,16 @@
           const thumb = document.createElement("div");
           thumb.className = "tv-thumb";
 
-          const snap = state.snapshots[channelKey(ch)];
-          if (snap) {
-            const img = document.createElement("img");
-            img.className = "is-snap";
-            img.alt = ch.name;
-            img.src = snap;
-            thumb.appendChild(img);
-          } else if (ch.logo) {
+          if (ch.logo) {
             const img = document.createElement("img");
             img.loading = "lazy";
             img.alt = ch.name;
+            const fallbacks = getProxyCandidates(ch.logo);
+            let step = 0;
             img.src = ch.logo;
-            let triedProxy = false;
             img.onerror = () => {
-              if (!triedProxy) {
-                triedProxy = true;
-                img.src = toProxyLogo(ch.logo);
+              if (step < fallbacks.length) {
+                img.src = fallbacks[step++];
               } else {
                 img.remove();
               }
