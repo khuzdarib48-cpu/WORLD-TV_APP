@@ -292,16 +292,16 @@
       { league: "Saudi Pro League", sport: "Football", sideLabel: "SPL", teamA: { code: "ITT", name: "Al Ittihad" }, teamB: { code: "TAW", name: "Al Taawoun" }, startTs: now + 36*3600e3, endTs: now + 38*3600e3, url: "" }
     ];
 
-    // Sirf wohi channels jin ke haqooq/links aap ke paas hon; Play Store se pehle khali URLs hata dein ya bhar dein
     const channels = [];
-fetch("https://raw.githubusercontent.com/khuzdarib48-cpu/WORLD-TV_APP/main/channels.json")
-  .then(r => r.json())
-  .then(d => {
-    channels.splice(0, channels.length, ...(Array.isArray(d) ? d : (d.channels || [])));
-    populateCountries();
-    render();
-  });
-
+    fetch("https://raw.githubusercontent.com/khuzdarib48-cpu/WORLD-TV_APP/main/channels.json?t=" + Date.now(), { cache: "no-store" })
+      .then(r => r.json())
+      .then(d => {
+        const list = Array.isArray(d) ? d : (d.channels || []);
+        channels.splice(0, channels.length, ...list);
+        populateCountries();
+        render();
+      })
+      .catch(err => console.error("Channels load error:", err));
 
     let currentTab = "events";
     let currentChip = "all";
@@ -312,8 +312,10 @@ fetch("https://raw.githubusercontent.com/khuzdarib48-cpu/WORLD-TV_APP/main/chann
 
     function populateCountries() {
       const sel = document.getElementById("country");
-      const countries = [...new Set(channels.map(c => c.country))];
+      const currentVal = sel.value;
+      const countries = [...new Set(channels.map(c => c.country).filter(Boolean))];
       sel.innerHTML = `<option value="">All Countries</option>` + countries.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (countries.includes(currentVal)) sel.value = currentVal;
     }
 
     function formatDuration(ms) {
@@ -431,21 +433,32 @@ fetch("https://raw.githubusercontent.com/khuzdarib48-cpu/WORLD-TV_APP/main/chann
       sheet.classList.remove("hidden");
       scheduleControlsHide();
       document.getElementById("playerTitle").textContent = title;
-      document.getElementById("playerCountry").textContent = subtitle;
+      document.getElementById("playerCountry").textContent = subtitle || "WORLD-TV";
 
-      if (!url || !url.trim()) {
+      const cleanUrl = (url || "").trim();
+      if (!cleanUrl) {
         vid.pause(); vid.removeAttribute("src");
         placeholder.classList.remove("hidden");
         document.getElementById("placeholderTitle").textContent = title + " — No Stream URL";
-        document.getElementById("placeholderDesc").textContent = "Add a valid stream URL in index.html.";
+        document.getElementById("placeholderDesc").textContent = "Add a valid stream URL in channels.json.";
         status.textContent = "URL missing";
         return;
       }
+
+      if (location.protocol === "https:" && cleanUrl.startsWith("http://")) {
+        vid.pause(); vid.removeAttribute("src");
+        placeholder.classList.remove("hidden");
+        document.getElementById("placeholderTitle").textContent = "Blocked (HTTP Stream)";
+        document.getElementById("placeholderDesc").textContent = "HTTPS site cannot play insecure http:// links in browser.";
+        status.textContent = "Mixed content blocked";
+        return;
+      }
+
       placeholder.classList.add("hidden");
       status.textContent = "Connecting...";
-      if (url.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
+      if (cleanUrl.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
         hlsInstance = new window.Hls();
-        hlsInstance.loadSource(url);
+        hlsInstance.loadSource(cleanUrl);
         hlsInstance.attachMedia(vid);
         hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => { status.textContent = "Playing HLS"; vid.play().catch(() => {}); });
         hlsInstance.on(window.Hls.Events.ERROR, () => {
@@ -455,7 +468,7 @@ fetch("https://raw.githubusercontent.com/khuzdarib48-cpu/WORLD-TV_APP/main/chann
           document.getElementById("placeholderDesc").textContent = "Check stream URL, CORS, or geo-block.";
         });
       } else {
-        vid.src = url;
+        vid.src = cleanUrl;
         vid.onplaying = () => { status.textContent = "Playing"; };
         vid.onerror = () => {
           status.textContent = "Stream error";
@@ -468,7 +481,12 @@ fetch("https://raw.githubusercontent.com/khuzdarib48-cpu/WORLD-TV_APP/main/chann
     }
 
     function watchEvent(i) { const ev = eventsData[i]; if (ev) openStream({ title: `${ev.teamA.name} vs ${ev.teamB.name}`, subtitle: ev.league, url: ev.url }); }
-    function watchChannel(i) { const ch = channels[i]; if (ch) openStream({ title: ch.name, subtitle: ch.country, url: ch.url }); }
+    function watchChannel(i) {
+      const ch = channels[i];
+      if (!ch) return;
+      const streamUrl = ch.url || ch.stream || "";
+      openStream({ title: ch.name || "Channel", subtitle: ch.country || "WORLD-TV", url: streamUrl });
+    }
 
     function toggleMute() {
       const vid = document.getElementById("videoPlayer");
@@ -531,16 +549,23 @@ fetch("https://raw.githubusercontent.com/khuzdarib48-cpu/WORLD-TV_APP/main/chann
       const c = document.getElementById("country").value;
 
       const list = channels.map((ch, idx) => ({ ...ch, idx })).filter(ch => {
-        if (currentTab === "tv" && ch.type !== "tv") return false;
-        if (currentTab === "radio" && ch.type !== "radio") return false;
-        if (currentTab === "favs" && !favs.includes(ch.name)) return false;
-        if (currentChip === "live" && !ch.live) return false;
-        if (c && ch.country !== c) return false;
-        if (q && !ch.name.toLowerCase().includes(q) && !ch.country.toLowerCase().includes(q)) return false;
+        const chType = (ch.type || "tv").toLowerCase();
+        const chCountry = ch.country || "Other";
+        const chName = ch.name || ch.title || "Channel";
+        if (currentTab === "tv" && chType !== "tv") return false;
+        if (currentTab === "radio" && chType !== "radio") return false;
+        if (currentTab === "favs" && !favs.includes(chName)) return false;
+        if (currentChip === "live" && ch.live === false) return false;
+        if (c && chCountry !== c) return false;
+        if (q && !chName.toLowerCase().includes(q) && !chCountry.toLowerCase().includes(q)) return false;
         return true;
       });
 
-      const grouped = list.reduce((acc, ch) => { (acc[ch.country] = acc[ch.country] || []).push(ch); return acc; }, {});
+      const grouped = list.reduce((acc, ch) => {
+        const key = ch.country || "Other";
+        (acc[key] = acc[key] || []).push(ch);
+        return acc;
+      }, {});
 
       document.getElementById("app").innerHTML = Object.keys(grouped).length
         ? Object.entries(grouped).map(([country, items]) => {
@@ -549,24 +574,28 @@ fetch("https://raw.githubusercontent.com/khuzdarib48-cpu/WORLD-TV_APP/main/chann
               <section class="section">
                 <div class="section-head">
                   <div class="section-title">${country}</div>
-                  <button class="see-all" onclick="expandedCountry = expandedCountry === '${country}' ? '' : '${country}'; render();">
+                  <button class="see-all" onclick="expandedCountry = expandedCountry === '${country.replace(/'/g, "\\'")}' ? '' : '${country.replace(/'/g, "\\'")}'; render();">
                     ${isExpanded && !c && !q ? "Less <" : "See All >"}
                   </button>
                 </div>
                 <div class="${isExpanded ? "grid-all" : "h-row"}">
-                  ${items.map(ch => `
-                    <div class="ch-card">
-                      <div>
-                        <div class="ch-logo">${ch.name.slice(0, 6).toUpperCase()}</div>
-                        <div class="ch-title" style="margin-top:6px;">${ch.name}</div>
-                        <div class="ch-sub">${ch.country} • ${ch.cat.toUpperCase()}</div>
+                  ${items.map(ch => {
+                    const chName = ch.name || ch.title || "Channel";
+                    const chCat = (ch.cat || ch.category || "TV").toUpperCase();
+                    return `
+                      <div class="ch-card">
+                        <div>
+                          <div class="ch-logo">${chName.slice(0, 6).toUpperCase()}</div>
+                          <div class="ch-title" style="margin-top:6px;">${chName}</div>
+                          <div class="ch-sub">${country} • ${chCat}</div>
+                        </div>
+                        <div class="ch-actions">
+                          <button class="btn-watch" onclick="watchChannel(${ch.idx})">Watch</button>
+                          <button class="btn-fav" onclick="toggleFav('${chName.replace(/'/g, "\\'")}')">${favs.includes(chName) ? "★" : "☆"}</button>
+                        </div>
                       </div>
-                      <div class="ch-actions">
-                        <button class="btn-watch" onclick="watchChannel(${ch.idx})">Watch</button>
-                        <button class="btn-fav" onclick="toggleFav('${ch.name.replace(/'/g, "\\'")}')">${favs.includes(ch.name) ? "★" : "☆"}</button>
-                      </div>
-                    </div>
-                  `).join("")}
+                    `;
+                  }).join("")}
                 </div>
               </section>
             `;
