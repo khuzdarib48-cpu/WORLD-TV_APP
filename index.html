@@ -202,12 +202,12 @@
       position: fixed;
       left: 10px;
       bottom: 12px;
-      width: min(260px, calc(100vw - 20px));
+      width: min(320px, calc(100vw - 20px));
       z-index: 999;
       background: #0d1017;
       color: #fff;
       border-radius: 10px;
-      padding: 4px;
+      padding: 6px;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
       border: 1px solid rgba(255, 255, 255, 0.14);
       display: none;
@@ -216,38 +216,85 @@
     }
     .player-wrap.show { display: block; }
     .player-wrap.dragging { border-color: rgba(120, 145, 255, 0.8); }
-    .player-wrap.mini { width: min(195px, calc(100vw - 20px)); }
+    .player-wrap.mini { width: min(215px, calc(100vw - 20px)); }
+    .player-wrap.landscape-mode {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      border-radius: 0;
+      padding: 0;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+    .player-wrap.landscape-mode .video-stage {
+      width: 100vh;
+      height: 100vw;
+      transform: rotate(90deg);
+      border-radius: 0;
+    }
+    .player-wrap.landscape-mode video {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      object-fit: contain;
+      border-radius: 0;
+    }
+    .player-wrap.landscape-mode .player-bar {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      left: auto;
+      z-index: 2010;
+      background: rgba(13, 16, 23, 0.75);
+      margin-bottom: 0;
+    }
     .player-bar {
-      position: absolute;
-      top: 4px;
-      left: 4px;
-      right: 4px;
-      z-index: 5;
-      display: none;
+      display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 5px;
       gap: 6px;
       cursor: grab;
-      padding: 4px 6px;
+      padding: 3px 6px;
       border-radius: 6px;
-      background: rgba(13, 16, 23, 0.82);
-      backdrop-filter: blur(4px);
+      background: rgba(255, 255, 255, 0.08);
     }
-    .player-wrap.controls-visible .player-bar { display: flex; }
-    .player-title { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-title { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .player-actions { display: flex; gap: 4px; flex-shrink: 0; }
     .player-actions button {
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.16);
       color: #fff;
       border: none;
       border-radius: 5px;
-      padding: 2px 6px;
-      font-size: 11px;
+      padding: 2px 7px;
+      font-size: 11.5px;
       cursor: pointer;
     }
     .video-stage { position: relative; border-radius: 7px; overflow: hidden; background: #000; cursor: grab; touch-action: none; }
-    .player-status { display: none; }
-    video { width: 100%; max-height: 150px; border-radius: 7px; background: #000; display: block; }
+    .seek-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 5px;
+    }
+    .seek-controls button {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .player-status { font-size: 11px; color: #cbd5e1; margin-top: 4px; min-height: 13px; }
+    video { width: 100%; max-height: 185px; border-radius: 7px; background: #000; display: block; }
     .search-box { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 10px; font-size: 14.5px; display: none; background: var(--card); }
     .search-box.show { display: block; }
     .empty-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px 14px; text-align: center; color: var(--muted); font-size: 14px; }
@@ -294,12 +341,18 @@
       <strong class="player-title" id="nowPlaying">Select a channel</strong>
       <div class="player-actions">
         <button id="favBtn">☆ Fav</button>
+        <button id="rotateBtn" title="Rotate / Fullscreen">⛶</button>
         <button id="miniBtn" title="Mini/Normal">⤢</button>
         <button id="closePlayer" title="Close">✕</button>
       </div>
     </div>
-    <div class="video-stage" id="videoStage" title="Tap for controls, drag to move">
-      <video id="videoPlayer" playsinline autoplay></video>
+    <div class="video-stage" id="videoStage" title="Drag anywhere on video to move">
+      <video id="videoPlayer" controls playsinline autoplay></video>
+    </div>
+    <div class="seek-controls">
+      <button id="back10Btn" type="button" title="Back 10 seconds">-10s</button>
+      <button id="stopBtn" type="button" title="Stop stream">■ Stop</button>
+      <button id="fwd10Btn" type="button" title="Forward 10 seconds">+10s</button>
     </div>
     <div class="player-status" id="playerStatus"></div>
   </div>
@@ -310,16 +363,14 @@
     const categories = ["Sports", "Entertainment", "Music", "News", "General", "Radio"];
 
     const LOGO_MAP = {
-      "geo news": "https://iptv-org.github.io/iptv/logos/GeoNews.png",
-      "ary news": "https://iptv-org.github.io/iptv/logos/ARYNews.png",
-      "ary digital": "https://iptv-org.github.io/iptv/logos/ARYDigital.png",
-      "dunya news": "https://iptv-org.github.io/iptv/logos/DunyaNews.png",
-      "hum news": "https://iptv-org.github.io/iptv/logos/HumNews.png",
-      "a sports": "https://iptv-org.github.io/iptv/logos/ASports.png",
-      "bol news": "https://iptv-org.github.io/iptv/logos/BOLNews.png",
-      "press tv": "https://iptv-org.github.io/iptv/logos/PressTV.png",
-      "ndtv 24x7": "https://iptv-org.github.io/iptv/logos/NDTV24x7.png",
-      "ndtv india": "https://iptv-org.github.io/iptv/logos/NDTVIndia.png"
+      "geo news": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Geo_News_logo.svg/240px-Geo_News_logo.svg.png",
+      "ary news": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/ARY_News_logo.svg/240px-ARY_News_logo.svg.png",
+      "ary digital": "https://upload.wikimedia.org/wikipedia/en/thumb/3/3a/ARY_Digital_logo.svg/240px-ARY_Digital_logo.svg.png",
+      "dunya news": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Dunya_News_logo.svg/240px-Dunya_News_logo.svg.png",
+      "hum news": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Hum_News_logo.svg/240px-Hum_News_logo.svg.png",
+      "press tv": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Press_TV_logo.svg/240px-Press_TV_logo.svg.png",
+      "ndtv 24x7": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/NDTV_24x7_logo.svg/240px-NDTV_24x7_logo.svg.png",
+      "ndtv india": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/NDTV_India_logo.svg/240px-NDTV_India_logo.svg.png"
     };
 
     const LEAGUE_GRADIENTS = {
@@ -347,11 +398,10 @@
       channels: [],
       favs: JSON.parse(localStorage.getItem("world_tv_favs") || localStorage.getItem("hd_streamz_favs") || "[]"),
       current: null,
-      hls: null,
-      hideTimer: null
+      hls: null
     };
 
-    function resolveChannelLogo(name, rawLogo) {
+    function buildChannelArtwork(name, rawLogo) {
       const val = (rawLogo || "").trim();
       if (val && /^(https?:\/\/|\.\/|\/|data:image\/)/i.test(val)) return val;
       const base = (name || "").replace(/\s*\(.*?\)\s*/g, "").trim().toLowerCase();
@@ -359,25 +409,13 @@
       for (const [k, url] of Object.entries(LOGO_MAP)) {
         if (base.includes(k)) return url;
       }
-      return "";
-    }
-
-    function getProxyCandidates(url) {
-      if (!url || !/^https?:\/\//i.test(url)) return [];
-      const clean = url.replace(/^https?:\/\//i, "");
-      return [
-        `https://wsrv.nl/?url=${encodeURIComponent(clean)}&w=240&output=png`,
-        `https://images.weserv.nl/?url=${encodeURIComponent(clean)}&w=240&output=png`
-      ];
-    }
-
-    function buildCleanMarkSvg(name) {
-      const words = (name || "TV").replace(/\s*\(.*?\)\s*/g, "").trim().split(/\s+/).filter(w => !/^\d+p$/i.test(w));
-      const mark = (words[0] || "TV").slice(0, 5).toUpperCase().replace(/[<>&"]/g, "");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="140" viewBox="0 0 220 140">
-        <rect width="220" height="140" fill="#ffffff"/>
-        <text x="110" y="84" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="34" font-weight="900" fill="#1e3a8a">${mark}</text>
-      </svg>`;
+      const words = base.split(/\s+/).filter(w => !/^\d+p$/i.test(w));
+      const label = (words[0] || "TV").slice(0, 6).toUpperCase().replace(/[<>&"]/g, "");
+      const palettes = [["#0f766e", "#06b6d4"], ["#1d4ed8", "#38bdf8"], ["#7c2d12", "#f97316"], ["#4c1d95", "#a855f7"], ["#991b1b", "#ef4444"], ["#1e3a8a", "#3b82f6"]];
+      let hash = 0;
+      for (let i = 0; i < label.length; i++) hash = (hash * 31 + label.charCodeAt(i)) >>> 0;
+      const [c1, c2] = palettes[hash % palettes.length];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="320" height="180" fill="url(#g)"/><text x="160" y="103" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="38" font-weight="900" fill="#fff" letter-spacing="2">${label}</text></svg>`;
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
@@ -407,7 +445,7 @@
         seen.add(key);
         const rawOnline = item.online ?? item.isLive ?? item.live;
         const isOnline = typeof rawOnline === "boolean" ? rawOnline : String(item.status || "").toLowerCase() === "offline" ? false : Boolean(url);
-        const logo = resolveChannelLogo(name, item.logo || item.tvgLogo || "");
+        const logo = buildChannelArtwork(name, item.logo || item.tvgLogo || "");
         return { name, country, category: (item.category || item.type || "General").trim(), logo, url, isOnline };
       }).filter(Boolean);
     }
@@ -432,15 +470,77 @@
       render();
     }
 
-    function showControlsTemporarily() {
-      const wrap = document.getElementById("playerWrap");
-      wrap.classList.add("controls-visible");
-      clearTimeout(state.hideTimer);
-      state.hideTimer = setTimeout(() => wrap.classList.remove("controls-visible"), 3500);
-    }
-
     function setPlayerStatus(msg) { document.getElementById("playerStatus").textContent = msg || ""; }
     function destroyHls() { if (state.hls) { state.hls.destroy(); state.hls = null; } }
+
+    function stopChannelStream() {
+      const video = document.getElementById("videoPlayer");
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      destroyHls();
+      setPlayerStatus("Stopped");
+    }
+
+    function seekBySeconds(delta) {
+      const video = document.getElementById("videoPlayer");
+      if (!video || !video.src && !state.hls) return;
+      const target = (video.currentTime || 0) + delta;
+      if (Number.isFinite(video.duration) && video.duration > 0) {
+        video.currentTime = Math.max(0, Math.min(video.duration - 0.5, target));
+      } else {
+        video.currentTime = Math.max(0, target);
+      }
+      setPlayerStatus(delta < 0 ? "Rewound 10s" : "Forwarded 10s");
+    }
+
+    async function exitRotateMode() {
+      const wrap = document.getElementById("playerWrap");
+      wrap.classList.remove("landscape-mode");
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+      } catch {}
+      try {
+        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+      } catch {}
+    }
+
+    async function toggleRotateFullscreen() {
+      const wrap = document.getElementById("playerWrap");
+      const video = document.getElementById("videoPlayer");
+      const isRotated = wrap.classList.contains("landscape-mode") || Boolean(document.fullscreenElement);
+
+      if (isRotated) {
+        await exitRotateMode();
+        return;
+      }
+
+      try {
+        if (wrap.requestFullscreen) {
+          await wrap.requestFullscreen();
+        } else if (video.webkitEnterFullscreen) {
+          video.webkitEnterFullscreen();
+        }
+      } catch {}
+
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock("landscape");
+          return;
+        }
+      } catch {}
+
+      wrap.classList.add("landscape-mode");
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement) {
+        document.getElementById("playerWrap").classList.remove("landscape-mode");
+        try {
+          if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+        } catch {}
+      }
+    });
 
     function playChannel(ch) {
       state.current = ch;
@@ -448,48 +548,47 @@
       const video = document.getElementById("videoPlayer");
       document.getElementById("nowPlaying").textContent = `${ch.name} (${ch.country || "TV"})`;
       wrap.classList.add("show");
-      wrap.classList.remove("controls-visible");
       updateFavButton();
       destroyHls();
 
       if (!ch.url) {
         ch.isOnline = false;
         video.pause(); video.removeAttribute("src");
-        setPlayerStatus("Offline");
+        setPlayerStatus("Offline — no stream URL set");
         render();
         return;
       }
 
-      setPlayerStatus("Connecting...");
+      setPlayerStatus("Connecting stream...");
       const isHls = /\.m3u8($|\?)/i.test(ch.url);
       if (window.Hls && Hls.isSupported() && isHls) {
         const hls = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 });
         hls.loadSource(ch.url);
         hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => { ch.isOnline = true; setPlayerStatus("Live"); video.play().catch(() => {}); render(); });
+        hls.on(Hls.Events.MANIFEST_PARSED, () => { ch.isOnline = true; setPlayerStatus("Live"); video.play().catch(() => setPlayerStatus("Tap play to start")); render(); });
         hls.on(Hls.Events.ERROR, (_, data) => {
           if (data.fatal) {
-            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
-            else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
-            else { ch.isOnline = false; destroyHls(); render(); }
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) { setPlayerStatus("Network error, retrying..."); hls.startLoad(); }
+            else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) { setPlayerStatus("Media error, recovering..."); hls.recoverMediaError(); }
+            else { ch.isOnline = false; setPlayerStatus("Offline"); destroyHls(); render(); }
           }
         });
         state.hls = hls;
       } else {
         video.src = ch.url;
-        video.play().then(() => { ch.isOnline = true; setPlayerStatus("Live"); render(); }).catch(() => {});
+        video.play().then(() => { ch.isOnline = true; setPlayerStatus("Live"); render(); }).catch(() => setPlayerStatus("Tap play or check stream CORS/HTTPS"));
       }
     }
 
     document.getElementById("videoPlayer").addEventListener("error", () => {
-      if (state.current && !state.hls && state.current.url) { state.current.isOnline = false; render(); }
+      if (state.current && !state.hls && state.current.url) { state.current.isOnline = false; setPlayerStatus("Offline"); render(); }
     });
 
     function updateFavButton() {
       const btn = document.getElementById("favBtn");
       if (!state.current) return;
       const exists = state.favs.some(x => x.name === state.current.name && x.url === state.current.url);
-      btn.textContent = exists ? "♥" : "☆";
+      btn.textContent = exists ? "♥ Saved" : "☆ Fav";
     }
 
     document.getElementById("favBtn").addEventListener("click", () => {
@@ -501,23 +600,28 @@
       if (state.tab === "FAVOURITES") render();
     });
 
+    document.getElementById("back10Btn").addEventListener("click", () => seekBySeconds(-10));
+    document.getElementById("fwd10Btn").addEventListener("click", () => seekBySeconds(10));
+    document.getElementById("stopBtn").addEventListener("click", stopChannelStream);
+    document.getElementById("rotateBtn").addEventListener("click", toggleRotateFullscreen);
     document.getElementById("miniBtn").addEventListener("click", () => document.getElementById("playerWrap").classList.toggle("mini"));
-    document.getElementById("closePlayer").addEventListener("click", () => {
-      const video = document.getElementById("videoPlayer");
-      video.pause(); video.removeAttribute("src"); video.load();
-      destroyHls();
-      clearTimeout(state.hideTimer);
-      document.getElementById("playerWrap").classList.remove("show", "mini", "controls-visible");
+    document.getElementById("closePlayer").addEventListener("click", async () => {
+      await exitRotateMode();
+      stopChannelStream();
+      setPlayerStatus("");
+      document.getElementById("playerWrap").classList.remove("show", "mini");
     });
 
     (() => {
       const wrap = document.getElementById("playerWrap");
       const handle = document.getElementById("dragHandle");
       const videoStage = document.getElementById("videoStage");
+      const video = document.getElementById("videoPlayer");
       let tracking = false, dragging = false, fromVideo = false;
       let startX = 0, startY = 0, origLeft = 0, origTop = 0, suppressNextClick = false;
 
       function beginTrack(e, isVideoArea) {
+        if (wrap.classList.contains("landscape-mode")) return;
         if (e.target.closest("button")) return;
         const pt = e.touches ? e.touches[0] : e;
         const rect = wrap.getBoundingClientRect();
@@ -538,10 +642,8 @@
       }
       function endTrack() {
         if (!tracking) return;
-        const wasTap = fromVideo && !dragging;
         tracking = dragging = fromVideo = false;
         wrap.classList.remove("dragging");
-        if (wasTap) showControlsTemporarily();
         if (suppressNextClick) setTimeout(() => { suppressNextClick = false; }, 120);
       }
       handle.addEventListener("mousedown", e => beginTrack(e, false));
@@ -550,6 +652,7 @@
       handle.addEventListener("touchstart", e => beginTrack(e, false), { passive: true });
       videoStage.addEventListener("touchstart", e => beginTrack(e, true), { passive: true });
       window.addEventListener("touchmove", moveTrack, { passive: false }); window.addEventListener("touchend", endTrack);
+      video.addEventListener("click", e => { if (suppressNextClick) { e.preventDefault(); e.stopPropagation(); } }, true);
     })();
 
     function openLeagueChannelsModal(ev) {
@@ -688,15 +791,8 @@
           const img = document.createElement("img");
           img.loading = "lazy";
           img.alt = ch.name;
-          const fallbackMark = buildCleanMarkSvg(ch.name);
-          const fallbacks = ch.logo ? [...getProxyCandidates(ch.logo), fallbackMark] : [fallbackMark];
-          let step = 0;
-          img.src = ch.logo || fallbackMark;
-          img.onerror = () => {
-            if (step < fallbacks.length) {
-              img.src = fallbacks[step++];
-            }
-          };
+          img.src = ch.logo || buildChannelArtwork(ch.name, "");
+          img.onerror = () => { img.src = buildChannelArtwork(ch.name, ""); };
           thumb.appendChild(img);
 
           const tag = document.createElement("span");
