@@ -132,7 +132,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 8px;
+      padding: 6px;
     }
     .tv-thumb img {
       max-width: 100%;
@@ -141,6 +141,14 @@
       height: auto;
       object-fit: contain;
       display: block;
+    }
+    .tv-thumb img.is-snap {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      object-fit: cover;
+      border-radius: 6px;
     }
     .state-tag {
       position: absolute;
@@ -198,23 +206,57 @@
     .pick-row strong { font-size: 14px; color: var(--text); }
     .pick-row span { font-size: 12px; color: var(--muted); }
 
+    /* Small Floating Player with Auto-Hide Controls */
     .player-wrap {
-      position: fixed; left: 10px; bottom: 12px; width: min(400px, calc(100vw - 20px)); z-index: 999;
-      background: #0d1017; color: #fff; border-radius: 12px; padding: 8px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.14);
-      display: none; touch-action: none; user-select: none;
+      position: fixed;
+      left: 10px;
+      bottom: 12px;
+      width: min(260px, calc(100vw - 20px));
+      z-index: 999;
+      background: #0d1017;
+      color: #fff;
+      border-radius: 10px;
+      padding: 4px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: none;
+      touch-action: none;
+      user-select: none;
     }
     .player-wrap.show { display: block; }
-    .player-wrap.dragging { border-color: rgba(120, 145, 255, 0.75); }
-    .player-wrap.mini { width: min(250px, calc(100vw - 20px)); padding: 6px; }
-    .player-wrap.mini video { max-height: 130px; }
-    .player-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; cursor: grab; padding: 4px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.07); }
-    .player-title { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .player-actions { display: flex; gap: 5px; flex-shrink: 0; }
-    .player-actions button { background: rgba(255, 255, 255, 0.15); color: #fff; border: none; border-radius: 5px; padding: 3px 8px; font-size: 12px; cursor: pointer; }
+    .player-wrap.dragging { border-color: rgba(120, 145, 255, 0.8); }
+    .player-wrap.mini { width: min(195px, calc(100vw - 20px)); }
+    .player-bar {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      right: 4px;
+      z-index: 5;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      cursor: grab;
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: rgba(13, 16, 23, 0.82);
+      backdrop-filter: blur(4px);
+    }
+    .player-wrap.controls-visible .player-bar { display: flex; }
+    .player-title { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .player-actions button {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
     .video-stage { position: relative; border-radius: 7px; overflow: hidden; background: #000; cursor: grab; touch-action: none; }
-    .player-status { font-size: 11.5px; color: #cbd5e1; margin-top: 5px; min-height: 14px; }
-    video { width: 100%; max-height: 230px; border-radius: 7px; background: #000; display: block; }
+    .player-status { display: none; }
+    video { width: 100%; max-height: 150px; border-radius: 7px; background: #000; display: block; }
     .search-box { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 10px; font-size: 14.5px; display: none; background: var(--card); }
     .search-box.show { display: block; }
     .empty-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px 14px; text-align: center; color: var(--muted); font-size: 14px; }
@@ -265,8 +307,8 @@
         <button id="closePlayer" title="Close">✕</button>
       </div>
     </div>
-    <div class="video-stage" id="videoStage" title="Drag anywhere on video to move">
-      <video id="videoPlayer" controls playsinline autoplay></video>
+    <div class="video-stage" id="videoStage" title="Tap for controls, drag to move">
+      <video id="videoPlayer" playsinline autoplay crossorigin="anonymous"></video>
     </div>
     <div class="player-status" id="playerStatus"></div>
   </div>
@@ -312,8 +354,14 @@
       channels: [],
       favs: JSON.parse(localStorage.getItem("world_tv_favs") || localStorage.getItem("hd_streamz_favs") || "[]"),
       current: null,
-      hls: null
+      hls: null,
+      snapshots: {},
+      hideTimer: null
     };
+
+    function channelKey(ch) {
+      return `${(ch.country || "").toLowerCase()}|${(ch.name || "").toLowerCase()}`;
+    }
 
     function resolveChannelLogo(name, rawLogo) {
       const val = (rawLogo || "").trim();
@@ -383,6 +431,27 @@
       render();
     }
 
+    function showControlsTemporarily() {
+      const wrap = document.getElementById("playerWrap");
+      wrap.classList.add("controls-visible");
+      clearTimeout(state.hideTimer);
+      state.hideTimer = setTimeout(() => wrap.classList.remove("controls-visible"), 3500);
+    }
+
+    function captureCurrentFrame() {
+      const video = document.getElementById("videoPlayer");
+      if (!state.current || video.readyState < 2 || !video.videoWidth) return;
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 240;
+        canvas.height = 140;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        state.snapshots[channelKey(state.current)] = canvas.toDataURL("image/jpeg", 0.75);
+        render();
+      } catch {}
+    }
+
     function setPlayerStatus(msg) { document.getElementById("playerStatus").textContent = msg || ""; }
     function destroyHls() { if (state.hls) { state.hls.destroy(); state.hls = null; } }
 
@@ -392,47 +461,59 @@
       const video = document.getElementById("videoPlayer");
       document.getElementById("nowPlaying").textContent = `${ch.name} (${ch.country || "TV"})`;
       wrap.classList.add("show");
+      wrap.classList.remove("controls-visible");
       updateFavButton();
       destroyHls();
 
       if (!ch.url) {
         ch.isOnline = false;
         video.pause(); video.removeAttribute("src");
-        setPlayerStatus("Offline — no stream URL set");
+        setPlayerStatus("Offline");
         render();
         return;
       }
 
-      setPlayerStatus("Connecting stream...");
+      setPlayerStatus("Connecting...");
       const isHls = /\.m3u8($|\?)/i.test(ch.url);
       if (window.Hls && Hls.isSupported() && isHls) {
         const hls = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 });
         hls.loadSource(ch.url);
         hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => { ch.isOnline = true; setPlayerStatus("Live"); video.play().catch(() => setPlayerStatus("Tap play to start")); render(); });
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          ch.isOnline = true;
+          setPlayerStatus("Live");
+          video.play().then(() => setTimeout(captureCurrentFrame, 1200)).catch(() => {});
+          render();
+        });
         hls.on(Hls.Events.ERROR, (_, data) => {
           if (data.fatal) {
-            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) { setPlayerStatus("Network error, retrying..."); hls.startLoad(); }
-            else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) { setPlayerStatus("Media error, recovering..."); hls.recoverMediaError(); }
-            else { ch.isOnline = false; setPlayerStatus("Offline"); destroyHls(); render(); }
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+            else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+            else { ch.isOnline = false; destroyHls(); render(); }
           }
         });
         state.hls = hls;
       } else {
         video.src = ch.url;
-        video.play().then(() => { ch.isOnline = true; setPlayerStatus("Live"); render(); }).catch(() => setPlayerStatus("Tap play or check stream CORS/HTTPS"));
+        video.play().then(() => {
+          ch.isOnline = true;
+          setPlayerStatus("Live");
+          setTimeout(captureCurrentFrame, 1200);
+          render();
+        }).catch(() => {});
       }
     }
 
+    document.getElementById("videoPlayer").addEventListener("loadeddata", () => setTimeout(captureCurrentFrame, 800));
     document.getElementById("videoPlayer").addEventListener("error", () => {
-      if (state.current && !state.hls && state.current.url) { state.current.isOnline = false; setPlayerStatus("Offline"); render(); }
+      if (state.current && !state.hls && state.current.url) { state.current.isOnline = false; render(); }
     });
 
     function updateFavButton() {
       const btn = document.getElementById("favBtn");
       if (!state.current) return;
       const exists = state.favs.some(x => x.name === state.current.name && x.url === state.current.url);
-      btn.textContent = exists ? "♥ Saved" : "☆ Fav";
+      btn.textContent = exists ? "♥" : "☆";
     }
 
     document.getElementById("favBtn").addEventListener("click", () => {
@@ -448,15 +529,15 @@
     document.getElementById("closePlayer").addEventListener("click", () => {
       const video = document.getElementById("videoPlayer");
       video.pause(); video.removeAttribute("src"); video.load();
-      destroyHls(); setPlayerStatus("");
-      document.getElementById("playerWrap").classList.remove("show", "mini");
+      destroyHls();
+      clearTimeout(state.hideTimer);
+      document.getElementById("playerWrap").classList.remove("show", "mini", "controls-visible");
     });
 
     (() => {
       const wrap = document.getElementById("playerWrap");
       const handle = document.getElementById("dragHandle");
       const videoStage = document.getElementById("videoStage");
-      const video = document.getElementById("videoPlayer");
       let tracking = false, dragging = false, fromVideo = false;
       let startX = 0, startY = 0, origLeft = 0, origTop = 0, suppressNextClick = false;
 
@@ -481,8 +562,10 @@
       }
       function endTrack() {
         if (!tracking) return;
+        const wasTap = fromVideo && !dragging;
         tracking = dragging = fromVideo = false;
         wrap.classList.remove("dragging");
+        if (wasTap) showControlsTemporarily();
         if (suppressNextClick) setTimeout(() => { suppressNextClick = false; }, 120);
       }
       handle.addEventListener("mousedown", e => beginTrack(e, false));
@@ -491,7 +574,6 @@
       handle.addEventListener("touchstart", e => beginTrack(e, false), { passive: true });
       videoStage.addEventListener("touchstart", e => beginTrack(e, true), { passive: true });
       window.addEventListener("touchmove", moveTrack, { passive: false }); window.addEventListener("touchend", endTrack);
-      video.addEventListener("click", e => { if (suppressNextClick) { e.preventDefault(); e.stopPropagation(); } }, true);
     })();
 
     function openLeagueChannelsModal(ev) {
@@ -627,7 +709,14 @@
           const thumb = document.createElement("div");
           thumb.className = "tv-thumb";
 
-          if (ch.logo) {
+          const snap = state.snapshots[channelKey(ch)];
+          if (snap) {
+            const img = document.createElement("img");
+            img.className = "is-snap";
+            img.alt = ch.name;
+            img.src = snap;
+            thumb.appendChild(img);
+          } else if (ch.logo) {
             const img = document.createElement("img");
             img.loading = "lazy";
             img.alt = ch.name;
