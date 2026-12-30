@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#ffffff" />
+  <link rel="manifest" href="./manifest.json" />
   <title>WORLD-TV</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
@@ -100,7 +101,7 @@
       white-space: nowrap;
     }
 
-    /* HD STREAMZ Match Cards (EVENTS - untouched structure) */
+    /* Match Cards (EVENTS) */
     .matches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .match-card {
       position: relative; background: var(--surface); border: 1px solid var(--border);
@@ -139,7 +140,7 @@
     }
     .team-name { font-size: 11px; font-weight: 700; line-height: 1.2; }
 
-    /* Country Channel Rows (HD STREAMZ style) */
+    /* Country Channel Rows */
     .h-row {
       display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px;
       scroll-snap-type: x mandatory;
@@ -245,7 +246,7 @@
     <button class="chip" data-chip="tomorrow" onclick="setChip('tomorrow', this)">TOMORROW</button>
   </div>
 
-  <div class="notice">👉 Notice: Add working stream URLs in index.html for playback.</div>
+  <div class="notice">👉 Notice: Play Store-ready list with your stream URLs.</div>
 
   <div class="controls hidden" id="controls">
     <input id="q" type="search" placeholder="Search channels, countries..." oninput="render()" />
@@ -265,6 +266,7 @@
           <div class="player-title" id="playerTitle">Channel</div>
         </div>
         <div style="display:flex;gap:6px;">
+          <button class="p-btn" type="button" onclick="event.stopPropagation(); toggleMute()">🔊</button>
           <button class="p-btn" type="button" onclick="event.stopPropagation(); toggleFullscreen()">⛶</button>
           <button class="p-btn" type="button" aria-label="Close" onclick="event.stopPropagation(); closePlayer()">✕</button>
         </div>
@@ -272,7 +274,7 @@
       <video id="videoPlayer" playsinline></video>
       <div class="player-placeholder" id="playerPlaceholder">
         <strong id="placeholderTitle">Stream Ready</strong>
-        <span id="placeholderDesc">Add stream URL in index.html</span>
+        <span id="placeholderDesc">Add a valid stream URL in index.html</span>
       </div>
     </div>
     <div class="player-foot">
@@ -287,104 +289,17 @@
       { league: "Cricket", sport: "Cricket", sideLabel: "3rd Test, Day 5", teamA: { code: "AUS", name: "Australia" }, teamB: { code: "NZ", name: "New Zealand" }, startTs: now - 2*3600e3, endTs: now + 5*3600e3 + 7*60e3 + 23e3, url: "" },
       { league: "Cricket", sport: "Cricket", sideLabel: "Super Smash", teamA: { code: "SS", name: "Super Smash" }, teamB: { code: "T20", name: "Live XI" }, startTs: now - 1*3600e3, endTs: now + 1*3600e3 + 52e3, url: "" },
       { league: "Premier League", sport: "Football", sideLabel: "EPL", teamA: { code: "FUL", name: "Fulham" }, teamB: { code: "ARS", name: "Arsenal" }, startTs: now + 26*3600e3, endTs: now + 28*3600e3, url: "" },
-      { league: "Premier League", sport: "Football", sideLabel: "EPL", teamA: { code: "MUN", name: "Manchester United" }, teamB: { code: "SUN", name: "Sunderland" }, startTs: now + 27*3600e3, endTs: now + 29*3600e3, url: "" },
       { league: "Saudi Pro League", sport: "Football", sideLabel: "SPL", teamA: { code: "ITT", name: "Al Ittihad" }, teamB: { code: "TAW", name: "Al Taawoun" }, startTs: now + 36*3600e3, endTs: now + 38*3600e3, url: "" }
     ];
 
+    // Sirf wohi channels jin ke haqooq/links aap ke paas hon; Play Store se pehle khali URLs hata dein ya bhar dein
     const channels = [
-      // Pakistan
       { name: "Vash News", country: "Pakistan", type: "tv", cat: "news", live: true, url: "" },
       { name: "PTV Bolan", country: "Pakistan", type: "tv", cat: "news", live: true, url: "" },
       { name: "24 News HD", country: "Pakistan", type: "tv", cat: "news", live: true, url: "" },
-      { name: "92 News HD", country: "Pakistan", type: "tv", cat: "news", live: true, url: "" },
-      { name: "8XM", country: "Pakistan", type: "tv", cat: "entertainment", live: true, url: "" },
-      { name: "A Plus", country: "Pakistan", type: "tv", cat: "entertainment", live: true, url: "" },
-      { name: "A Sports", country: "Pakistan", type: "tv", cat: "sports", live: true, url: "" },
-      // Afghanistan
       { name: "Watan TV", country: "Afghanistan", type: "tv", cat: "news", live: true, url: "" },
       { name: "4 Afghanistan", country: "Afghanistan", type: "tv", cat: "news", live: true, url: "" },
-      { name: "11 TV", country: "Afghanistan", type: "tv", cat: "sports", live: false, url: "" },
-      // Australia
       { name: "9Gem (720p)", country: "Australia", type: "tv", cat: "sports", live: false, url: "" },
-      { name: "9Go! (720p)", country: "Australia", type: "tv", cat: "sports", live: true, url: "" },
-      // Bangladesh
-      { name: "Alpona TV", country: "Bangladesh", type: "tv", cat: "entertainment", live: true, url: "" },
-      { name: "Ananda TV", country: "Bangladesh", type: "tv", cat: "entertainment", live: true, url: "" },
-      { name: "Asian TV", country: "Bangladesh", type: "tv", cat: "entertainment", live: true, url: "" },
-      { name: "ATN Bangla", country: "Bangladesh", type: "tv", cat: "news", live: true, url: "" },
-      // India
-      { name: "5 AAB TV", country: "India", type: "tv", cat: "entertainment", live: true, url: "" },
-      { name: "9X Jalwa", country: "India", type: "tv", cat: "entertainment", live: true, url: "" },
-      { name: "9x Jhakaas", country: "India", type: "tv", cat: "entertainment", live: true, url: "" },
-      { name: "9X Tashan", country: "India", type: "tv", cat: "entertainment", live: true, url: "" },
-      // USA
-      { name: "AMC", country: "USA", type: "tv", cat: "entertainment", live: true, url: "" },
-      { name: "beIN Sports", country: "USA", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "Big Ten Network", country: "USA", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "CBS Sports", country: "USA", type: "tv", cat: "sports", live: true, url: "" },
-      // UK
-      { name: "4 Seven", country: "UK", type: "tv", cat: "entertainment", live: true, url: "" },
-      { name: "BBC 1", country: "UK", type: "tv", cat: "news", live: true, url: "" },
-      { name: "BBC 2", country: "UK", type: "tv", cat: "news", live: true, url: "" },
-      { name: "BBC Three", country: "UK", type: "tv", cat: "entertainment", live: true, url: "" },
-      // Turkey
-      { name: "ATV", country: "Turkey", type: "tv", cat: "entertainment", live: true, url: "" },
-      { name: "Beyaz TV", country: "Turkey", type: "tv", cat: "news", live: true, url: "" },
-      { name: "Bi Kanal", country: "Turkey", type: "tv", cat: "entertainment", live: true, url: "" },
-      { name: "Kanal 7", country: "Turkey", type: "tv", cat: "news", live: true, url: "" },
-      // Canada
-      { name: "Fubo Sports", country: "Canada", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "TSN 1", country: "Canada", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "TSN 2", country: "Canada", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "TSN 3", country: "Canada", type: "tv", cat: "sports", live: true, url: "" },
-      // South Africa
-      { name: "Zee World", country: "South Africa", type: "tv", cat: "entertainment", live: true, url: "" },
-      // Germany
-      { name: "DAZN 1", country: "Germany", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "DAZN F1", country: "Germany", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "DAZN Women", country: "Germany", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "DW", country: "Germany", type: "tv", cat: "news", live: true, url: "" },
-      // Spain
-      { name: "FOX Sports", country: "Spain", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "LaLiga TV", country: "Spain", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "Olympic Channel", country: "Spain", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "Real Madrid TV", country: "Spain", type: "tv", cat: "sports", live: true, url: "" },
-      // France
-      { name: "L'Équipe", country: "France", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "RTL9 HD", country: "France", type: "tv", cat: "entertainment", live: true, url: "" },
-      { name: "TF1", country: "France", type: "tv", cat: "entertainment", live: true, url: "" },
-      // UAE
-      { name: "AD Sports 1", country: "UAE", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "AD Sports 2", country: "UAE", type: "tv", cat: "sports", live: true, url: "" },
-      // Serbia
-      { name: "Arena Sports 1", country: "Serbia", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "Arena Sports 2", country: "Serbia", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "Arena Sports 3", country: "Serbia", type: "tv", cat: "sports", live: true, url: "" },
-      // Portugal
-      { name: "Sport TV 1", country: "Portugal", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "Sport TV 2", country: "Portugal", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "Sport TV 3", country: "Portugal", type: "tv", cat: "sports", live: true, url: "" },
-      // Qatar
-      { name: "Al Jazeera", country: "Qatar", type: "tv", cat: "news", live: true, url: "" },
-      { name: "Al Kass One", country: "Qatar", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "Al Kass Two", country: "Qatar", type: "tv", cat: "sports", live: true, url: "" },
-      // Italy
-      { name: "Sky Sport 1", country: "Italy", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "Sky Sport 2", country: "Italy", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "Sky Sport 3", country: "Italy", type: "tv", cat: "sports", live: true, url: "" },
-      // New Zealand
-      { name: "Sky Sport NZ 1", country: "New Zealand", type: "tv", cat: "sports", live: true, url: "" },
-      { name: "Sky Sport NZ 2", country: "New Zealand", type: "tv", cat: "sports", live: true, url: "" },
-      // Other
-      { name: "Animal Planet", country: "Other", type: "tv", cat: "entertainment", live: true, url: "" },
-      { name: "Animax", country: "Other", type: "tv", cat: "entertainment", live: true, url: "" },
-      { name: "Aniplus", country: "Other", type: "tv", cat: "entertainment", live: true, url: "" },
-      { name: "Astro Cricket", country: "Other", type: "tv", cat: "sports", live: true, url: "" },
-      // Radio
-      { name: "Bangladesh Betar", country: "Bangladesh", type: "radio", cat: "news", live: true, url: "" },
-      { name: "AIR Vividh Bharati", country: "India", type: "radio", cat: "entertainment", live: true, url: "" },
-      { name: "Amor FM India", country: "India", type: "radio", cat: "entertainment", live: true, url: "" },
-      { name: "Artist Aloud", country: "India", type: "radio", cat: "entertainment", live: true, url: "" },
       { name: "World Radio FM", country: "Pakistan", type: "radio", cat: "news", live: true, url: "" }
     ];
 
@@ -522,7 +437,7 @@
         vid.pause(); vid.removeAttribute("src");
         placeholder.classList.remove("hidden");
         document.getElementById("placeholderTitle").textContent = title + " — No Stream URL";
-        document.getElementById("placeholderDesc").textContent = "Add stream URL in index.html to play this channel.";
+        document.getElementById("placeholderDesc").textContent = "Add a valid stream URL in index.html.";
         status.textContent = "URL missing";
         return;
       }
@@ -533,15 +448,33 @@
         hlsInstance.loadSource(url);
         hlsInstance.attachMedia(vid);
         hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => { status.textContent = "Playing HLS"; vid.play().catch(() => {}); });
+        hlsInstance.on(window.Hls.Events.ERROR, () => {
+          status.textContent = "Stream error / CORS";
+          placeholder.classList.remove("hidden");
+          document.getElementById("placeholderTitle").textContent = "Playback Failed";
+          document.getElementById("placeholderDesc").textContent = "Check stream URL, CORS, or geo-block.";
+        });
       } else {
         vid.src = url;
         vid.onplaying = () => { status.textContent = "Playing"; };
+        vid.onerror = () => {
+          status.textContent = "Stream error";
+          placeholder.classList.remove("hidden");
+          document.getElementById("placeholderTitle").textContent = "Playback Failed";
+          document.getElementById("placeholderDesc").textContent = "Unsupported or blocked stream.";
+        };
         vid.play().catch(() => {});
       }
     }
 
     function watchEvent(i) { const ev = eventsData[i]; if (ev) openStream({ title: `${ev.teamA.name} vs ${ev.teamB.name}`, subtitle: ev.league, url: ev.url }); }
     function watchChannel(i) { const ch = channels[i]; if (ch) openStream({ title: ch.name, subtitle: ch.country, url: ch.url }); }
+
+    function toggleMute() {
+      const vid = document.getElementById("videoPlayer");
+      vid.muted = !vid.muted;
+      scheduleControlsHide();
+    }
 
     function toggleFullscreen() {
       const stage = document.getElementById("playerStage");
@@ -639,6 +572,10 @@
             `;
           }).join("")
         : `<section class="section"><div class="ch-card"><div class="ch-title">No matching channels</div></div></section>`;
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
     populateCountries();
