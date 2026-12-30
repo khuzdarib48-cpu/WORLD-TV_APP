@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HD STREAMZ</title>
+  <title>WORLD TV</title>
   <style>
     :root {
       --bg: #f5f6f9;
@@ -37,7 +37,7 @@
       align-items: center;
       gap: 14px;
       font-weight: 700;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
       font-size: 18px;
       text-transform: uppercase;
     }
@@ -146,7 +146,6 @@
       cursor: pointer;
       padding: 2px 4px;
     }
-    /* Horizontal Strip for default country view */
     .strip-row {
       display: flex;
       gap: 8px;
@@ -160,7 +159,6 @@
       flex: 0 0 116px;
       min-height: 116px;
     }
-    /* Expanded Grid when "See All >" is clicked */
     .row-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -321,7 +319,7 @@
   <header class="topbar">
     <div class="brand">
       <button class="icon-btn" id="menuBtn" aria-label="Menu">☰</button>
-      <span>HD STREAMZ</span>
+      <span>WORLD TV</span>
     </div>
     <div>
       <button class="icon-btn" id="searchBtn" aria-label="Search">🔍</button>
@@ -378,7 +376,7 @@
       countryFilter: "ALL",
       search: "",
       channels: [],
-      favs: JSON.parse(localStorage.getItem("hd_streamz_favs") || "[]"),
+      favs: JSON.parse(localStorage.getItem("world_tv_favs") || localStorage.getItem("hd_streamz_favs") || "[]"),
       current: null,
       hls: null
     };
@@ -525,7 +523,7 @@
       const idx = state.favs.findIndex(x => x.name === state.current.name && x.url === state.current.url);
       if (idx >= 0) state.favs.splice(idx, 1);
       else state.favs.push(state.current);
-      localStorage.setItem("hd_streamz_favs", JSON.stringify(state.favs));
+      localStorage.setItem("world_tv_favs", JSON.stringify(state.favs));
       updateFavButton();
       if (state.tab === "FAVOURITES") render();
     });
