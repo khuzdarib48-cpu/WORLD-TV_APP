@@ -2,390 +2,173 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b12" />
   <title>WORLD-TV</title>
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="./launchericon-192x192.png" />
+  <link rel="apple-touch-icon" href="./launchericon-192x192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
-  <style>
-    :root {
-      --bg: #0b1220;
-      --panel: #121c30;
-      --card: #182540;
-      --accent: #2563eb;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.12);
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    .app-top {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      padding: 12px 14px;
-      background: rgba(11, 18, 32, 0.96);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .app-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    h1 { margin: 0; font-size: 19px; }
-
-    button, input, select {
-      font: inherit;
-      color: var(--text);
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-
-    button { cursor: pointer; font-weight: 600; }
-    button.active { background: var(--accent); border-color: var(--accent); }
-
-    .controls {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    #catButtons, #countryPills {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-
-    #catButtons button, #countryPills button {
-      white-space: nowrap;
-      font-size: 13px;
-      padding: 6px 12px;
-      border-radius: 999px;
-    }
-
-    #playerWrap {
-      display: none;
-      margin: 12px 14px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-    }
-
-    video {
-      width: 100%;
-      max-height: 260px;
-      background: #000;
-      display: block;
-    }
-
-    .now-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-
-    #channelGrid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
-      gap: 10px;
-      padding: 14px;
-    }
-
-    .ch-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .ch-name { font-size: 15px; font-weight: 700; }
-    .ch-meta { font-size: 12px; color: var(--muted); }
-    .empty-state {
-      grid-column: 1 / -1;
-      padding: 20px;
-      text-align: center;
-      color: var(--muted);
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-top" id="appTop">
-    <div class="app-bar">
-      <h1>WORLD-TV</h1>
-      <button id="toggleTopBtn" type="button">Hide Top</button>
+  <!-- Slide-out drawer -->
+  <div id="drawerScrim" class="drawer-scrim"></div>
+  <aside id="drawer" class="drawer" aria-label="Menu">
+    <div class="drawer-head">
+      <span class="brand-dot"></span>
+      <span class="drawer-title">WORLD-TV</span>
     </div>
-    <div class="controls">
-      <input id="searchInput" type="search" placeholder="Search channel..." />
-      <select id="countrySelect"></select>
+    <nav class="drawer-nav">
+      <button class="drawer-link" data-nav-tab="events" type="button">Events</button>
+      <button class="drawer-link" data-nav-tab="livetv" type="button">Live TV</button>
+      <button class="drawer-link" data-nav-tab="radio" type="button">Live Radio</button>
+      <button class="drawer-link" data-nav-tab="favourites" type="button">Favourites</button>
+    </nav>
+    <div class="drawer-section">
+      <div class="drawer-heading">Settings</div>
+      <button id="checkAllStatusBtn" class="drawer-link" type="button">Refresh stream status</button>
+      <button id="clearFavsBtn" class="drawer-link" type="button">Clear favourites</button>
     </div>
-    <div id="catButtons"></div>
-    <div id="countryPills" style="margin-top:6px;"></div>
+    <div class="drawer-foot">Live status is checked automatically while you browse.</div>
+  </aside>
+
+  <!-- Top bar: hamburger + title + status filter -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <button id="menuBtn" class="icon-btn" type="button" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <h1 class="app-title">WORLD-TV</h1>
+      <button id="installBtn" class="icon-btn install-btn" type="button" aria-label="Install app" style="display:none;">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+      </button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="events" type="button">EVENTS</button>
+      <button class="tab" data-tab="livetv" type="button">LIVE TV</button>
+      <button class="tab" data-tab="radio" type="button">LIVE RADIO</button>
+      <button class="tab" data-tab="favourites" type="button">FAVOURITES</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- EVENTS -->
+    <section id="tab-events" class="tab-panel">
+      <div class="chips" id="eventChips">
+        <button class="chip active" data-event-filter="all" type="button">All</button>
+        <button class="chip" data-event-filter="cricket" type="button">Cricket</button>
+        <button class="chip" data-event-filter="football" type="button">Football</button>
+        <button class="chip" data-event-filter="other" type="button">Other</button>
+      </div>
+      <div id="eventGrid" class="grid grid-events"></div>
+      <div id="eventEmpty" class="empty">
+        <div class="empty-icon">🏏</div>
+        <h2>No events right now</h2>
+        <p>When live matches and events are added, they appear here with a Watch button that opens them in the mini-player.</p>
+        <button class="btn-primary" data-goto-tab="livetv" type="button">Browse Live TV</button>
+      </div>
+    </section>
+
+    <!-- LIVE TV -->
+    <section id="tab-livetv" class="tab-panel" hidden>
+      <div class="controls-row">
+        <input id="searchInput" type="search" placeholder="Search channels…" autocomplete="off" />
+        <div class="status-filter" id="statusFilter">
+          <button class="chip chip-status active" data-status="all" type="button">All</button>
+          <button class="chip chip-status" data-status="live" type="button">Live</button>
+          <button class="chip chip-status" data-status="offline" type="button">Offline</button>
+        </div>
+      </div>
+      <div class="chips" id="catButtons"></div>
+      <div class="country-row">
+        <label class="country-label" for="countrySelect">Country</label>
+        <select id="countrySelect"></select>
+      </div>
+      <div class="chips chips-scroll" id="countryPills"></div>
+      <div class="meta-line"><span id="resultCount"></span><span id="statusLine" class="status-line"></span></div>
+      <div id="channelGrid" class="grid grid-channels"></div>
+      <div id="channelEmpty" class="empty" hidden>
+        <div class="empty-icon">📡</div>
+        <h2>No channels match</h2>
+        <p>Try a different country, category, or clear the search. Streams load from free public playlists worldwide.</p>
+      </div>
+      <div class="load-bar"><div id="loadProgress" class="load-progress"></div></div>
+      <div id="loadStatus" class="load-status"></div>
+    </section>
+
+    <!-- LIVE RADIO -->
+    <section id="tab-radio" class="tab-panel" hidden>
+      <div class="controls-row">
+        <input id="radioSearch" type="search" placeholder="Search radio stations…" autocomplete="off" />
+      </div>
+      <div class="country-row">
+        <label class="country-label" for="radioCountrySelect">Country</label>
+        <select id="radioCountrySelect"></select>
+      </div>
+      <div class="meta-line"><span id="radioCount"></span></div>
+      <div id="radioGrid" class="grid grid-channels"></div>
+      <div id="radioEmpty" class="empty">
+        <div class="empty-icon">📻</div>
+        <h2>No stations found</h2>
+        <p>Try another country or clear the search to see all stations.</p>
+      </div>
+    </section>
+
+    <!-- FAVOURITES -->
+    <section id="tab-favourites" class="tab-panel" hidden>
+      <div id="favGrid" class="grid grid-channels"></div>
+      <div id="favEmpty" class="empty">
+        <div class="empty-icon">★</div>
+        <h2>No favourites yet</h2>
+        <p>Open Live TV, then tap the star on any channel card to save it here. Favourites are stored on your device.</p>
+        <button class="btn-primary" data-goto-tab="livetv" type="button">Browse Live TV</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Persistent floating mini-player -->
+  <div id="miniPlayer" class="mini-player" hidden>
+    <div class="mini-video-wrap">
+      <video id="videoPlayer" controls playsinline></video>
+    </div>
+    <div class="mini-bar">
+      <div class="mini-info">
+        <span id="miniStatus" class="badge badge-loading">Loading</span>
+        <div class="mini-text">
+          <div id="miniTitle" class="mini-title"></div>
+          <div id="miniSub" class="mini-sub"></div>
+        </div>
+      </div>
+      <div class="mini-actions">
+        <button id="retryBtn" class="icon-btn" type="button" aria-label="Retry stream" title="Try next source">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 11-3-6.7M21 3v5h-5"/></svg>
+        </button>
+        <button id="nextSourceBtn" class="icon-btn" type="button" aria-label="Next source" title="Next source">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4l10 8-10 8V4zM19 5v14"/></svg>
+        </button>
+        <button id="closePlayerBtn" class="icon-btn" type="button" aria-label="Close player">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
   </div>
 
-  <div id="playerWrap">
-    <video id="videoPlayer" controls playsinline></video>
-    <div class="now-bar">
-      <span id="nowPlaying">Ready</span>
-      <button id="closePlayerBtn" type="button">Close</button>
-    </div>
-  </div>
+  <div id="toast" class="toast" hidden></div>
 
-  <div id="channelGrid"></div>
-
-  <script>
-    const COUNTRIES = [
-      "All", "India", "Pakistan", "Afghanistan", "Iran", "Turkey",
-      "Saudi Arabia", "Qatar", "Oman", "Dubai", "United Kingdom",
-      "Africa", "Australia", "New Zealand", "America"
-    ];
-
-    const CATEGORIES = ["ALL", "Cricket", "Movies", "Dramas", "Music", "News"];
-    const STORAGE_KEY = "WORLD_TV_CHANNELS_V1";
-
-    let channels = [];
-    let activeCat = "ALL";
-    let activeCountry = "All";
-
-    const appTop = document.getElementById("appTop");
-    const toggleTopBtn = document.getElementById("toggleTopBtn");
-    const searchInput = document.getElementById("searchInput");
-    const countrySelect = document.getElementById("countrySelect");
-    const catButtons = document.getElementById("catButtons");
-    const countryPills = document.getElementById("countryPills");
-    const channelGrid = document.getElementById("channelGrid");
-    const playerWrap = document.getElementById("playerWrap");
-    const video = document.getElementById("videoPlayer");
-    const nowPlaying = document.getElementById("nowPlaying");
-
-    function playChannel(ch) {
-      const urls = [ch.streamUrl, ch.fallbackUrl].filter(u => u && u.trim());
-      playerWrap.style.display = "block";
-
-      if (window._tvHls) {
-        window._tvHls.destroy();
-        window._tvHls = null;
-      }
-      video.onerror = null;
-
-      if (!urls.length) {
-        video.removeAttribute("src");
-        nowPlaying.textContent = `${ch.name} — ابھی لنک شامل نہیں`;
-        return;
-      }
-
-      let i = 0;
-      const tryNext = () => {
-        if (i >= urls.length) {
-          nowPlaying.textContent = `${ch.name} — پلے نہیں ہو سکا`;
-          return;
-        }
-        const url = urls[i++].trim();
-        nowPlaying.textContent = `لوڈ ہو رہا ہے: ${ch.name}`;
-
-        if (url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
-          const hls = new Hls({ enableWorker: true });
-          window._tvHls = hls;
-          hls.loadSource(url);
-          hls.attachMedia(video);
-          hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-          hls.on(Hls.Events.ERROR, (_, data) => {
-            if (data.fatal) {
-              hls.destroy();
-              window._tvHls = null;
-              tryNext();
-            }
-          });
-        } else {
-          video.src = url;
-          video.play().catch(() => {});
-          video.onerror = tryNext;
-        }
-      };
-
-      tryNext();
-    }
-
-    function buildFilters() {
-      countrySelect.innerHTML = COUNTRIES.map(c => `<option value="${c}">${c}</option>`).join("");
-      countrySelect.value = activeCountry;
-
-      catButtons.innerHTML = "";
-      CATEGORIES.forEach(cat => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = cat;
-        if (cat === activeCat) btn.classList.add("active");
-        btn.onclick = () => { activeCat = cat; buildFilters(); render(); };
-        catButtons.appendChild(btn);
-      });
-
-      countryPills.innerHTML = "";
-      COUNTRIES.forEach(c => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = c;
-        if (c === activeCountry) btn.classList.add("active");
-        btn.onclick = () => { activeCountry = c; countrySelect.value = c; buildFilters(); render(); };
-        countryPills.appendChild(btn);
-      });
-    }
-
-    function render() {
-      const q = searchInput.value.trim().toLowerCase();
-      const filtered = channels.filter(ch => {
-        const matchCat = activeCat === "ALL" || ch.category === activeCat;
-        const matchCountry = activeCountry === "All" || ch.country === activeCountry;
-        const matchQ = !q || ch.name.toLowerCase().includes(q) || (ch.country || "").toLowerCase().includes(q);
-        return matchCat && matchCountry && matchQ;
-      });
-
-      channelGrid.innerHTML = "";
-      if (!filtered.length) {
-        channelGrid.innerHTML = `<div class="empty-state">ڈھانچہ تیار ہے۔ اگلے مرحلے میں چینلز کی لسٹ شامل ہوگی۔</div>`;
-        return;
-      }
-
-      filtered.forEach(ch => {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "ch-card";
-        card.innerHTML = `
-          <div class="ch-name">${ch.name}</div>
-          <div class="ch-meta">${ch.country || ""} • ${ch.category || ""}</div>
-        `;
-        card.onclick = () => playChannel(ch);
-        channelGrid.appendChild(card);
-      });
-    }
-
-    async function loadInitialChannels() {
-      try {
-        const res = await fetch("channels.json", { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && data.length) {
-            channels = data;
-            render();
-            return;
-          }
-        }
-      } catch (_) {}
-
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) channels = parsed;
-        }
-      } catch (_) {}
-
-      render();
-    }
-
-    searchInput.oninput = render;
-    countrySelect.onchange = () => { activeCountry = countrySelect.value; buildFilters(); render(); };
-
-    toggleTopBtn.onclick = () => {
-      const hidden = appTop.style.display === "none";
-      appTop.style.display = hidden ? "" : "none";
-      toggleTopBtn.textContent = hidden ? "Hide Top" : "Show Top";
-    };
-
-    document.getElementById("closePlayerBtn").onclick = () => {
-      video.pause();
-      playerWrap.style.display = "none";
-    };
-
-    buildFilters();
-    loadInitialChannels();
-  async function loadWorldPlaylists() {
-  const sources = [
-    { country: "PK", countryName: "Pakistan", url: "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/pk.m3u" },
-    { country: "IN", countryName: "India", url: "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/in.m3u" },
-    { country: "SA", countryName: "Saudi Arabia", url: "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/sa.m3u" },
-    { country: "QA", countryName: "Qatar", url: "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/qa.m3u" },
-    { country: "US", countryName: "United States", url: "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/us.m3u" },
-    { country: "UK", countryName: "United Kingdom", url: "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/uk.m3u" },
-    { country: "AU", countryName: "Australia", url: "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/au.m3u" },
-    { country: "NZ", countryName: "New Zealand", url: "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/nz.m3u" }
-  ];
-
-  const customChannels = [
-    // { name: "PTV Sports", country: "Pakistan", category: "Cricket", streamUrl: "https://example.com/ptv.m3u8" }
-  ];
-
-  const allChannels = [...customChannels];
-
-  for (const src of sources) {
-    try {
-      const res = await fetch(src.url);
-      if (!res.ok) continue;
-
-      const text = await res.text();
-      const lines = text.split(/\r?\n/);
-      let currentName = "";
-
-      for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (!line) continue;
-
-        if (line.startsWith("#EXTINF:")) {
-          const commaIdx = line.lastIndexOf(",");
-          currentName = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : `${src.countryName} Channel`;
-        } else if (!line.startsWith("#")) {
-          allChannels.push({
-            name: currentName || `${src.countryName} Channel`,
-            country: src.countryName,
-            category: "General",
-            streamUrl: line,
-            fallbackUrl: ""
-          });
-          currentName = "";
-        }
-      }
-    } catch (e) {
-      console.error("Failed:", src.country, e);
-    }
-  }
-
-  if (allChannels.length) {
-    channels = allChannels;
-    if (typeof buildFilters === "function") buildFilters();
-    if (typeof render === "function") render();
-  }
-}
-
-loadWorldPlaylists();
-
-
-
-
-  </script>
+  <script src="js/state.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/m3u.js"></script>
+  <script src="js/playlists.js"></script>
+  <script src="js/radio.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/status.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
