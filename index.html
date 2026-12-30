@@ -507,17 +507,56 @@
       } catch { return []; }
     }
 
-    async function loadChannels() {
-      const notice = document.getElementById("noticeBar");
-      const [mainList, extraList] = await Promise.all([fetchJsonSafe("./channels.json"), fetchJsonSafe("./extra-channels.json")]);
-      const combined = normalizeChannels([...mainList, ...extraList]);
-      state.channels = combined;
-      const countryCount = new Set(combined.map(c => c.country)).size;
-      notice.textContent = combined.length
-        ? `Important Notice 👉 Live channels loaded (${combined.length} channels · ${countryCount} countries)`
-        : "Important Notice 👉 Could not load channels.json";
-      render();
+    async function fetchM3uSafe(path) {
+  try {
+    const res = await fetch(`${path}?v=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return [];
+    const text = await res.text();
+    const lines = text.split(/\r?\n/);
+    const items = [];
+    let current = null;
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) continue;
+
+      if (line.startsWith("#EXTINF:")) {
+        const nameMatch = line.match(/,(.*)$/);
+        const groupMatch = line.match(/group-title="([^"]*)"/i);
+        const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
+        current = {
+          name: nameMatch ? nameMatch[1].trim() : "Channel",
+          country: groupMatch ? groupMatch[1].trim() : "Other",
+          logo: logoMatch ? logoMatch[1].trim() : "",
+          url: ""
+        };
+      } else if (!line.startsWith("#") && current) {
+        current.url = line;
+        items.push(current);
+        current = null;
+      }
     }
+    return normalizeChannels(items);
+  } catch {
+    return [];
+  }
+}
+
+async function loadChannels() {
+  const notice = document.getElementById("noticeBar");
+  const [mainList, extraList] = await Promise.all([
+    fetchJsonSafe("./channels.json"),
+    fetchM3uSafe("./extra-channels.m3u")
+  ]);
+  const combined = normalizeChannels([...mainList, ...extraList]);
+  state.channels = combined;
+  const countryCount = new Set(combined.map(c => c.country)).size;
+  notice.textContent = combined.length
+    ? `Important Notice 👉 Live channels loaded (${combined.length} channels · ${countryCount} countries)`
+    : "Important Notice 👉 Could not load channels.json";
+  render();
+}
+
 
     function setPlayerStatus(msg) { document.getElementById("playerStatus").textContent = msg || ""; }
     function destroyHls() { if (state.hls) { state.hls.destroy(); state.hls = null; } populateQualityOptions([]); }
