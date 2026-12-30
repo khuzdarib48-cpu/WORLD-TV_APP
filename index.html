@@ -88,7 +88,7 @@
       border-radius: 999px;
       padding: 10px 16px;
       margin-bottom: 14px;
-      font-size: 14px;
+      font-size: 13px;
       color: var(--muted);
       text-align: center;
     }
@@ -197,6 +197,10 @@
       user-select: none;
     }
     .player-wrap.show { display: block; }
+    .player-wrap.dragging {
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
+      border-color: rgba(120, 145, 255, 0.7);
+    }
     .player-wrap.mini {
       width: min(260px, calc(100vw - 24px));
       padding: 8px;
@@ -236,6 +240,21 @@
       font-size: 12px;
       cursor: pointer;
     }
+    .video-stage {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #000;
+      cursor: grab;
+      touch-action: none;
+    }
+    .video-stage:active { cursor: grabbing; }
+    .player-status {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 6px;
+      min-height: 14px;
+    }
     video {
       width: 100%;
       max-height: 240px;
@@ -260,6 +279,15 @@
       border-radius: 12px;
       padding: 14px;
       margin-bottom: 10px;
+    }
+    .empty-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.6;
     }
     .live-badge {
       color: #d92d20;
@@ -291,7 +319,7 @@
   <main class="container">
     <input id="searchInput" class="search-box" type="search" placeholder="Search channels, countries..." />
 
-    <div class="notice">Important Notice 👉 Live channels loaded from channels.json</div>
+    <div class="notice" id="noticeBar">Important Notice 👉 Live channels loaded from channels.json</div>
 
     <div id="content"></div>
   </main>
@@ -305,17 +333,55 @@
         <button id="closePlayer" title="Close">✕</button>
       </div>
     </div>
-    <video id="videoPlayer" controls playsinline></video>
+    <div class="video-stage" id="videoStage" title="Drag anywhere on video to move">
+      <video id="videoPlayer" controls playsinline autoplay></video>
+    </div>
+    <div class="player-status" id="playerStatus"></div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script>
+    const COUNTRY_ORDER = ["Pakistan", "India", "Iran", "Mexico", "Sint Maarten"];
+
+    const FALLBACK_CHANNELS = [
+      // Pakistan
+      { name: "PTV Sports HD", country: "Pakistan", category: "Sports", logo: "", url: "" },
+      { name: "Geo News HD", country: "Pakistan", category: "News", logo: "", url: "" },
+      { name: "ARY News HD", country: "Pakistan", category: "News", logo: "", url: "" },
+      { name: "HUM TV HD", country: "Pakistan", category: "Entertainment", logo: "", url: "" },
+      { name: "Radio Pakistan FM", country: "Pakistan", category: "Radio", logo: "", url: "" },
+
+      // India
+      { name: "Metro TV (1080p)", country: "India", category: "General", logo: "", url: "" },
+      { name: "Mh 1 Music (720p)", country: "India", category: "Music", logo: "", url: "" },
+      { name: "Mh 1 News (576p)", country: "India", category: "News", logo: "", url: "" },
+      { name: "MH One (360p)", country: "India", category: "Entertainment", logo: "", url: "" },
+      { name: "AIR Vivid Bharati", country: "India", category: "Radio", logo: "", url: "" },
+
+      // Iran
+      { name: "IRIB TV3 HD", country: "Iran", category: "Sports", logo: "", url: "" },
+      { name: "Press TV HD", country: "Iran", category: "News", logo: "", url: "" },
+      { name: "247 BOX", country: "Iran", category: "Entertainment", logo: "", url: "" },
+      { name: "Radio Payam", country: "Iran", category: "Radio", logo: "", url: "" },
+
+      // Mexico
+      { name: "Canal 5 HD", country: "Mexico", category: "Entertainment", logo: "", url: "" },
+      { name: "Azteca Deportes", country: "Mexico", category: "Sports", logo: "", url: "" },
+      { name: "Foro TV", country: "Mexico", category: "News", logo: "", url: "" },
+      { name: "Radio Formula", country: "Mexico", category: "Radio", logo: "", url: "" },
+
+      // Sint Maarten
+      { name: "TV Carib SXM", country: "Sint Maarten", category: "General", logo: "", url: "" },
+      { name: "Island 92 Radio", country: "Sint Maarten", category: "Radio", logo: "", url: "" }
+    ];
+
     const state = {
       tab: "LIVE TV",
       category: "ALL",
       countryFilter: "ALL",
       search: "",
       channels: [],
+      sourceLabel: "channels.json",
       favs: JSON.parse(localStorage.getItem("hd_streamz_favs") || "[]"),
       current: null,
       hls: null
@@ -347,16 +413,21 @@
           ? rawData.channels
           : [];
 
+      const seen = new Set();
       return list
         .map((item, idx) => {
           if (!item || typeof item !== "object") return null;
-          const url = item.url || item.stream || item.link || "";
-          if (!url) return null;
+          const url = (item.url || item.stream || item.link || "").trim();
+          const name = (item.name || item.title || `Channel ${idx + 1}`).trim();
+          const country = normalizeCountry(item.country || item.group || item.region);
+          const key = `${country.toLowerCase()}|${name.toLowerCase()}|${url.toLowerCase()}`;
+          if (seen.has(key)) return null;
+          seen.add(key);
           return {
-            name: item.name || item.title || `Channel ${idx + 1}`,
-            country: normalizeCountry(item.country || item.group || item.region),
-            category: item.category || item.type || "General",
-            logo: item.logo || item.tvgLogo || "",
+            name,
+            country,
+            category: (item.category || item.type || "General").trim(),
+            logo: (item.logo || item.tvgLogo || "").trim(),
             url
           };
         })
@@ -364,15 +435,36 @@
     }
 
     async function loadChannels() {
+      const notice = document.getElementById("noticeBar");
       try {
         const res = await fetch("./channels.json?v=" + Date.now(), { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
-        state.channels = normalizeChannels(data);
+        const parsed = normalizeChannels(data);
+        if (parsed.length > 0) {
+          state.channels = parsed;
+          state.sourceLabel = `channels.json (${parsed.length} channels)`;
+        } else {
+          state.channels = normalizeChannels(FALLBACK_CHANNELS);
+          state.sourceLabel = "built-in countries list (add URLs in channels.json)";
+        }
       } catch (err) {
-        state.channels = [];
+        state.channels = normalizeChannels(FALLBACK_CHANNELS);
+        state.sourceLabel = "built-in countries list (channels.json not loaded)";
       }
+      notice.textContent = `Important Notice 👉 Live channels loaded from ${state.sourceLabel}`;
       render();
+    }
+
+    function setPlayerStatus(msg) {
+      document.getElementById("playerStatus").textContent = msg || "";
+    }
+
+    function destroyHls() {
+      if (state.hls) {
+        state.hls.destroy();
+        state.hls = null;
+      }
     }
 
     function playChannel(ch) {
@@ -382,34 +474,68 @@
       document.getElementById("nowPlaying").textContent = `${ch.name} (${ch.country || "TV"})`;
       wrap.classList.add("show");
       updateFavButton();
+      destroyHls();
 
-      if (state.hls) {
-        state.hls.destroy();
-        state.hls = null;
+      if (!ch.url) {
+        video.pause();
+        video.removeAttribute("src");
+        setPlayerStatus("No stream URL set for this channel in channels.json");
+        return;
       }
 
-      if (window.Hls && Hls.isSupported() && ch.url.includes(".m3u8")) {
-        const hls = new Hls();
+      setPlayerStatus("Connecting stream...");
+      const isHls = /\.m3u8($|\?)/i.test(ch.url);
+      if (window.Hls && Hls.isSupported() && isHls) {
+        const hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: true,
+          backBufferLength: 30
+        });
         hls.loadSource(ch.url);
         hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          setPlayerStatus("Live");
+          video.play().catch(() => setPlayerStatus("Tap play to start"));
+        });
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal) {
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+              setPlayerStatus("Network error, retrying...");
+              hls.startLoad();
+            } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+              setPlayerStatus("Media error, recovering...");
+              hls.recoverMediaError();
+            } else {
+              setPlayerStatus("Stream unavailable in browser");
+              destroyHls();
+            }
+          }
+        });
         state.hls = hls;
       } else {
         video.src = ch.url;
-        video.play().catch(() => {});
+        video.play()
+          .then(() => setPlayerStatus("Playing"))
+          .catch(() => setPlayerStatus("Tap play or check stream CORS/HTTPS"));
       }
     }
+
+    document.getElementById("videoPlayer").addEventListener("error", () => {
+      if (state.current && !state.hls && state.current.url) {
+        setPlayerStatus("Stream failed to load (blocked/offline/CORS)");
+      }
+    });
 
     function updateFavButton() {
       const btn = document.getElementById("favBtn");
       if (!state.current) return;
-      const exists = state.favs.some(x => x.url === state.current.url);
+      const exists = state.favs.some(x => x.name === state.current.name && x.url === state.current.url);
       btn.textContent = exists ? "♥ Saved" : "☆ Fav";
     }
 
     document.getElementById("favBtn").addEventListener("click", () => {
       if (!state.current) return;
-      const idx = state.favs.findIndex(x => x.url === state.current.url);
+      const idx = state.favs.findIndex(x => x.name === state.current.name && x.url === state.current.url);
       if (idx >= 0) state.favs.splice(idx, 1);
       else state.favs.push(state.current);
       localStorage.setItem("hd_streamz_favs", JSON.stringify(state.favs));
@@ -424,24 +550,35 @@
     document.getElementById("closePlayer").addEventListener("click", () => {
       const video = document.getElementById("videoPlayer");
       video.pause();
-      if (state.hls) { state.hls.destroy(); state.hls = null; }
-      const wrap = document.getElementById("playerWrap");
-      wrap.classList.remove("show", "mini");
+      video.removeAttribute("src");
+      video.load();
+      destroyHls();
+      setPlayerStatus("");
+      document.getElementById("playerWrap").classList.remove("show", "mini");
     });
 
-    /* Finger / Mouse Drag anywhere by header bar */
+    /* Finger / Mouse Drag from header bar OR directly from the center of the video */
     (() => {
       const wrap = document.getElementById("playerWrap");
       const handle = document.getElementById("dragHandle");
+      const videoStage = document.getElementById("videoStage");
+      const video = document.getElementById("videoPlayer");
+
+      let tracking = false;
       let dragging = false;
+      let fromVideo = false;
       let startX = 0, startY = 0;
       let origLeft = 0, origTop = 0;
+      let suppressNextClick = false;
+      const DRAG_THRESHOLD = 8;
 
-      function onStart(e) {
+      function beginTrack(e, isVideoArea) {
         if (e.target.closest("button")) return;
         const pt = e.touches ? e.touches[0] : e;
         const rect = wrap.getBoundingClientRect();
-        dragging = true;
+        tracking = true;
+        dragging = !isVideoArea;
+        fromVideo = isVideoArea;
         startX = pt.clientX;
         startY = pt.clientY;
         origLeft = rect.left;
@@ -450,14 +587,23 @@
         wrap.style.top = rect.top + "px";
         wrap.style.bottom = "auto";
         wrap.style.right = "auto";
+        if (!isVideoArea) wrap.classList.add("dragging");
       }
 
-      function onMove(e) {
-        if (!dragging) return;
-        if (e.cancelable) e.preventDefault();
+      function moveTrack(e) {
+        if (!tracking) return;
         const pt = e.touches ? e.touches[0] : e;
         const dx = pt.clientX - startX;
         const dy = pt.clientY - startY;
+
+        if (!dragging && fromVideo) {
+          if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+          dragging = true;
+          suppressNextClick = true;
+          wrap.classList.add("dragging");
+        }
+
+        if (e.cancelable) e.preventDefault();
         const maxX = window.innerWidth - wrap.offsetWidth - 6;
         const maxY = window.innerHeight - wrap.offsetHeight - 6;
         const nextLeft = Math.max(6, Math.min(maxX, origLeft + dx));
@@ -466,17 +612,33 @@
         wrap.style.top = nextTop + "px";
       }
 
-      function onEnd() {
+      function endTrack() {
+        if (!tracking) return;
+        tracking = false;
         dragging = false;
+        fromVideo = false;
+        wrap.classList.remove("dragging");
+        if (suppressNextClick) {
+          setTimeout(() => { suppressNextClick = false; }, 120);
+        }
       }
 
-      handle.addEventListener("mousedown", onStart);
-      window.addEventListener("mousemove", onMove);
-      window.addEventListener("mouseup", onEnd);
+      handle.addEventListener("mousedown", e => beginTrack(e, false));
+      videoStage.addEventListener("mousedown", e => beginTrack(e, true));
+      window.addEventListener("mousemove", moveTrack);
+      window.addEventListener("mouseup", endTrack);
 
-      handle.addEventListener("touchstart", onStart, { passive: true });
-      window.addEventListener("touchmove", onMove, { passive: false });
-      window.addEventListener("touchend", onEnd);
+      handle.addEventListener("touchstart", e => beginTrack(e, false), { passive: true });
+      videoStage.addEventListener("touchstart", e => beginTrack(e, true), { passive: true });
+      window.addEventListener("touchmove", moveTrack, { passive: false });
+      window.addEventListener("touchend", endTrack);
+
+      video.addEventListener("click", e => {
+        if (suppressNextClick) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
     })();
 
     function renderEvents(root) {
@@ -498,26 +660,40 @@
       });
     }
 
+    function sortCountries(entries) {
+      return entries.sort(([a], [b]) => {
+        const ia = COUNTRY_ORDER.indexOf(a);
+        const ib = COUNTRY_ORDER.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b);
+      });
+    }
+
     function renderChannels(root, list) {
       const q = state.search.trim().toLowerCase();
       let filtered = list.filter(ch => {
+        const isRadio = (ch.category || "").toLowerCase() === "radio";
+        if (state.tab === "LIVE RADIO" && !isRadio) return false;
+        if (state.tab === "LIVE TV" && isRadio) return false;
+
         const matchCat = state.category === "ALL" || (ch.category || "").toLowerCase() === state.category.toLowerCase();
         const matchCountry = state.countryFilter === "ALL" || (ch.country || "") === state.countryFilter;
         const matchSearch = !q || `${ch.name} ${ch.country} ${ch.category}`.toLowerCase().includes(q);
         return matchCat && matchCountry && matchSearch;
       });
 
-      if (state.tab === "LIVE RADIO") {
-        const radios = filtered.filter(ch => (ch.category || "").toLowerCase() === "radio");
-        if (radios.length) filtered = radios;
-      }
-
       if (!filtered.length) {
         const empty = document.createElement("div");
-        empty.className = "event-card";
-        empty.textContent = state.tab === "FAVOURITES"
-          ? "No favourite channels saved yet."
-          : "No channels found in channels.json";
+        empty.className = "empty-box";
+        if (state.tab === "FAVOURITES") {
+          empty.innerHTML = "There are no Favourite items!<br>Open a channel and click ☆ Fav to save it here.";
+        } else if (state.tab === "LIVE RADIO") {
+          empty.textContent = "No radio channels found.";
+        } else {
+          empty.textContent = "No channels found.";
+        }
         root.appendChild(empty);
         return;
       }
@@ -529,7 +705,7 @@
         grouped[g].push(ch);
       }
 
-      Object.entries(grouped).forEach(([country, items]) => {
+      sortCountries(Object.entries(grouped)).forEach(([country, items]) => {
         const header = document.createElement("div");
         header.className = "group-header";
         const isExpanded = state.countryFilter === country;
