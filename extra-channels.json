@@ -1,0 +1,416 @@
+
+#EXTM3U x-tvg-url="https://epg.kanya.io/us/guide.xml.gz"
+#EXTINF:-1 tvg-id="3ABNLatino.us@SD" group-title="US - Faith & International",3ABN Latino (1080p)
+http://138.59.177.78:9999/play/a0a3/index.m3u8
+#EXTINF:-1 tvg-id="6WiseTv.us@SD" group-title="US - General",6 Wise Tv (720p)
+https://edge.enhdtv.com/8150/index.m3u8
+#EXTINF:-1 tvg-id="48Hours.us@US" group-title="US - News & Docs",48 Hours (1080p)
+https://dai.google.com/linear/hls/event/JUr94WL2QAiVpGNHY5n5dA/master.m3u8
+#EXTINF:-1 tvg-id="60DaysInbyAE.us@SD" group-title="US - Entertainment",60 Days In by A&E (1080p)
+https://jmp2.uk/stvp-USBD42000073E
+#EXTINF:-1 tvg-id="AELatinAmerica.us@Panregional" group-title="US - Latin America",A&E Latin America (1080p)
+http://38.250.174.39:8199/play/a012/index.m3u8
+#EXTINF:-1 tvg-id="AELatinAmerica.us@Brazil" group-title="US - Latin America",A&E Latin America Brazil (720p)
+http://79.127.238.228:14551
+#EXTINF:-1 tvg-id="ABC.us@East" group-title="US - Broadcast",ABC (1080p)
+#EXTVLCOPT:http-referrer=https://tvnow.st
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/81.0.4044.138 Safari/537.36 Edge/12.246
+https://cache0.wonvt.st/live/01qdodh1lghijw0ls22qa/master.m3u8
+#EXTINF:-1 tvg-id="ABHPTV.us@HD" group-title="US - International",ABHP TV (480p)
+https://vietprocast.app/hls/abhp/index.m3u8
+#EXTINF:-1 tvg-id="ABNAfghanistan.us@SD" group-title="US - Faith & International",ABN Afghanistan (540p)
+https://mediaserver.abnvideos.com/streams/abnafghanistan.m3u8
+#EXTINF:-1 tvg-id="ABNAfrica.us@SD" group-title="US - Faith & International",ABN Africa (480p)
+https://mediaserver.abnvideos.com/streams/abnafrica.m3u8
+#EXTINF:-1 tvg-id="ABNBibleMoviesChannel.us@SD" group-title="US - Faith & International",ABN Bible Movies (720p)
+https://mediaserver.abnvideos.com/streams/abnbiblemovies.m3u8
+#EXTINF:-1 tvg-id="ABNChina.us@SD" group-title="US - Faith & International",ABN China (720p)
+https://mediaserver.abnvideos.com/streams/abnchina.m3u8
+#EXTINF:-1 tvg-id="" group-title="US - Faith & International",ABN Freedom of Speech
+https://mediaserver.abnvideos.com/streams/freedom_of_speech.m3u8
+#EXTINF:-1 tvg-id="" group-title="US - Faith & International",ABN I AM
+https://mediaserver.abnvideos.com/streams/i_am_.m3u8
+#EXTINF:-1 tvg-id="" group-title="US - Faith & International",ABN Son of God
+https://mediaserver.abnvideos.com/streams/son_of_god_.m3u8
+#EXTINF:-1 tvg-id="ABNTVIndia.us@SD" group-title="US - Faith & International",ABN TV India (540p)
+https://mediaserver.abnvideos.com/streams/abntvindia.m3u8
+#EXTINF:-1 tvg-id="ABNUrdu.us@SD" group-title="US - Faith & International",ABN Urdu (540p)
+https://mediaserver.abnvideos.com/streams/abnurdu.m3u8
+#EXTINF:-1 tvg-id="ACCNetwork.us@SD" group-title="US - Sports",ACC Network (1080p)
+http://23.237.104.106:8080/USA_ACCN/index.m3u8
+#EXTINF:-1 tvg-id="Access4PAC.us@SD" group-title="US - Public Access",Access 4 PAC (480p)
+https://reflect-channel18vod-springfield-il-us.cablecast.tv/live-16/live/stream-4/live.m3u8
+#EXTINF:-1 tvg-id="Access19.us@SD" group-title="US - Public Access",Access 19 (1080p)
+https://reflect-montgomerycommunitymedia.cablecast.tv/live-8/live/stream-3/live.m3u8
+#EXTINF:-1 tvg-id="AccessNashua.us@SD" group-title="US - Public Access",Access Nashua (720p)
+https://livestream.telvue.com/nashuanh1/f7b44cfafd5c52223d5498196c8a2e7b.sdp/playlist.m3u8
+#EXTINF:-1 tvg-id="AccessVisionChannel16.us@SD" group-title="US - Public Access",AccessVision Channel 16 (720p)
+https://livestream.telvue.com/accvision1/f7b44cfafd5c52223d5498196c8a2e7b.sdp/playlist.m3u8
+#EXTINF:-1 tvg-id="AccessVisionChannel17.us@SD" group-title="US - Public Access",AccessVision Channel 17 (720p)
+https://livestream.telvue.com/accvision2/f7b44cfafd5c52223d5498196c8a2e7b.sdp/playlist.m3u8
+#EXTINF:-1 tvg-id="ACECountryRadio.us@KPVMLD" group-title="US - Music & Radio",ACE Country Radio KPVM-LD (480p)
+https://2-fss-1.streamhoster.com/pl_122/206858-4412960-1/playlist.m3u8
+#EXTINF:-1 tvg-id="AceTV.us@SD" group-title="US - General",Ace TV (480p)
+https://c.streamhoster.com/link/hls/W5s3fS/inLo5pcsHjo/iqg9wps0m1x_5/playlist.m3u8
+#EXTINF:-1 tvg-id="ACLCornholeTV.us@SD" group-title="US - Sports",ACL Cornhole TV (1080p)
+https://bbb-aclco-victoryplus.otteravision.com/bbb/aclco/aclco.m3u8
+#EXTINF:-1 tvg-id="ACTV.us@SD" group-title="US - Public Access",ACTV (720p)
+https://castus-vod-dev.s3.amazonaws.com/vod_clients/athens/live/ch2/video.m3u8
+#EXTINF:-1 tvg-id="AfroLandTV.us@SD" group-title="US - Entertainment",AfroLandTV (1080p)
+https://alt-al.otteravision.com/alt/al/al.m3u8
+#EXTINF:-1 tvg-id="AFTV.us@SD" group-title="US - Public Access",AFTV (1080p)
+https://livestream.telvue.com/accframingham1/f7b44cfafd5c52223d5498196c8a2e7b.sdp/playlist.m3u8
+#EXTINF:-1 tvg-id="Akaku53.us@SD" group-title="US - Public Access",Akaku 53 (Hawaii) (1080p)
+https://castus-vod-dev.s3.amazonaws.com/vod_clients/akaku/live/ch1/video.m3u8
+#EXTINF:-1 tvg-id="Akaku54.us@SD" group-title="US - Public Access",Akaku 54 (Hawaii) (1080p)
+https://castus-vod-dev.s3.amazonaws.com/vod_clients/akaku/live/ch2/video.m3u8
+#EXTINF:-1 tvg-id="Akaku55.us@SD" group-title="US - Public Access",Akaku 55 (Hawaii) (1080p)
+https://castus-vod-dev.s3.amazonaws.com/vod_clients/akaku/live/ch3/video.m3u8
+#EXTINF:-1 tvg-id="AKCTV.us@SD" group-title="US - Lifestyle & Pets",AKC TV (1080p)
+https://broadcast.blivenyc.com/speed/broadcast/22/desktop-playlist.m3u8
+#EXTINF:-1 tvg-id="AnimalPlanet.us@East" group-title="US - Animals & Nature",Animal Planet (720p)
+http://23.237.104.106:8080/USA_ANIMAL_PLANET/index.m3u8
+#EXTINF:-1 tvg-id="NationalGeographicWild.us@East" group-title="US - Animals & Nature",National Geographic Wild (1080p)
+http://23.237.104.106:8080/USA_NAT_GEO_WILD/index.m3u8
+#EXTINF:-1 tvg-id="CNN.us@SD" group-title="US - News",CNN (720p)
+https://tvsen6.aynaott.com/cnn/index.m3u8
+#EXTINF:-1 tvg-id="BloombergTV.us@US" group-title="US - News",Bloomberg TV (1080p)
+http://23.237.104.106:8080/USA_BLOOMBERG/index.m3u8
+#EXTINF:-1 tvg-id="ESPN.us@SD" group-title="US - Sports",ESPN (1080p)
+http://23.237.104.27:8080/USA_ESPN1/index.m3u8
+#EXTINF:-1 tvg-id="24NewsHD.pk@SD" group-title="PK - News",24 News HD
+https://cdn4.mjunoon.tv:8087/streamtest/146M/chunks.m3u8
+#EXTINF:-1 tvg-id="92NewsHD.pk@SD" group-title="PK - News",92 News HD (720p)
+http://92news.vdn.dstreamone.net/92newshd/92hd/playlist.m3u8
+#EXTINF:-1 tvg-id="365News.pk@SD" group-title="PK - News",365 News
+https://cdn4.mjunoon.tv:8087/streamtest/140M/chunks.m3u8
+#EXTINF:-1 tvg-id="APlusTV.pk@SD" group-title="PK - Entertainment",A-Plus TV
+https://cdn4.mjunoon.tv:8087/streamtest/118M/chunks.m3u8
+#EXTINF:-1 tvg-id="AajEntertainment.pk@SD" group-title="PK - Entertainment",Aaj Entertainment (1080p)
+https://ml-pull-dvc-myco.io:2096/AAJ_ENTERTAINMENT/index.m3u8
+#EXTINF:-1 tvg-id="ABNNews.pk@SD" group-title="PK - News",ABN News (360p)
+https://vodzong.mjunoon.tv:8087/streamtest/ABN-161/playlist.m3u8
+#EXTINF:-1 tvg-id="AikNews.pk@SD" group-title="PK - News",Aik News
+https://cdn23lhr.tamashaweb.com:8087/jazzauth/PNN-abr/live/vsat-84H/chunks.m3u8
+#EXTINF:-1 tvg-id="ARYMusik.pk@SD" group-title="PK - Music & Entertainment",ARY Musik (1080p)
+#EXTVLCOPT:http-referrer=https://live.arydigital.tv/
+https://arymusik.aryzap.com/3fd38b2c62d0c3bbd74aedabb533c03a/6459fa78/v1/01847ac7a4930b8ed5aa6ed04aba/01847ac8f5f70b8ed5aa6ed04abd/main.m3u8
+#EXTINF:-1 tvg-id="ARYNews.pk@SD" group-title="PK - News",ARY News
+https://cdn07lhr.tamashaweb.com:8087/jazzauth/vsat-arynews-abr/live/vsat-arynews-H/chunks_dvr_timeshift-0-3600.m3u8
+#EXTINF:-1 tvg-id="BolEntertainment.pk@HD" group-title="PK - Entertainment",Bol Entertainment HD (720p)
+https://vodzong.mjunoon.tv:8087/streamtest/Channel5-159-4/playlist.m3u8
+#EXTINF:-1 tvg-id="BSFilm.pk@SD" group-title="PK - Entertainment",BS Film (576p)
+https://lbgo.bozztv.com/ssh101/ssh101/bsfilm/playlist.m3u8
+#EXTINF:-1 tvg-id="BSTV.pk@SD" group-title="PK - Entertainment",BSTV (576p)
+https://lbgo.bozztv.com/ssh101/ssh101/bstv/playlist.m3u8
+#EXTINF:-1 tvg-id="CapitalTV.pk@SD" group-title="PK - News",Capital TV
+https://cdn4.mjunoon.tv:8087/streamtest/111M/chunks.m3u8
+#EXTINF:-1 tvg-id="CartoonNetwork.pk@SD" group-title="PK - Kids",Cartoon Network
+https://vodzong.mjunoon.tv:8087/streamtest/cartoon-network-87/live/87H/chunks.m3u8
+#EXTINF:-1 tvg-id="City42.pk@SD" group-title="PK - News",City 42 (720p)
+https://live.msnetworks.net/city-42/master.m3u8
+#EXTINF:-1 tvg-id="DiscoverPakistan.pk@SD" group-title="PK - Entertainment",Discover Pakistan (1080p)
+https://livecdn.live247stream.com/discoverpakistan/web/playlist.m3u8
+#EXTINF:-1 tvg-id="DunyaNews.pk@SD" group-title="PK - News",Dunya News (720p)
+https://live.msnetworks.net/dunya-news/master.m3u8
+#EXTINF:-1 tvg-id="ExpressEntertainment.pk@SD" group-title="PK - Entertainment",Express Entertainment (1080p)
+https://ml-pull-dvc-myco.io:2096/EXPRESS_ENTERTAINMENT/index.m3u8
+#EXTINF:-1 tvg-id="FalakTV.pk@SD" group-title="PK - Entertainment",Falak TV (480p)
+https://falak.rst.ae/index.m3u8
+#EXTINF:-1 tvg-id="FazalTV.pk@SD" group-title="PK - Entertainment",Fazal TV (1080p)
+http://cdn9.live247stream.com/punjabitvcanada/tv/playlist.m3u8
+#EXTINF:-1 tvg-id="Filmax.pk@SD" group-title="PK - Entertainment",Filmax (576p)
+https://s3.ideationtec.live/Filmax/Filmax.m3u8
+#EXTINF:-1 tvg-id="GodStandsKidsClubTV.pk@English" group-title="PK - Kids & Faith",God Stands Kids Club TV English
+https://online.godstands.tv:5443/WebRTCApp/streams/kidsenglish.m3u8
+#EXTINF:-1 tvg-id="GodStandsKidsClubTV.pk@Urdu" group-title="PK - Kids & Faith",God Stands Kids Club TV Urdu
+https://online.godstands.tv:5443/WebRTCApp/streams/KidsUrdu.m3u8
+#EXTINF:-1 tvg-id="GodStandsTV.pk@Main" group-title="PK - Faith",God Stands TV
+https://online.godstands.tv:5443/WebRTCApp/streams/mainlive.m3u8
+#EXTINF:-1 tvg-id="GodStandsTV.pk@Urdu" group-title="PK - Faith",God Stands TV Urdu
+https://online.godstands.tv:5443/WebRTCApp/streams/UrduStreaming.m3u8
+#EXTINF:-1 tvg-id="GraceNetwork.pk@SD" group-title="PK - Faith",Grace Network (720p)
+https://livecdn.live247stream.com/grace/tv/playlist.m3u8
+#EXTINF:-1 tvg-id="HumTV.pk@HD" group-title="PK - Entertainment",Hum TV (720p)
+https://g4wlkwx8l23a-hls-live.5centscdn.com/HUM/271ddf829afeece44d8732757fba1a66.sdp/playlist_dvr.m3u8
+#EXTINF:-1 tvg-id="IsaacTV.pk@SD" group-title="PK - Faith",Isaac TV (720p)
+https://livecdn.live247stream.com/isaac/tv/playlist.m3u8
+#EXTINF:-1 tvg-id="JalwaTV.pk@SD" group-title="PK - Music & Entertainment",Jalwa TV
+https://vodzong.mjunoon.tv:8087/streamtest/JalwaTV-135/live/135M/chunks.m3u8
+#EXTINF:-1 tvg-id="JeremiahTV.pk@SD" group-title="PK - Faith",Jeremiah TV (720p)
+https://x.streamablecloud.com/stream/hls/jeremiahtv/index.m3u8
+#EXTINF:-1 tvg-id="JooMusic.pk@SD" group-title="PK - Music & Entertainment",JooMusic (720p)
+https://livecdn.live247stream.com/joomusic/tv/playlist.m3u8
+#EXTINF:-1 tvg-id="JoshuaTV.pk@SD" group-title="PK - Faith",Joshua TV (720p)
+https://livecdn.live247stream.com/joshua/tv/playlist.m3u8
+#EXTINF:-1 tvg-id="KingTV.pk@SD" group-title="PK - General",King TV (720p) [Not 24/7]
+https://streamer12.vdn.dstreamone.net/kingtv/kingtv/playlist.m3u8
+#EXTINF:-1 tvg-id="KTNNews.pk@SD" group-title="PK - News",KTN News (360p)
+https://vodzong.mjunoon.tv:8087/streamtest/KTNNews-151/playlist.m3u8
+#EXTINF:-1 tvg-id="LahoreNews.pk@SD" group-title="PK - News",Lahore News (720p) [Not 24/7]
+https://vcdn.dunyanews.tv/lahorelive/ngrp:lnews_1_all/playlist.m3u8
+#EXTINF:-1 tvg-id="MNews.pk@SD" group-title="PK - News",M News (1080p)
+https://cdn.rabta.stream/M-News/index.m3u8
+#EXTINF:-1 tvg-id="MSports.pk@SD" group-title="PK - Sports",M Sports (1080p)
+https://cdn.rabta.stream/M-Sports/index.m3u8
+#EXTINF:-1 tvg-id="MadaniChannelBangla.bd@SD" group-title="PK - Faith",Madani Channel Bangla (1080p)
+https://streaming.madanichannel.tv/static/streaming-playlists/hls/d3e49b76-ac06-4689-a641-9200445b647f/master.m3u8
+#EXTINF:-1 tvg-id="MadaniChannelEnglish.pk@SD" group-title="PK - Faith",Madani Channel English (720p)
+https://streaming.madanichannel.tv/static/streaming-playlists/hls/c6a600b0-82cb-454a-8953-2bb2bb372edc/master.m3u8
+#EXTINF:-1 tvg-id="MadaniChannelUrdu.pk@SD" group-title="PK - Faith",Madani Channel Urdu (720p)
+https://streaming.madanichannel.tv/static/streaming-playlists/hls/b9790f10-cb0d-4e30-82bf-84a756234e58/master.m3u8
+#EXTINF:-1 tvg-id="MasalaTV.pk@SD" group-title="PK - Entertainment",Masala TV
+https://cdn4.mjunoon.tv:8087/streamtest/81M/chunks.m3u8
+#EXTINF:-1 tvg-id="Minimax.pk@SD" group-title="PK - Kids",Minimax (360p)
+https://vodzong.mjunoon.tv:8087/streamtest/disckids-157-1/playlist.m3u8
+#EXTINF:-1 tvg-id="NeoNews.pk@SD" group-title="PK - News",Neo News (1080p)
+https://vodzong.mjunoon.tv:8087/streamtest/Neo-110/playlist.m3u8
+#EXTINF:-1 tvg-id="NewsOne.pk@SD" group-title="PK - News",News One (720p)
+https://vodzong.mjunoon.tv:8087/streamtest/NEWS1-128/playlist.m3u8
+#EXTINF:-1 tvg-id="OneGolf.pk@SD" group-title="PK - Sports",One Golf (720p)
+http://162.250.201.58:6211/pk/ONEGOLF/index.m3u8
+#EXTINF:-1 tvg-id="PaighamTelevision.pk@SD" group-title="PK - Faith",Paigham Television (576p)
+https://samitaorigin.tangotv.in/PAIGAMTV/SAMITAORIGIN/index.m3u8
+#EXTINF:-1 tvg-id="PKSports.pk@SD" group-title="PK - Sports",PK Sports (720p)
+https://lbgo.bozztv.com/ssh101/ssh101/pksportshd/playlist.m3u8
+#EXTINF:-1 tvg-id="PMITV.pk@SD" group-title="PK - Faith",PMI TV (720p) [Not 24/7]
+https://cdn.live247stream.com/pmi/tv/playlist.m3u8
+#EXTINF:-1 tvg-id="PraiseTV.pk@SD" group-title="PK - Faith",Praise TV (720p)
+https://livecdn.live247stream.com/praise/tv/playlist.m3u8
+#EXTINF:-1 tvg-id="PTVHome.pk@SD" group-title="PK - Entertainment",PTV Home (720p)
+https://live.msnetworks.net/ptv-home/master.m3u8
+#EXTINF:-1 tvg-id="SABTV.pk@SD" group-title="PK - Entertainment",SAB TV (1080p)
+https://ml-pull-dvc-myco.io:2096/SAB_ENTERTAINMENT/tracks-v1a1/mono.ts.m3u8
+#EXTINF:-1 tvg-id="SamaaTV.pk@SD" group-title="PK - News",Samaa TV (576p)
+https://vodzong.mjunoon.tv:8087/streamtest/SAMAA-173/playlist.m3u8
+#EXTINF:-1 tvg-id="ShineStarTV.pk@SD" group-title="PK - Faith",Shine Star TV (720p) [Not 24/7]
+https://f-tx-edge-87.christianworldmedia.com/shinetvpak2/mp4:shinetvpak2/playlist.m3u8
+#EXTINF:-1 tvg-id="SkyNewsUrdu.pk@SD" group-title="PK - News",Sky News Urdu (720p)
+https://lbgo.bozztv.com/ssh101/ssh101/skynews/playlist.m3u8
+#EXTINF:-1 tvg-id="SuchTV.pk@SD" group-title="PK - News",Such TV (1080p)
+https://video.primexsports.com/suchnews/live/playlist.m3u8
+#EXTINF:-1 tvg-id="TenSportsPakistan.pk@SD" group-title="PK - Sports",Ten Sports Pakistan (720p)
+https://live.msnetworks.net/ten-sports/master.m3u8
+#EXTINF:-1 tvg-id="ZindagiTV.pk@SD" group-title="PK - Entertainment",Zindagi TV (576p) [Not 24/7]
+https://5ad386ff92705.streamlock.net/live_transcoder/ngrp:zindagitv.stream_all/chunklist.m3u8
+#EXTINF:-1 tvg-id="GeoNews.pk@SD" group-title="PK - News",Geo News (720p)
+https://live.msnetworks.net/geo-news/master.m3u8
+#EXTINF:-1 tvg-id="AVTKhyber.pk@SD" group-title="PK - Regional",AVT Khyber (720p)
+https://live.msnetworks.net/avy-khyber/master.m3u8
+#EXTINF:-1 tvg-id="HumSitaray.pk@SD" group-title="PK - Entertainment",Hum Sitaray (480p)
+https://live.msnetworks.net/hum-sitaray/master.m3u8
+#EXTINF:-1 tvg-id="Kay2HD.pk@SD" group-title="PK - Regional",Kay2 HD (720p)
+https://live.msnetworks.net/kay-2/master.m3u8
+#EXTINF:-1 tvg-id="PTVGlobal.pk@SD" group-title="PK - Entertainment",PTV Global (720p)
+https://live.msnetworks.net/ptv-global/master.m3u8
+#EXTINF:-1 tvg-id="ASports.pk@SD" group-title="PK - Sports",A Sports (720p)
+https://live.msnetworks.net/a-sports/master.m3u8
+#EXTINF:-1 tvg-id="PTVSports.pk@SD" group-title="PK - Sports",PTV Sports (720p)
+https://live.msnetworks.net/ptv-sports/master.m3u8
+#EXTINF:-1 tvg-id="PTVNews.pk@SD" group-title="PK - News",PTV News (720p)
+https://live.msnetworks.net/ptv-news/master.m3u8
+#EXTINF:-1 tvg-id="PTVWorld.pk@SD" group-title="PK - News",PTV World (1080p) [Geo-blocked]
+https://ptvstream1.nayatel.com:8096/transcoder/ptvworldtrc_source/playlist.m3u8
+#EXTINF:-1 tvg-id="AajNews.pk@SD" group-title="PK - News",Aaj News (480p)
+https://live.msnetworks.net/aaj-news/master.m3u8
+#EXTINF:-1 tvg-id="ExpressNews.pk@SD" group-title="PK - News",Express News (480p)
+https://live.msnetworks.net/express-news/master.m3u8
+#EXTINF:-1 tvg-id="HumNews.pk@SD" group-title="PK - News",Hum News (720p)
+https://live.msnetworks.net/hum-news/master.m3u8
+#EXTINF:-1 tvg-id="PublicNews.pk@SD" group-title="PK - News",Public News (720p)
+https://live.msnetworks.net/public-tv/master.m3u8
+#EXTINF:-1 tvg-id="SunoNewsHD.pk@SD" group-title="PK - News",Suno News HD (720p)
+https://live.msnetworks.net/suno-news/master.m3u8
+#EXTINF:-1 tvg-id="ARYDigital.pk@SD" group-title="PK - Entertainment",ARY Digital (720p)
+https://live.msnetworks.net/ary-digital/master.m3u8
+#EXTINF:-1 tvg-id="InPlusPakistan.pk@SD" group-title="PK - Entertainment",InPlus Pakistan (720p)
+https://live.msnetworks.net/in-plus/master.m3u8
+#EXTINF:-1 tvg-id="aurLifeHD.pk@SD" group-title="PK - Entertainment",aurLife HD (720p)
+https://live.msnetworks.net/aur-life/master.m3u8
+#EXTINF:-1 tvg-id="AjyalTV.ps@SD" group-title="PS - Entertainment",Ajyal TV (720p)
+http://htvajyal.mada.ps:8888/ajyal/index.m3u8
+#EXTINF:-1 tvg-id="AlMadina.ps@SD" group-title="PS - Entertainment",Al Madina (720p)
+https://streaming.zaytonatube.com:8081/AlMadinatv/almadina21/index.m3u8
+#EXTINF:-1 tvg-id="AlNajahNews.ps@SD" group-title="PS - News",Al Najah News (720p)
+https://streaming.najah.edu:8443/hls/AlNajah.m3u8
+#EXTINF:-1 tvg-id="FajerTV1.ps@SD" group-title="PS - Entertainment",Fajer TV 1 (1080p)
+https://balance.footballii.ir/hls2/ozfest.m3u8
+#EXTINF:-1 tvg-id="FalastiniTV.ps@SD" group-title="PS - News",Falastini TV (1080p)
+https://rp.tactivemedia.com/palestiniantv_source/live/playlist.m3u8
+#EXTINF:-1 tvg-id="HolyQuranRadioNablus.ps@SD" group-title="PS - Radio & Faith",Holy Quran Radio Nablus (720p)
+http://streaming.zaytonatube.com:8080/holyquran/holyquran/video.m3u8
+#EXTINF:-1 tvg-id="KolalnasTV.ps@SD" group-title="PS - Entertainment",Kolalnas TV
+https://htvint.mada.ps/kolalnas/index.m3u8
+#EXTINF:-1 tvg-id="MaanTV.ps@SD" group-title="PS - News",Ma'an TV (720p)
+https://htvmada.mada.ps:4443/maannews/index.m3u8
+#EXTINF:-1 tvg-id="MusawaChannel.ps@SD" group-title="PS - News",MusawaChannel (1080p) [Not 24/7]
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.131 Safari/537.36
+https://pbc.furrera.ps/musawahd/index.m3u8
+#EXTINF:-1 tvg-id="NablusTV.ps@SD" group-title="PS - News",Nablus TV (720p) [Not 24/7]
+http://htvmada.mada.ps:8888/nabluslive/index.m3u8
+#EXTINF:-1 tvg-id="PalestineEdu.ps@SD" group-title="PS - Education",Palestine Edu (1080p)
+https://pbc.furrera.ps/PalestineEDU/index.m3u8
+#EXTINF:-1 tvg-id="PalestineMubasher.ps@SD" group-title="PS - News",Palestine Mubasher (1080p)
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.131 Safari/537.36
+https://pbc.furrera.ps/palestinelivehd/index.m3u8
+#EXTINF:-1 tvg-id="PalestineSatelliteChannel.ps@SD" group-title="PS - News",Palestine Satellite Channel (1080p)
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.131 Safari/537.36
+https://pbc.furrera.ps/palestinehd/index.m3u8
+#EXTINF:-1 tvg-id="PalestineToday.ps@SD" group-title="PS - News",Palestine Today (480p) [Geo-blocked]
+https://live.paltodaytv.com/paltv/live/playlist.m3u8
+#EXTINF:-1 tvg-id="QudsunaTV.ps@HD" group-title="PS - News",Qudsuna TV (1080i)
+https://qudsunatv-live.cdnnew.com/qudsunatv/qudsuna.m3u8
+#EXTINF:-1 tvg-id="RadioAlbaladTV.ps@SD" group-title="PS - Radio & Faith",Radio Albalad TV (576p)
+https://streaming.zaytonatube.com:8081/radioalbalad/radioalbalad/index.m3u8
+#EXTINF:-1 tvg-id="RajeenTV.ps@SD" group-title="PS - Entertainment",Rajeen TV (1080p) [Not 24/7]
+https://mn-nl.mncdn.com/palabroad/live/playlist.m3u8
+#EXTINF:-1 tvg-id="SerajTV.ps@SD" group-title="PS - News",Seraj TV (1080i)
+#EXTVLCOPT:http-referrer=https://www.alaqsanet.news/
+https://43869de4e1a0d641.servers.dvcloud.tv/hls/al_aqsa_channel/6udfi7v8a3eof6nlps6e9ovfrs65c7l7.m3u8
+#EXTINF:-1 tvg-id="ShababFM.ps@SD" group-title="PS - Radio & Faith",Shabab FM (720p) [Not 24/7]
+https://streaming.zaytonatube.com:8081/ShababFM/shabab/index.m3u8
+#EXTINF:-1 tvg-id="WatarTV.ps@SD" group-title="PS - Entertainment",Watar TV (720p) [Not 24/7]
+https://htvint.mada.ps/orient/index.m3u8
+#EXTINF:-1 tvg-id="WattanTV.ps@SD" group-title="PS - News",Wattan TV (720p)
+https://htvmada.mada.ps:4443/wattan/index.m3u8
+#EXTINF:-1 tvg-id="316Channel.sa@SD" group-title="KSA - General",3.16 Channel (1080p)
+https://316hls.wns.live/hls/stream.m3u8
+#EXTINF:-1 tvg-id="AbdulmajeedAbdullah.sa@SD" group-title="KSA - Music",Abdulmajeed Abdullah (1080p)
+https://d2hng5r56zpsbw.cloudfront.net/out/v1/9c4c990f44bb4767bb46271f326dd574/index.m3u8
+#EXTINF:-1 tvg-id="Aflam.sa@SD" group-title="KSA - Movies",Aflam (1080p)
+https://shd-amg-fast.edgenextcdn.net/tx001/playlist.m3u8
+#EXTINF:-1 tvg-id="AlAlamAlYawm.sa@SD" group-title="KSA - News",Al Alam Al Yawm
+https://mn-nl.mncdn.com/mekameleen/smil:mekameleentv.smil/chunklist_b928000.m3u8
+#EXTINF:-1 tvg-id="AlArabiyaEnglish.sa@SD" group-title="KSA - News",Al Arabiya English (1080p)
+https://live.alarabiya.net/alarabiapublish/english/playlist_dvr.m3u8
+#EXTINF:-1 tvg-id="AlEkhbariya.sa@SD" group-title="KSA - News",Al Ekhbariya (1080p)
+https://shd-gcp-live.edgenextcdn.net/live/bitmovin-al-ekhbaria/297b3ef1cd0633ad9cfba7473a686a06/index.m3u8
+#EXTINF:-1 tvg-id="AlHadath.sa@SD" group-title="KSA - News",Al Hadath (1080p)
+https://shd-gcp-live.edgenextcdn.net/live/bitmovin-hadath/2ff87ec4c2f3ede35295a20637d9f8fd/index.m3u8
+#EXTINF:-1 tvg-id="AlQuranAlKareemTV.sa@SD" group-title="KSA - Faith",Al Quran Al Kareem TV (1080p)
+https://m3u8-byte.alwaysdata.net/live/7.m3u8
+#EXTINF:-1 tvg-id="AlResalah.sa@SD" group-title="KSA - Faith",Al Resalah (1080p) [Geo-blocked]
+#EXTVLCOPT:http-referrer=https://rotana.net/
+https://rotana.hibridcdn.net/rotananet/risala_net-7Y83PP5adWixDF93/playlist.m3u8
+#EXTINF:-1 tvg-id="AlSaudiya.sa@SD" group-title="KSA - General",Al Saudiya (1080p)
+https://shd-gcp-live.edgenextcdn.net/live/bitmovin-saudi-tv/2ad66056b51fd8c1b624854623112e43/index.m3u8
+#EXTINF:-1 tvg-id="AlSaudiyaAlaan.sa@SD" group-title="KSA - News",Al Saudiya Alaan (1080p)
+https://shd-gcp-live.edgenextcdn.net/live/bitmovin-ksa-now/71ed3aa814c643306c0a8bc4fcc7d17f/index.m3u8
+#EXTINF:-1 tvg-id="AlSunnahAlNabawiyahTV.sa@SD" group-title="KSA - Faith",Al Sunnah Al Nabawiyah TV (1080p)
+https://m3u8-byte.alwaysdata.net/live/6.m3u8
+#EXTINF:-1 tvg-id="AlwesamTV.sa@SD" group-title="KSA - General",Alwesam TV (1080p)
+https://stream.addresses-sat.com/Alwesam/index.m3u8
+#EXTINF:-1 tvg-id="AsharqDiscovery.sa@SD" group-title="KSA - Docs",Asharq Discovery (1080p)
+https://svs.itworkscdn.net/asharqdiscoverylive/asharqd.smil/playlist_dvr.m3u8
+#EXTINF:-1 tvg-id="AsharqDocumentary.sa@SD" group-title="KSA - Docs",Asharq Documentary (1080p)
+https://svs.itworkscdn.net/asharqdocumentarylive/asharqdocumentary.smil/playlist_dvr.m3u8
+#EXTINF:-1 tvg-id="AsharqNews.sa@SD" group-title="KSA - News",Asharq News (1080p)
+https://live-news.asharq.com/asharq.m3u8
+#EXTINF:-1 tvg-id="AtfalMawahebTV.sa@SD" group-title="KSA - Kids",Atfal & Mawaheb TV (1080p)
+https://5aafcc5de91f1.streamlock.net/atfal1.com/atfal2/playlist.m3u8
+#EXTINF:-1 tvg-id="BabAlHara.sa@SD" group-title="KSA - Drama",Bab Al Hara (1080p)
+https://shd-amg-fast.edgenextcdn.net/tx010/playlist.m3u8
+#EXTINF:-1 tvg-id="BigTimePlus.sa@SD" group-title="KSA - Entertainment",Big Time Plus (1080p)
+https://shd-gcp-live.edgenextcdn.net/live/bitmovin-big-time-plus/924283f994779a311c1389698ff7e736/index.m3u8
+#EXTINF:-1 tvg-id="DrPalTV.sa@SD" group-title="KSA - General",Dr Pal TV (720p)
+https://stream.cisk.tech/drpal/index.m3u8
+#EXTINF:-1 tvg-id="Fairuz.sa@HD" group-title="KSA - Music",Fairuz (1080p)
+https://shd-amg-fast.edgenextcdn.net/tx029/playlist.m3u8
+#EXTINF:-1 tvg-id="IqraaAfricaEurope.sa@SD" group-title="KSA - Faith",Iqraa Africa & Europe (1080p)
+https://playlist.fasttvcdn.com/pl/dlkqw1ftuvuuzkcb4pxdcg/Iqraafasttv1/playlist.m3u8
+#EXTINF:-1 tvg-id="IqraaArabic.sa@SD" group-title="KSA - Faith",Iqraa Arabic (1080p) [Not 24/7]
+https://playlist.fasttvcdn.com/pl/dlkqw1ftuvuuzkcb4pxdcg/Iqraafasttv3/playlist.m3u8
+#EXTINF:-1 tvg-id="IqraaQuran.sa@SD" group-title="KSA - Faith",Iqraa Quran (1080p)
+https://playlist.fasttvcdn.com/pl/dlkqw1ftuvuuzkcb4pxdcg/Iqraafasttv2/playlist.m3u8
+#EXTINF:-1 tvg-id="KSASports1.sa@SD" group-title="KSA - Sports",KSA Sports 1 (1080p)
+https://m3u8-byte.alwaysdata.net/live/9.m3u8
+#EXTINF:-1 tvg-id="KSASports2.sa@SD" group-title="KSA - Sports",KSA Sports 2 (1080p)
+https://m3u8-byte.alwaysdata.net/live/10.m3u8
+#EXTINF:-1 tvg-id="KSASports3.sa@SD" group-title="KSA - Sports",KSA Sports 3 (1080p)
+https://m3u8-byte.alwaysdata.net/live/16.m3u8
+#EXTINF:-1 tvg-id="KSASports4.sa@SD" group-title="KSA - Sports",KSA Sports 4 (1080p)
+https://m3u8-byte.alwaysdata.net/live/17.m3u8
+#EXTINF:-1 tvg-id="LBC.sa@SD" group-title="KSA - Entertainment",LBC (540p)
+https://r.eu.cdn-redge.media/livehls/oeu/mt/live/lbc_sat/live.livx/playlist.m3u8
+#EXTINF:-1 tvg-id="MajidAlMohandis.sa@SD" group-title="KSA - Music",Majid Al Mohandis (1080p)
+https://shd-amg-fast.edgenextcdn.net/tx019/playlist.m3u8
+#EXTINF:-1 tvg-id="MakkahTV.sa@SD" group-title="KSA - Faith",Makkah TV (576p)
+https://media2.streambrothers.com:1936/8122/8122/playlist.m3u8
+#EXTINF:-1 tvg-id="Maraya.sa@HD" group-title="KSA - Entertainment",Maraya (1080p)
+https://shd-amg-fast.edgenextcdn.net/tx008/playlist.m3u8
+#EXTINF:-1 tvg-id="MBCMasrDrama.sa@SD" group-title="KSA - Drama",MBC Masr Drama (1080p)
+https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-drama/567b703c19ede6598222de81b0e4508b/index.m3u8
+#EXTINF:-1 tvg-id="MBCMood.sa@HD" group-title="KSA - Entertainment",MBC Mood (1080p)
+https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-mood/78367bf48ccdba501d0d014a10c21031/index.m3u8
+#EXTINF:-1 tvg-id="MBCPlusDrama.sa@SD" group-title="KSA - Drama",MBC+ Drama (1080p)
+https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-plus-drama/e37251ec2aac8f6c98f75cd0fa37cd28/index.m3u8
+#EXTINF:-1 tvg-id="MohammedAbdo.sa@SD" group-title="KSA - Music",Mohammed Abdo (1080p)
+https://d2ow8h651gs7dx.cloudfront.net/out/v1/371fb663da604e659a2fb99bf89d92d4/index.m3u8
+#EXTINF:-1 tvg-id="MoviesAction.sa@SD" group-title="KSA - Movies",Movies Action (1080p)
+https://shd-amg-fast.edgenextcdn.net/tx011/playlist.m3u8
+#EXTINF:-1 tvg-id="MoviesThriller.sa@SD" group-title="KSA - Movies",Movies Thriller (1080p)
+https://shd-amg-fast.edgenextcdn.net/tx012/playlist.m3u8
+#EXTINF:-1 tvg-id="PanoramaFM.sa@SD" group-title="KSA - Radio & Music",Panorama FM (1080p)
+https://shd-gcp-live.edgenextcdn.net/live/bitmovin-panorama-fm/ea22f3856a1b772f793c43eb5d1c0636/index.m3u8
+#EXTINF:-1 tvg-id="RabehSaqer.sa@HD" group-title="KSA - Music",Rabeh Saqer (1080p)
+https://shd-amg-fast.edgenextcdn.net/tx004/playlist.m3u8
+#EXTINF:-1 tvg-id="RashidAlMajed.sa@SD" group-title="KSA - Music",Rashid AlMajed (1080p)
+https://dphwv2ufgnfsq.cloudfront.net/out/v1/59cd80dfe93a479eb8b4d79bc6f225ca/index.m3u8
+#EXTINF:-1 tvg-id="RotanaCinemaKSA.sa@SD" group-title="KSA - Movies",Rotana Cinema KSA (540p)
+https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_cinema/live.livx/playlist.m3u8
+#EXTINF:-1 tvg-id="RotanaClassic.sa@SD" group-title="KSA - Movies",Rotana Classic (540p)
+https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_classic/live.livx/playlist.m3u8
+#EXTINF:-1 tvg-id="RotanaClip.sa@SD" group-title="KSA - Music",Rotana Clip (540p)
+https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_clip/live.livx/playlist.m3u8
+#EXTINF:-1 tvg-id="RotanaComedy.sa@SD" group-title="KSA - Entertainment",Rotana Comedy (1080p) [Geo-blocked]
+#EXTVLCOPT:http-referrer=https://rotana.net/
+https://rotana.hibridcdn.net/rotananet/comedy_net-7Y83PP5adWixDF93/playlist.m3u8
+#EXTINF:-1 tvg-id="RotanaDrama.sa@SD" group-title="KSA - Drama",Rotana Drama (1080p) [Geo-blocked]
+#EXTVLCOPT:http-referrer=https://rotana.net/
+https://rotana.hibridcdn.net/rotananet/drama_net-7Y83PP5adWixDF93/playlist.m3u8
+#EXTINF:-1 tvg-id="RotanaKhalijia.sa@SD" group-title="KSA - Entertainment",Rotana Khalijia (1080p) [Geo-blocked]
+#EXTVLCOPT:http-referrer=https://rotana.net/
+https://rotana.hibridcdn.net/rotananet/khaleejiya_net-7Y83PP5adWixDF93/playlist.m3u8
+#EXTINF:-1 tvg-id="RotanaMusic.sa@SD" group-title="KSA - Music",Rotana Music (540p)
+https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_music/live.livx/playlist.m3u8
+#EXTINF:-1 tvg-id="SaudiThaqafiyaTV.sa@SD" group-title="KSA - Culture",Saudi Thaqafiya TV (1080p)
+https://shd-gcp-live.edgenextcdn.net/live/bitmovin-thaqafeyyah/28c0d2a20dbf1dc049ce15d3973f494b/index.m3u8
+#EXTINF:-1 tvg-id="SBC.sa@SD" group-title="KSA - General",SBC (1080p)
+https://shd-gcp-live.edgenextcdn.net/live/bitmovin-sbc/90e09c0c28db26435799b4a14892a167/index.m3u8
+#EXTINF:-1 tvg-id="Tarab.sa@SD" group-title="KSA - Music",Tarab (1080p)
+https://shd-amg-fast.edgenextcdn.net/tx002/playlist.m3u8
+#EXTINF:-1 tvg-id="ThikrayatTV.sa@SD" group-title="KSA - General",Thikrayat TV (1080p)
+https://m3u8-byte.alwaysdata.net/live/3.m3u8
+#EXTINF:-1 tvg-id="MPlus.sa@SD" group-title="KSA - Entertainment",M+ (1080p)
+https://orkatv.iptvcdn.tv/mcnc_5s_cdn/ROTANA_MPLUS_30FPS_ABR/playlist.m3u8
+#EXTINF:-1 tvg-id="AlRiyadhRadio.sa@SD" group-title="KSA - Radio",Al Riyadh Radio (1080p)
+https://live.kwikmotion.com/sbrksariyadhradiolive/srpksariyadhradio/playlist.m3u8
+#EXTINF:-1 tvg-id="AlkhuzamaRadio.sa@SD" group-title="KSA - Radio",Alkhuzama Radio (1080p)
+https://live.kwikmotion.com/sbrksakhuzamaradiolive/srpkhuzama/playlist.m3u8
+#EXTINF:-1 tvg-id="AsharqRadio.sa@SD" group-title="KSA - Radio",Asharq Radio (1080p)
+https://svs.itworkscdn.net/asharqradiovlive/asharqradiov/playlist.m3u8
+#EXTINF:-1 tvg-id="HolyQuranRadio.sa@SD" group-title="KSA - Radio",Holy Quran Radio (1080p)
+https://live.kwikmotion.com/sbrksaquranradiolive/srpksaquranradio/playlist.m3u8
+#EXTINF:-1 tvg-id="JeddahRadio.sa@SD" group-title="KSA - Radio",Jeddah Radio (1080p)
+https://live.kwikmotion.com/sbrksajeddahradiolive/srpksajeddahradio/chunks.m3u8
+#EXTINF:-1 tvg-id="NidaeAlIslamRadio.sa@SD" group-title="KSA - Radio",Nidae AlIslam Radio (1080p)
+https://live.kwikmotion.com/sbrksanedaradiolive/srpksanedaradio/playlist.m3u8
+#EXTINF:-1 tvg-id="SaudiaRadio.sa@SD" group-title="KSA - Radio",Saudia Radio (1080p)
+https://live.kwikmotion.com/sbrksasaudiaradiolive/srpksasaudiaradio/playlist.m3u8
+#EXTINF:-1 tvg-id="981PearlFM.sx@SD" group-title="SX - Radio",98.1 Pearl FM (720p)
+https://live2.tensila.com/pearl-v-1.pearlfm/hls/live/mystream.m3u8
+#EXTINF:-1 tvg-id="" group-title="SX - Entertainment",Nolan Nanton Productions (720p) [Not 24/7]
+https://cdn.mycloudstream.io/hls/live/broadcast/wbxpvv7l/index.m3u8
+#EXTINF:-1 tvg-id="TVCARiB.sx@SD" group-title="SX - General",TVCARiB (720p) [Not 24/7]
+https://cdn.mycloudstream.io/hls/live/broadcast/s6nitpvn/index.m3u8
+#EXTINF:-1 tvg-id="TVCARiBCinema.sx@SD" group-title="SX - Movies",TVCARiB Cinema (720p) [Not 24/7]
+https://cdn.mycloudstream.io/hls/live/broadcast/l3vslw4i/index.m3u8
+#EXTINF:-1 tvg-id="TVCARiBGospel.sx@SD" group-title="SX - Faith",TVCARiB Gospel (480p) [Not 24/7]
+https://cdn.mycloudstream.io/hls/live/broadcast/wokrhjkd/index.m3u8
+#EXTINF:-1 tvg-id="TVCARiBKidsTeens.sx@SD" group-title="SX - Kids",TVCARiB Kids & Teens (720p) [Not 24/7]
+https://cdn.mycloudstream.io/hls/live/broadcast/nro19k2h/index.m3u8
+#EXTINF:-1 tvg-id="TVCARiBLatino.sx@SD" group-title="SX - Entertainment",TVCARiB Latino (720p) [Not 24/7]
+https://cdn.mycloudstream.io/hls/live/broadcast/xn44vdc5/index.m3u8
+#EXTINF:-1 tvg-id="" group-title="SX - Radio",TVCARiB Radio (720p) [Not 24/7]
+https://cdn.mycloudstream.io/hls/live/broadcast/agf7yo9x/index.m3u8
+
