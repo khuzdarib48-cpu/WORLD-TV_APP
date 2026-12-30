@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#ffffff" />
   <title>WORLD-TV</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     :root {
       --bg: #f3f4f6;
@@ -30,7 +31,7 @@
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 110px; }
 
     /* Top App Bar */
     .topbar {
@@ -142,9 +143,10 @@
       background: var(--surface); border-top: 1px solid var(--border);
       padding: 10px 14px; box-shadow: 0 -4px 14px rgba(0,0,0,0.12);
     }
-    .player-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .player-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
     .player-title { font-size: 13px; font-weight: 800; }
-    .close-btn { border: none; background: var(--bg); color: var(--text); border-radius: 6px; padding: 4px 10px; font-weight: 700; cursor: pointer; }
+    .player-note { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .close-btn { border: none; background: var(--bg); color: var(--text); border-radius: 6px; padding: 5px 10px; font-weight: 700; cursor: pointer; }
     video { width: 100%; max-height: 210px; border-radius: 10px; background: #000; }
   </style>
 </head>
@@ -216,6 +218,7 @@
       <div class="player-title" id="playerTitle">Playing...</div>
       <button class="close-btn" onclick="closePlayer()">Close</button>
     </div>
+    <div class="player-note hidden" id="playerNote"></div>
     <video id="videoPlayer" controls autoplay playsinline></video>
   </div>
 
@@ -240,6 +243,7 @@
     let currentTab = "tv";
     let currentChip = "all";
     let favs = JSON.parse(localStorage.getItem("wtv_favs") || "[]");
+    let hlsInstance = null;
 
     function applyTheme() {
       const isDark = localStorage.getItem("wtv_dark") === "1";
@@ -276,21 +280,50 @@
       render();
     }
 
+    function destroyHls() {
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+    }
+
     function watchChannel(index) {
       const ch = channels[index];
-      if (!ch || !ch.url) {
-        alert(ch.name + " ka stream URL abhi khali hai. Code mein url add karein.");
-        return;
-      }
+      if (!ch) return;
       const bar = document.getElementById("playerBar");
       const vid = document.getElementById("videoPlayer");
-      document.getElementById("playerTitle").textContent = ch.name + " (" + ch.country + ")";
-      vid.src = ch.url;
+      const note = document.getElementById("playerNote");
+      const title = document.getElementById("playerTitle");
+
+      destroyHls();
       bar.classList.remove("hidden");
+
+      if (!ch.url) {
+        title.textContent = ch.name + " (" + ch.country + ")";
+        vid.pause();
+        vid.removeAttribute("src");
+        note.textContent = "Stream URL khali hai. index.html mein is channel ke aage url add karein.";
+        note.classList.remove("hidden");
+        return;
+      }
+
+      title.textContent = ch.name + " (" + ch.country + ")";
+      note.classList.add("hidden");
+
+      if (ch.url.includes(".m3u8") && window.Hls && window.Hls.isSupported()) {
+        hlsInstance = new window.Hls();
+        hlsInstance.loadSource(ch.url);
+        hlsInstance.attachMedia(vid);
+        hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => vid.play().catch(() => {}));
+      } else {
+        vid.src = ch.url;
+        vid.play().catch(() => {});
+      }
     }
 
     function closePlayer() {
       const vid = document.getElementById("videoPlayer");
+      destroyHls();
       vid.pause();
       vid.removeAttribute("src");
       document.getElementById("playerBar").classList.add("hidden");
