@@ -202,12 +202,12 @@
       position: fixed;
       left: 10px;
       bottom: 12px;
-      width: min(320px, calc(100vw - 20px));
+      width: min(265px, calc(100vw - 20px));
       z-index: 999;
       background: #0d1017;
       color: #fff;
       border-radius: 10px;
-      padding: 6px;
+      padding: 4px;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
       border: 1px solid rgba(255, 255, 255, 0.14);
       display: none;
@@ -216,7 +216,7 @@
     }
     .player-wrap.show { display: block; }
     .player-wrap.dragging { border-color: rgba(120, 145, 255, 0.8); }
-    .player-wrap.mini { width: min(215px, calc(100vw - 20px)); }
+    .player-wrap.mini { width: min(190px, calc(100vw - 20px)); }
     .player-wrap.landscape-mode {
       position: fixed;
       inset: 0;
@@ -250,51 +250,67 @@
       right: 12px;
       left: auto;
       z-index: 2010;
-      background: rgba(13, 16, 23, 0.75);
-      margin-bottom: 0;
+      display: flex;
+      background: rgba(13, 16, 23, 0.78);
     }
     .player-bar {
-      display: flex;
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      right: 4px;
+      z-index: 5;
+      display: none;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 5px;
-      gap: 6px;
+      gap: 4px;
       cursor: grab;
-      padding: 3px 6px;
+      padding: 3px 5px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(13, 16, 23, 0.85);
+      backdrop-filter: blur(4px);
     }
-    .player-title { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .player-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .player-wrap.controls-visible .player-bar { display: flex; }
+    .player-title { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-actions { display: flex; gap: 3px; flex-shrink: 0; }
     .player-actions button {
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.18);
       color: #fff;
       border: none;
-      border-radius: 5px;
-      padding: 2px 7px;
-      font-size: 11.5px;
+      border-radius: 4px;
+      padding: 2px 5px;
+      font-size: 10px;
       cursor: pointer;
     }
     .video-stage { position: relative; border-radius: 7px; overflow: hidden; background: #000; cursor: grab; touch-action: none; }
     .seek-controls {
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      margin-top: 5px;
+      gap: 6px;
+      margin-top: 4px;
+      flex-wrap: wrap;
     }
-    .seek-controls button {
+    .player-wrap.controls-visible .seek-controls,
+    .player-wrap.landscape-mode .seek-controls {
+      display: flex;
+    }
+    .seek-controls button,
+    .seek-controls select {
       background: rgba(255, 255, 255, 0.14);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 6px;
-      padding: 3px 10px;
-      font-size: 11.5px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
     }
-    .player-status { font-size: 11px; color: #cbd5e1; margin-top: 4px; min-height: 13px; }
-    video { width: 100%; max-height: 185px; border-radius: 7px; background: #000; display: block; }
+    .seek-controls select option {
+      background: #0d1017;
+      color: #fff;
+    }
+    .player-status { display: none; }
+    video { width: 100%; max-height: 150px; border-radius: 7px; background: #000; display: block; }
     .search-box { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 10px; font-size: 14.5px; display: none; background: var(--card); }
     .search-box.show { display: block; }
     .empty-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px 14px; text-align: center; color: var(--muted); font-size: 14px; }
@@ -346,13 +362,16 @@
         <button id="closePlayer" title="Close">✕</button>
       </div>
     </div>
-    <div class="video-stage" id="videoStage" title="Drag anywhere on video to move">
+    <div class="video-stage" id="videoStage" title="Tap for controls, drag to move">
       <video id="videoPlayer" controls playsinline autoplay></video>
     </div>
     <div class="seek-controls">
       <button id="back10Btn" type="button" title="Back 10 seconds">-10s</button>
       <button id="stopBtn" type="button" title="Stop stream">■ Stop</button>
       <button id="fwd10Btn" type="button" title="Forward 10 seconds">+10s</button>
+      <select id="qualitySelect" title="Stream Quality">
+        <option value="-1">Auto</option>
+      </select>
     </div>
     <div class="player-status" id="playerStatus"></div>
   </div>
@@ -398,8 +417,38 @@
       channels: [],
       favs: JSON.parse(localStorage.getItem("world_tv_favs") || localStorage.getItem("hd_streamz_favs") || "[]"),
       current: null,
-      hls: null
+      hls: null,
+      hideTimer: null
     };
+
+    function showControlsTemporarily() {
+      const wrap = document.getElementById("playerWrap");
+      wrap.classList.add("controls-visible");
+      clearTimeout(state.hideTimer);
+      state.hideTimer = setTimeout(() => wrap.classList.remove("controls-visible"), 3500);
+    }
+
+    function populateQualityOptions(levels) {
+      const select = document.getElementById("qualitySelect");
+      select.innerHTML = `<option value="-1">Auto</option>`;
+      if (!Array.isArray(levels) || !levels.length) return;
+      levels.forEach((lvl, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = lvl.height ? `${lvl.height}p` : `${Math.round((lvl.bitrate || 0) / 1000)}k`;
+        select.appendChild(opt);
+      });
+      select.value = "-1";
+    }
+
+    document.getElementById("qualitySelect").addEventListener("change", e => {
+      const level = Number(e.target.value);
+      if (state.hls) {
+        state.hls.currentLevel = level;
+        state.hls.loadLevel = level;
+      }
+      showControlsTemporarily();
+    });
 
     function buildChannelArtwork(name, rawLogo) {
       const val = (rawLogo || "").trim();
@@ -471,7 +520,7 @@
     }
 
     function setPlayerStatus(msg) { document.getElementById("playerStatus").textContent = msg || ""; }
-    function destroyHls() { if (state.hls) { state.hls.destroy(); state.hls = null; } }
+    function destroyHls() { if (state.hls) { state.hls.destroy(); state.hls = null; } populateQualityOptions([]); }
 
     function stopChannelStream() {
       const video = document.getElementById("videoPlayer");
@@ -484,61 +533,42 @@
 
     function seekBySeconds(delta) {
       const video = document.getElementById("videoPlayer");
-      if (!video || !video.src && !state.hls) return;
+      if (!video || (!video.src && !state.hls)) return;
       const target = (video.currentTime || 0) + delta;
       if (Number.isFinite(video.duration) && video.duration > 0) {
         video.currentTime = Math.max(0, Math.min(video.duration - 0.5, target));
       } else {
         video.currentTime = Math.max(0, target);
       }
-      setPlayerStatus(delta < 0 ? "Rewound 10s" : "Forwarded 10s");
+      showControlsTemporarily();
     }
 
     async function exitRotateMode() {
       const wrap = document.getElementById("playerWrap");
       wrap.classList.remove("landscape-mode");
-      try {
-        if (document.fullscreenElement) await document.exitFullscreen();
-      } catch {}
-      try {
-        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
-      } catch {}
+      try { if (document.fullscreenElement) await document.exitFullscreen(); } catch {}
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch {}
     }
 
     async function toggleRotateFullscreen() {
       const wrap = document.getElementById("playerWrap");
       const video = document.getElementById("videoPlayer");
       const isRotated = wrap.classList.contains("landscape-mode") || Boolean(document.fullscreenElement);
-
-      if (isRotated) {
-        await exitRotateMode();
-        return;
-      }
-
+      if (isRotated) { await exitRotateMode(); return; }
       try {
-        if (wrap.requestFullscreen) {
-          await wrap.requestFullscreen();
-        } else if (video.webkitEnterFullscreen) {
-          video.webkitEnterFullscreen();
-        }
+        if (wrap.requestFullscreen) await wrap.requestFullscreen();
+        else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
       } catch {}
-
       try {
-        if (screen.orientation && screen.orientation.lock) {
-          await screen.orientation.lock("landscape");
-          return;
-        }
+        if (screen.orientation && screen.orientation.lock) { await screen.orientation.lock("landscape"); return; }
       } catch {}
-
       wrap.classList.add("landscape-mode");
     }
 
     document.addEventListener("fullscreenchange", () => {
       if (!document.fullscreenElement) {
         document.getElementById("playerWrap").classList.remove("landscape-mode");
-        try {
-          if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
-        } catch {}
+        try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch {}
       }
     });
 
@@ -548,47 +578,51 @@
       const video = document.getElementById("videoPlayer");
       document.getElementById("nowPlaying").textContent = `${ch.name} (${ch.country || "TV"})`;
       wrap.classList.add("show");
+      wrap.classList.remove("controls-visible");
       updateFavButton();
       destroyHls();
 
       if (!ch.url) {
         ch.isOnline = false;
         video.pause(); video.removeAttribute("src");
-        setPlayerStatus("Offline — no stream URL set");
         render();
         return;
       }
 
-      setPlayerStatus("Connecting stream...");
       const isHls = /\.m3u8($|\?)/i.test(ch.url);
       if (window.Hls && Hls.isSupported() && isHls) {
         const hls = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 });
         hls.loadSource(ch.url);
         hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => { ch.isOnline = true; setPlayerStatus("Live"); video.play().catch(() => setPlayerStatus("Tap play to start")); render(); });
+        hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
+          ch.isOnline = true;
+          populateQualityOptions(data?.levels || hls.levels || []);
+          video.play().catch(() => {});
+          render();
+        });
         hls.on(Hls.Events.ERROR, (_, data) => {
           if (data.fatal) {
-            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) { setPlayerStatus("Network error, retrying..."); hls.startLoad(); }
-            else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) { setPlayerStatus("Media error, recovering..."); hls.recoverMediaError(); }
-            else { ch.isOnline = false; setPlayerStatus("Offline"); destroyHls(); render(); }
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+            else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+            else { ch.isOnline = false; destroyHls(); render(); }
           }
         });
         state.hls = hls;
       } else {
         video.src = ch.url;
-        video.play().then(() => { ch.isOnline = true; setPlayerStatus("Live"); render(); }).catch(() => setPlayerStatus("Tap play or check stream CORS/HTTPS"));
+        video.play().then(() => { ch.isOnline = true; render(); }).catch(() => {});
       }
     }
 
     document.getElementById("videoPlayer").addEventListener("error", () => {
-      if (state.current && !state.hls && state.current.url) { state.current.isOnline = false; setPlayerStatus("Offline"); render(); }
+      if (state.current && !state.hls && state.current.url) { state.current.isOnline = false; render(); }
     });
 
     function updateFavButton() {
       const btn = document.getElementById("favBtn");
       if (!state.current) return;
       const exists = state.favs.some(x => x.name === state.current.name && x.url === state.current.url);
-      btn.textContent = exists ? "♥ Saved" : "☆ Fav";
+      btn.textContent = exists ? "♥" : "☆";
     }
 
     document.getElementById("favBtn").addEventListener("click", () => {
@@ -608,21 +642,20 @@
     document.getElementById("closePlayer").addEventListener("click", async () => {
       await exitRotateMode();
       stopChannelStream();
-      setPlayerStatus("");
-      document.getElementById("playerWrap").classList.remove("show", "mini");
+      clearTimeout(state.hideTimer);
+      document.getElementById("playerWrap").classList.remove("show", "mini", "controls-visible");
     });
 
     (() => {
       const wrap = document.getElementById("playerWrap");
       const handle = document.getElementById("dragHandle");
       const videoStage = document.getElementById("videoStage");
-      const video = document.getElementById("videoPlayer");
       let tracking = false, dragging = false, fromVideo = false;
       let startX = 0, startY = 0, origLeft = 0, origTop = 0, suppressNextClick = false;
 
       function beginTrack(e, isVideoArea) {
         if (wrap.classList.contains("landscape-mode")) return;
-        if (e.target.closest("button")) return;
+        if (e.target.closest("button, select")) return;
         const pt = e.touches ? e.touches[0] : e;
         const rect = wrap.getBoundingClientRect();
         tracking = true; dragging = !isVideoArea; fromVideo = isVideoArea;
@@ -642,8 +675,10 @@
       }
       function endTrack() {
         if (!tracking) return;
+        const wasTap = fromVideo && !dragging;
         tracking = dragging = fromVideo = false;
         wrap.classList.remove("dragging");
+        if (wasTap) showControlsTemporarily();
         if (suppressNextClick) setTimeout(() => { suppressNextClick = false; }, 120);
       }
       handle.addEventListener("mousedown", e => beginTrack(e, false));
@@ -652,7 +687,6 @@
       handle.addEventListener("touchstart", e => beginTrack(e, false), { passive: true });
       videoStage.addEventListener("touchstart", e => beginTrack(e, true), { passive: true });
       window.addEventListener("touchmove", moveTrack, { passive: false }); window.addEventListener("touchend", endTrack);
-      video.addEventListener("click", e => { if (suppressNextClick) { e.preventDefault(); e.stopPropagation(); } }, true);
     })();
 
     function openLeagueChannelsModal(ev) {
