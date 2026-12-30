@@ -310,14 +310,16 @@
     const categories = ["Sports", "Entertainment", "Music", "News", "General", "Radio"];
 
     const LOGO_MAP = {
-      "geo news": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Geo_News_logo.svg/240px-Geo_News_logo.svg.png",
-      "ary news": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/ARY_News_logo.svg/240px-ARY_News_logo.svg.png",
-      "ary digital": "https://upload.wikimedia.org/wikipedia/en/thumb/3/3a/ARY_Digital_logo.svg/240px-ARY_Digital_logo.svg.png",
-      "dunya news": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Dunya_News_logo.svg/240px-Dunya_News_logo.svg.png",
-      "hum news": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Hum_News_logo.svg/240px-Hum_News_logo.svg.png",
-      "press tv": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Press_TV_logo.svg/240px-Press_TV_logo.svg.png",
-      "ndtv 24x7": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/NDTV_24x7_logo.svg/240px-NDTV_24x7_logo.svg.png",
-      "ndtv india": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/NDTV_India_logo.svg/240px-NDTV_India_logo.svg.png"
+      "geo news": "https://iptv-org.github.io/iptv/logos/GeoNews.png",
+      "ary news": "https://iptv-org.github.io/iptv/logos/ARYNews.png",
+      "ary digital": "https://iptv-org.github.io/iptv/logos/ARYDigital.png",
+      "dunya news": "https://iptv-org.github.io/iptv/logos/DunyaNews.png",
+      "hum news": "https://iptv-org.github.io/iptv/logos/HumNews.png",
+      "a sports": "https://iptv-org.github.io/iptv/logos/ASports.png",
+      "bol news": "https://iptv-org.github.io/iptv/logos/BOLNews.png",
+      "press tv": "https://iptv-org.github.io/iptv/logos/PressTV.png",
+      "ndtv 24x7": "https://iptv-org.github.io/iptv/logos/NDTV24x7.png",
+      "ndtv india": "https://iptv-org.github.io/iptv/logos/NDTVIndia.png"
     };
 
     const LEAGUE_GRADIENTS = {
@@ -364,9 +366,19 @@
       if (!url || !/^https?:\/\//i.test(url)) return [];
       const clean = url.replace(/^https?:\/\//i, "");
       return [
-        `https://images.weserv.nl/?url=${encodeURIComponent(clean)}&w=240&output=png`,
-        `https://wsrv.nl/?url=${encodeURIComponent(clean)}&w=240&output=png`
+        `https://wsrv.nl/?url=${encodeURIComponent(clean)}&w=240&output=png`,
+        `https://images.weserv.nl/?url=${encodeURIComponent(clean)}&w=240&output=png`
       ];
+    }
+
+    function buildCleanMarkSvg(name) {
+      const words = (name || "TV").replace(/\s*\(.*?\)\s*/g, "").trim().split(/\s+/).filter(w => !/^\d+p$/i.test(w));
+      const mark = (words[0] || "TV").slice(0, 5).toUpperCase().replace(/[<>&"]/g, "");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="140" viewBox="0 0 220 140">
+        <rect width="220" height="140" fill="#ffffff"/>
+        <text x="110" y="84" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="34" font-weight="900" fill="#1e3a8a">${mark}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
     function normalizeCountry(name) {
@@ -673,22 +685,19 @@
           const thumb = document.createElement("div");
           thumb.className = "tv-thumb";
 
-          if (ch.logo) {
-            const img = document.createElement("img");
-            img.loading = "lazy";
-            img.alt = ch.name;
-            const fallbacks = getProxyCandidates(ch.logo);
-            let step = 0;
-            img.src = ch.logo;
-            img.onerror = () => {
-              if (step < fallbacks.length) {
-                img.src = fallbacks[step++];
-              } else {
-                img.remove();
-              }
-            };
-            thumb.appendChild(img);
-          }
+          const img = document.createElement("img");
+          img.loading = "lazy";
+          img.alt = ch.name;
+          const fallbackMark = buildCleanMarkSvg(ch.name);
+          const fallbacks = ch.logo ? [...getProxyCandidates(ch.logo), fallbackMark] : [fallbackMark];
+          let step = 0;
+          img.src = ch.logo || fallbackMark;
+          img.onerror = () => {
+            if (step < fallbacks.length) {
+              img.src = fallbacks[step++];
+            }
+          };
+          thumb.appendChild(img);
 
           const tag = document.createElement("span");
           tag.className = "state-tag " + (ch.isOnline ? "live" : "offline");
