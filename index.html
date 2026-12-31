@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoLTE</title>
+  <title>WORLD TV</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -12,7 +12,7 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: #f4f6fa;
       color: #111827;
-      padding-bottom: 120px;
+      padding-bottom: 130px;
     }
     .top {
       position: sticky;
@@ -38,17 +38,70 @@
       cursor: pointer;
     }
     .chip.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
-    input {
+    input, button.tool {
       border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #111827;
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 13px;
-      min-width: 150px;
+      cursor: pointer;
+    }
+    input { min-width: 150px; cursor: text; }
+
+    .m3u-panel {
+      display: none;
+      max-width: 1060px;
+      margin: 10px auto 0;
+      padding: 0 12px;
+    }
+    .m3u-panel.open { display: block; }
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 12px;
+      direction: ltr;
+      background: #fff;
+    }
+    .panel-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .btn-primary {
+      background: #1d4ed8;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-sec {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .meta-bar {
+      max-width: 1060px;
+      margin: 10px auto 0;
+      padding: 0 14px;
+      font-size: 12px;
+      color: #475569;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .list {
-      max-width: 960px;
-      margin: 12px auto;
+      max-width: 1060px;
+      margin: 10px auto;
       padding: 0 12px;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -69,8 +122,15 @@
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 20px;
+      font-size: 19px;
       position: relative;
+      overflow: hidden;
+    }
+    .tile-pic img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
     .live-dot {
       position: absolute;
@@ -82,6 +142,7 @@
       font-weight: 700;
       padding: 2px 6px;
       border-radius: 4px;
+      z-index: 2;
     }
     .tile-name {
       padding: 7px 8px;
@@ -94,7 +155,6 @@
       text-overflow: ellipsis;
     }
 
-    /* کلاسک فلوٹنگ منی پلیئر */
     .mini {
       position: fixed;
       left: 12px;
@@ -181,6 +241,7 @@
       padding: 5px 8px;
       background: #0b0f19;
       font-size: 11px;
+      gap: 4px;
     }
     .mini.locked .mini-head,
     .mini.locked .mini-mid,
@@ -197,11 +258,32 @@
 </head>
 <body>
   <div class="top">
-    <span class="brand">VOLTE</span>
+    <span class="brand">WORLD TV</span>
     <button class="chip active" data-cat="All">All</button>
     <button class="chip" data-cat="News">News</button>
     <button class="chip" data-cat="Sports">Sports</button>
+    <button class="chip" data-cat="Movies">Movies</button>
+    <button class="chip" data-cat="Music">Music</button>
+    <button class="chip" data-cat="General">General</button>
     <input id="q" type="search" placeholder="Search..." />
+    <button id="m3uToggle" class="tool" type="button">M3U List</button>
+    <label class="tool">
+      File
+      <input id="filePick" type="file" accept=".m3u,.m3u8,.txt" hidden />
+    </label>
+  </div>
+
+  <div id="m3uPanel" class="m3u-panel">
+    <textarea id="m3uInput" placeholder="#EXTM3U اپنی مکمل پلے لسٹ یہاں پیسٹ کریں..."></textarea>
+    <div class="panel-actions">
+      <button id="saveM3u" class="btn-primary" type="button">محفوظ اور لوڈ کریں</button>
+      <button id="resetM3u" class="btn-sec" type="button">ڈیفالٹ لسٹ</button>
+    </div>
+  </div>
+
+  <div class="meta-bar">
+    <span id="countInfo">0 channels</span>
+    <span id="storageInfo">Saved locally</span>
   </div>
 
   <div id="list" class="list"></div>
@@ -232,34 +314,18 @@
   </div>
 
   <script>
-    const CHANNELS = [
-      {
-        name: '24 News VoLTE',
-        cat: 'News',
-        code: '24',
-        urls: [
-          'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
-          'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8'
-        ]
-      },
-      {
-        name: 'DD Sports (576p)',
-        cat: 'Sports',
-        code: 'DS',
-        urls: [
-          'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8',
-          'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'
-        ]
-      },
-      {
-        name: 'ARY News',
-        cat: 'News',
-        code: 'ARY',
-        urls: [
-          'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'
-        ]
-      }
-    ];
+    const STORE_KEY = 'world_tv_m3u_v1';
+    const DEFAULT_M3U = `#EXTM3U
+#EXTINF:-1 tvg-id="24NewsHD.pk" group-title="News",24 News HD (720p)
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
+#EXTINF:-1 tvg-id="DDSports.in" group-title="Sports",DD Sports (576p) (India)
+https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8
+#EXTINF:-1 tvg-id="ARYNews.pk" group-title="News",ARY News
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
+#EXTINF:-1 tvg-id="92NewsHD.pk" group-title="News",92 News HD (720p)
+https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8
+#EXTINF:-1 tvg-id="TLC.in" group-title="General",TLC.in@SD
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8`;
 
     const listEl = document.getElementById('list');
     const mini = document.getElementById('mini');
@@ -267,25 +333,102 @@
     const st = document.getElementById('st');
     const stopBtn = document.getElementById('stop');
 
+    let channels = [];
     let cat = 'All';
     let curCh = null;
     let urlIdx = 0;
     let hls = null;
 
+    function normCat(g = '') {
+      const s = g.toLowerCase();
+      if (s.includes('sport')) return 'Sports';
+      if (s.includes('news')) return 'News';
+      if (s.includes('movie') || s.includes('cinema')) return 'Movies';
+      if (s.includes('music')) return 'Music';
+      return 'General';
+    }
+
+    function codeFromName(name) {
+      const clean = name.replace(/\(.*?\)/g, '').replace(/[^A-Za-z0-9\s]/g, ' ').trim();
+      const parts = clean.split(/\s+/).filter(Boolean);
+      if (!parts.length) return 'TV';
+      if (parts[0].length <= 3 && /^\d+$/.test(parts[0])) return parts[0];
+      return parts.slice(0, 2).map(p => p[0]).join('').toUpperCase();
+    }
+
+    function parseM3U(text) {
+      const lines = text.split(/\r?\n/);
+      const grouped = new Map();
+      let cur = null;
+
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (line.startsWith('#EXTINF:')) {
+          const name = (line.split(',').pop() || 'Channel').trim();
+          const group = (line.match(/group-title="([^"]*)"/)?.[1] || 'General').trim();
+          const logo = (line.match(/tvg-logo="([^"]*)"/)?.[1] || '').trim();
+          const key = name.toLowerCase();
+          cur = { name, cat: normCat(group), logo, key };
+        } else if (!line.startsWith('#') && cur) {
+          if (!grouped.has(cur.key)) {
+            grouped.set(cur.key, {
+              name: cur.name,
+              cat: cur.cat,
+              logo: cur.logo,
+              code: codeFromName(cur.name),
+              urls: [line]
+            });
+          } else {
+            const entry = grouped.get(cur.key);
+            if (!entry.urls.includes(line)) entry.urls.push(line);
+            if (!entry.logo && cur.logo) entry.logo = cur.logo;
+          }
+          cur = null;
+        }
+      }
+      return [...grouped.values()];
+    }
+
     function renderList() {
       const term = document.getElementById('q').value.trim().toLowerCase();
+      const filtered = channels.filter(c =>
+        (cat === 'All' || c.cat === cat) &&
+        (!term || c.name.toLowerCase().includes(term))
+      );
+
+      document.getElementById('countInfo').textContent = `${filtered.length} / ${channels.length} channels`;
       listEl.innerHTML = '';
-      CHANNELS.filter(c => (cat === 'All' || c.cat === cat) && (!term || c.name.toLowerCase().includes(term)))
-        .forEach(c => {
-          const tile = document.createElement('div');
-          tile.className = 'tile';
-          tile.innerHTML = `
-            <div class="tile-pic"><span class="live-dot">LIVE</span>${c.code}</div>
-            <div class="tile-name">${c.name}</div>
-          `;
-          tile.onclick = () => openChannel(c);
-          listEl.appendChild(tile);
-        });
+
+      filtered.forEach(c => {
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+
+        const pic = document.createElement('div');
+        pic.className = 'tile-pic';
+        pic.innerHTML = `<span class="live-dot">LIVE</span>`;
+
+        const fallback = document.createElement('span');
+        fallback.textContent = c.code;
+        pic.appendChild(fallback);
+
+        if (c.logo) {
+          const img = document.createElement('img');
+          img.src = c.logo;
+          img.alt = c.name;
+          img.loading = 'lazy';
+          img.onerror = () => img.remove();
+          pic.appendChild(img);
+        }
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'tile-name';
+        nameEl.textContent = c.name;
+
+        tile.append(pic, nameEl);
+        tile.onclick = () => openChannel(c);
+        listEl.appendChild(tile);
+      });
     }
 
     function playCurrent(autoBak = true) {
@@ -319,6 +462,16 @@
       playCurrent(true);
     }
 
+    function applyM3U(text, save = true) {
+      const clean = (text || '').trim() || DEFAULT_M3U;
+      if (save) {
+        try { localStorage.setItem(STORE_KEY, clean); } catch {}
+      }
+      document.getElementById('m3uInput').value = clean;
+      channels = parseM3U(clean);
+      renderList();
+    }
+
     document.querySelectorAll('.chip').forEach(b => {
       b.onclick = () => {
         document.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
@@ -328,6 +481,17 @@
       };
     });
     document.getElementById('q').oninput = renderList;
+    document.getElementById('m3uToggle').onclick = () => document.getElementById('m3uPanel').classList.toggle('open');
+    document.getElementById('saveM3u').onclick = () => {
+      applyM3U(document.getElementById('m3uInput').value, true);
+      document.getElementById('m3uPanel').classList.remove('open');
+    };
+    document.getElementById('resetM3u').onclick = () => applyM3U(DEFAULT_M3U, true);
+    document.getElementById('filePick').onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      applyM3U(await f.text(), true);
+    };
 
     // ڈریگ
     (() => {
@@ -366,7 +530,8 @@
     document.getElementById('closeBtn').onclick = close;
     document.getElementById('backBtn').onclick = close;
 
-    renderList();
+    const saved = (() => { try { return localStorage.getItem(STORE_KEY); } catch { return null; } })();
+    applyM3U(saved || DEFAULT_M3U, false);
   </script>
 </body>
 </html>
