@@ -199,7 +199,6 @@
   </section>
 
   <script>
-    // Put your GitHub raw JSON or M3U playlist URL here so all users auto-receive your links
     const DEFAULT_GITHUB_PLAYLIST_URL = window.WORLD_TV_PLAYLIST_URL || '';
     const FALLBACK_STREAM = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
 
@@ -209,72 +208,143 @@
       France: 'FR', Canada: 'CA', Japan: 'JP', Australia: 'AU', Spain: 'ES',
       Italy: 'IT', Brazil: 'BR', Egypt: 'EG', Indonesia: 'ID', Malaysia: 'MY', World: 'WR'
     };
-    const BASE_CATS = ['All (Category)', 'Sports', 'Entertainment', 'Movies', 'Music', 'News', 'Events', 'Radio'];
+    const BASE_CATS = ['All (Category)', 'Sports', 'Entertainment', 'Movies', 'Music', 'News', 'Kids', 'Events', 'Radio'];
 
-    const BASE_CHANNELS = [
-      // Pakistan
-      { id: 'pk-1', name: 'PTV Sports', country: 'Pakistan', cat: 'Sports', type: 'events', urls: [FALLBACK_STREAM] },
-      { id: 'pk-2', name: 'Wish News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
-      { id: 'pk-3', name: 'PTV Bolan', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'pk-4', name: 'Ten Sports', country: 'Pakistan', cat: 'Sports', type: 'events', urls: [] },
-      { id: 'pk-5', name: 'A Sports', country: 'Pakistan', cat: 'Sports', type: 'events', urls: [] },
-      { id: 'pk-6', name: 'Geo News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
-      { id: 'pk-7', name: 'ARY News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
-      { id: 'pk-8', name: 'Samaa TV', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
-      { id: 'pk-9', name: 'Hum TV', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'pk-10', name: 'Geo Entertainment', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'pk-11', name: 'ARY Digital', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'pk-12', name: 'PTV Home', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'pk-13', name: 'Express News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
-      { id: 'pk-14', name: 'Dunya News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
+    const COUNTRY_CATALOG = {
+      Pakistan: [
+        ['PTV Sports', 'Sports', 'events', [FALLBACK_STREAM]],
+        ['Vash News', 'News', 'tv'],
+        ['Wish News', 'News', 'tv'],
+        ['PTV Bolan', 'Entertainment', 'tv'],
+        ['Ten Sports', 'Sports', 'events'],
+        ['A Sports', 'Sports', 'events'],
+        ['Geo News', 'News', 'tv'],
+        ['ARY News', 'News', 'tv'],
+        ['Samaa TV', 'News', 'tv'],
+        ['Hum TV', 'Entertainment', 'tv'],
+        ['Geo Entertainment', 'Entertainment', 'tv'],
+        ['ARY Digital', 'Entertainment', 'tv'],
+        ['PTV Home', 'Entertainment', 'tv'],
+        ['PTV National', 'Entertainment', 'tv'],
+        ['Express News', 'News', 'tv'],
+        ['Dunya News', 'News', 'tv'],
+        ['BOL News', 'News', 'tv'],
+        ['24 News HD', 'News', 'tv'],
+        ['A-Plus TV', 'Entertainment', 'tv'],
+        ['Urdu 1', 'Entertainment', 'tv'],
+        ['8XM', 'Music', 'tv'],
+        ['Cartoon Network PK', 'Kids', 'tv'],
+        ['Hum Masala', 'Entertainment', 'tv'],
+        ['Geo Kahani', 'Entertainment', 'tv'],
+        ['ARY Zindagi', 'Entertainment', 'tv'],
+        ['K2 TV', 'Entertainment', 'tv'],
+        ['Sindh TV', 'Entertainment', 'tv'],
+        ['KTN', 'Entertainment', 'tv'],
+        ['Rohi TV', 'Entertainment', 'tv'],
+        ['Apna Channel', 'Entertainment', 'tv']
+      ],
+      India: [
+        ['9X Jalwa', 'Music', 'tv', ['https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8', FALLBACK_STREAM]],
+        ['7S Music', 'Music', 'tv', ['https://cdn.pishow.tv/ott/live/1257/master.m3u8', FALLBACK_STREAM]],
+        ['Star Sports 1', 'Sports', 'events'],
+        ['Star Sports 1 Hindi', 'Sports', 'events'],
+        ['Star Sports 2', 'Sports', 'events'],
+        ['Star Sports 3', 'Sports', 'events'],
+        ['Star Sports Select 1', 'Sports', 'events'],
+        ['Star Sports Select 2', 'Sports', 'events'],
+        ['Star Plus', 'Entertainment', 'tv'],
+        ['Star Bharat', 'Entertainment', 'tv'],
+        ['Star Gold', 'Movies', 'tv'],
+        ['Star Gold 2', 'Movies', 'tv'],
+        ['Star Utsav', 'Entertainment', 'tv'],
+        ['Star Utsav Movies', 'Movies', 'tv'],
+        ['Sony Sports Ten 1', 'Sports', 'events'],
+        ['Sony Sports Ten 2', 'Sports', 'events'],
+        ['Sony Sports Ten 3', 'Sports', 'events'],
+        ['Sony Sports Ten 5', 'Sports', 'events'],
+        ['Sony SAB', 'Entertainment', 'tv'],
+        ['Sony SET', 'Entertainment', 'tv'],
+        ['Sony Max', 'Movies', 'tv'],
+        ['Sony Max 2', 'Movies', 'tv'],
+        ['Sony Wah', 'Movies', 'tv'],
+        ['Sony Pal', 'Entertainment', 'tv'],
+        ['Sony YAY!', 'Kids', 'tv'],
+        ['Zee Cinema', 'Movies', 'tv'],
+        ['Zee TV', 'Entertainment', 'tv'],
+        ['Zee Bollywood', 'Movies', 'tv'],
+        ['Zee Anmol', 'Entertainment', 'tv'],
+        ['Zee Anmol Cinema', 'Movies', 'tv'],
+        ['Zee Action', 'Movies', 'tv'],
+        ['Zee Classic', 'Movies', 'tv'],
+        ['&TV', 'Entertainment', 'tv'],
+        ['&Pictures', 'Movies', 'tv'],
+        ['Goldmines', 'Movies', 'tv'],
+        ['Goldmines Bollywood', 'Movies', 'tv'],
+        ['Goldmines Movies', 'Movies', 'tv'],
+        ['Colors TV', 'Entertainment', 'tv'],
+        ['Colors Cineplex', 'Movies', 'tv'],
+        ['Colors Rishtey', 'Entertainment', 'tv'],
+        ['9XM', 'Music', 'tv'],
+        ['MTV India', 'Music', 'tv'],
+        ['Nick India', 'Kids', 'tv'],
+        ['Pogo', 'Kids', 'tv'],
+        ['Aaj Tak', 'News', 'tv'],
+        ['India TV', 'News', 'tv'],
+        ['ABP News', 'News', 'tv'],
+        ['NDTV 24x7', 'News', 'tv'],
+        ['Republic Bharat', 'News', 'tv'],
+        ['DD National', 'Entertainment', 'tv'],
+        ['DD Sports', 'Sports', 'events']
+      ],
+      Bangladesh: [
+        ['Channel BD', 'News', 'tv', [FALLBACK_STREAM]],
+        ['Somoy TV', 'News', 'tv'], ['ATN Bangla', 'Entertainment', 'tv'],
+        ['Channel i', 'Entertainment', 'tv'], ['RTV', 'Entertainment', 'tv'],
+        ['NTV', 'Entertainment', 'tv'], ['Jamuna TV', 'News', 'tv'],
+        ['T Sports', 'Sports', 'events'], ['BTV', 'Entertainment', 'tv']
+      ],
+      USA: [
+        ['USA Live', 'Entertainment', 'tv', [FALLBACK_STREAM]],
+        ['CNN Live', 'News', 'tv'], ['Fox News', 'News', 'tv'],
+        ['MSNBC', 'News', 'tv'], ['ABC News', 'News', 'tv'],
+        ['CBS News', 'News', 'tv'], ['NBC News', 'News', 'tv'],
+        ['ESPN', 'Sports', 'events'], ['HBO', 'Movies', 'tv']
+      ],
+      UK: [
+        ['UK HD', 'News', 'tv', [FALLBACK_STREAM]],
+        ['BBC One', 'Entertainment', 'tv'], ['BBC Two', 'Entertainment', 'tv'],
+        ['BBC News', 'News', 'tv'], ['Sky News', 'News', 'tv'],
+        ['ITV1', 'Entertainment', 'tv'], ['Sky Sports Main Event', 'Sports', 'events']
+      ],
+      Qatar: [['Al Jazeera', 'News', 'tv'], ['beIN Sports 1', 'Sports', 'events'], ['Qatar TV', 'Entertainment', 'tv']],
+      'Saudi Arabia': [['Al Ekhbariya', 'News', 'tv'], ['Al Arabiya', 'News', 'tv'], ['SSC Sports 1', 'Sports', 'events']],
+      UAE: [['Dubai TV', 'Entertainment', 'tv'], ['Abu Dhabi TV', 'Entertainment', 'tv'], ['Sharjah TV', 'Entertainment', 'tv']],
+      Turkey: [['TRT 1', 'Entertainment', 'tv'], ['TRT Spor', 'Sports', 'events'], ['TRT Haber', 'News', 'tv'], ['ATV TR', 'Entertainment', 'tv']],
+      Germany: [['DW News', 'News', 'tv'], ['ZDF', 'Entertainment', 'tv'], ['Das Erste', 'Entertainment', 'tv']],
+      France: [['France 24', 'News', 'tv'], ['TF1', 'Entertainment', 'tv'], ['M6', 'Entertainment', 'tv']],
+      Canada: [['CBC News', 'News', 'tv'], ['CTV', 'Entertainment', 'tv'], ['Global News', 'News', 'tv']],
+      Japan: [['NHK World', 'News', 'tv'], ['NHK General', 'Entertainment', 'tv'], ['TV Asahi', 'News', 'tv']],
+      Australia: [['ABC News AU', 'News', 'tv'], ['Seven News', 'News', 'tv'], ['9News', 'News', 'tv']],
+      Spain: [['TVE 24h', 'News', 'tv'], ['Antena 3', 'Entertainment', 'tv'], ['Telecinco', 'Entertainment', 'tv']],
+      Italy: [['Rai News 24', 'News', 'tv'], ['Rai 1', 'Entertainment', 'tv'], ['Canale 5', 'Entertainment', 'tv']],
+      Brazil: [['TV Brasil', 'Entertainment', 'tv'], ['Globo News', 'News', 'tv'], ['Record TV', 'Entertainment', 'tv']],
+      Egypt: [['Al Qahera', 'News', 'tv'], ['DMC', 'Entertainment', 'tv'], ['ON Time Sports', 'Sports', 'events']],
+      Indonesia: [['TVRI World', 'News', 'tv'], ['Kompas TV', 'News', 'tv'], ['RCTI', 'Entertainment', 'tv']],
+      Malaysia: [['Bernama TV', 'News', 'tv'], ['TV3', 'Entertainment', 'tv'], ['Astro Arena', 'Sports', 'events']],
+      World: [['World FM', 'Radio', 'radio', [FALLBACK_STREAM]]]
+    };
 
-      // India
-      { id: 'in-1', name: '9X Jalwa', country: 'India', cat: 'Music', type: 'tv', urls: ['https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8', FALLBACK_STREAM] },
-      { id: 'in-2', name: '7S Music', country: 'India', cat: 'Music', type: 'tv', urls: ['https://cdn.pishow.tv/ott/live/1257/master.m3u8', FALLBACK_STREAM] },
-      { id: 'in-3', name: 'Star Sports 1', country: 'India', cat: 'Sports', type: 'events', urls: [] },
-      { id: 'in-4', name: 'Star Sports 1 Hindi', country: 'India', cat: 'Sports', type: 'events', urls: [] },
-      { id: 'in-5', name: 'Star Sports 2', country: 'India', cat: 'Sports', type: 'events', urls: [] },
-      { id: 'in-6', name: 'Sony Sports Ten 1', country: 'India', cat: 'Sports', type: 'events', urls: [] },
-      { id: 'in-7', name: 'Sony SAB', country: 'India', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'in-8', name: 'Sony SET', country: 'India', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'in-9', name: 'Zee Cinema', country: 'India', cat: 'Movies', type: 'tv', urls: [] },
-      { id: 'in-10', name: 'Zee TV', country: 'India', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'in-11', name: 'Goldmines', country: 'India', cat: 'Movies', type: 'tv', urls: [] },
-      { id: 'in-12', name: 'Goldmines Bollywood', country: 'India', cat: 'Movies', type: 'tv', urls: [] },
-      { id: 'in-13', name: 'Aaj Tak', country: 'India', cat: 'News', type: 'tv', urls: [] },
-      { id: 'in-14', name: 'DD National', country: 'India', cat: 'Entertainment', type: 'tv', urls: [] },
-
-      // Bangladesh
-      { id: 'bd-1', name: 'Channel BD', country: 'Bangladesh', cat: 'News', type: 'tv', urls: [FALLBACK_STREAM] },
-      { id: 'bd-2', name: 'Somoy TV', country: 'Bangladesh', cat: 'News', type: 'tv', urls: [] },
-      { id: 'bd-3', name: 'ATN Bangla', country: 'Bangladesh', cat: 'Entertainment', type: 'tv', urls: [] },
-
-      // USA & UK
-      { id: 'us-1', name: 'USA Live', country: 'USA', cat: 'Entertainment', type: 'tv', urls: [FALLBACK_STREAM] },
-      { id: 'us-2', name: 'CNN Live', country: 'USA', cat: 'News', type: 'tv', urls: [] },
-      { id: 'uk-1', name: 'UK HD', country: 'UK', cat: 'News', type: 'tv', urls: [FALLBACK_STREAM] },
-      { id: 'uk-2', name: 'BBC One', country: 'UK', cat: 'Entertainment', type: 'tv', urls: [] },
-
-      // Middle East & Other Countries
-      { id: 'qa-1', name: 'Al Jazeera', country: 'Qatar', cat: 'News', type: 'tv', urls: [] },
-      { id: 'sa-1', name: 'Al Ekhbariya', country: 'Saudi Arabia', cat: 'News', type: 'tv', urls: [] },
-      { id: 'ae-1', name: 'Dubai TV', country: 'UAE', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'tr-1', name: 'TRT 1', country: 'Turkey', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'de-1', name: 'DW News', country: 'Germany', cat: 'News', type: 'tv', urls: [] },
-      { id: 'fr-1', name: 'France 24', country: 'France', cat: 'News', type: 'tv', urls: [] },
-      { id: 'ca-1', name: 'CBC News', country: 'Canada', cat: 'News', type: 'tv', urls: [] },
-      { id: 'jp-1', name: 'NHK World', country: 'Japan', cat: 'News', type: 'tv', urls: [] },
-      { id: 'au-1', name: 'ABC News AU', country: 'Australia', cat: 'News', type: 'tv', urls: [] },
-      { id: 'es-1', name: 'TVE 24h', country: 'Spain', cat: 'News', type: 'tv', urls: [] },
-      { id: 'it-1', name: 'Rai News 24', country: 'Italy', cat: 'News', type: 'tv', urls: [] },
-      { id: 'br-1', name: 'TV Brasil', country: 'Brazil', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'eg-1', name: 'Al Qahera', country: 'Egypt', cat: 'News', type: 'tv', urls: [] },
-      { id: 'id-1', name: 'TVRI World', country: 'Indonesia', cat: 'News', type: 'tv', urls: [] },
-      { id: 'my-1', name: 'Bernama TV', country: 'Malaysia', cat: 'News', type: 'tv', urls: [] },
-
-      // Radio
-      { id: 'rd-1', name: 'World FM', country: 'World', cat: 'Radio', type: 'radio', urls: [FALLBACK_STREAM] }
-    ];
+    const BASE_CHANNELS = Object.entries(COUNTRY_CATALOG).flatMap(([country, items]) =>
+      items.map(([name, cat, type, urls], idx) => ({
+        id: `${country.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${idx}`,
+        name,
+        country,
+        cat,
+        type,
+        logo: '',
+        urls: Array.isArray(urls) ? urls : []
+      }))
+    );
 
     function flagCode(country) {
       if (KNOWN_FLAGS[country]) return KNOWN_FLAGS[country];
