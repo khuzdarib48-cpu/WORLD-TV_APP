@@ -1,70 +1,8 @@
 (function () {
-  const FALLBACK_DATA = {
-    events: [
-      {
-        id: "ev-cricket-1",
-        title: "Cricket Live Match",
-        sport: "Cricket",
-        status: "LIVE",
-        streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
-      },
-      {
-        id: "ev-football-1",
-        title: "Football Championship",
-        sport: "Football",
-        status: "LIVE",
-        streamUrl: "https://test-streams.mux.dev/pts_shift/index.m3u8"
-      },
-      {
-        id: "ev-other-1",
-        title: "Sports Highlights",
-        sport: "Other",
-        status: "LIVE",
-        streamUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
-      }
-    ],
-    tv: [
-      {
-        id: "tv-1",
-        name: "World Sports HD",
-        category: "Sports",
-        streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
-      },
-      {
-        id: "tv-2",
-        name: "Global News 24",
-        category: "News",
-        streamUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
-      },
-      {
-        id: "tv-3",
-        name: "Cinema Plus",
-        category: "Entertainment",
-        streamUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
-      }
-    ],
-    radio: [
-      {
-        id: "rad-1",
-        name: "World FM Radio",
-        category: "Music",
-        streamUrl: "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service"
-      },
-      {
-        id: "rad-2",
-        name: "Sports Talk Radio",
-        category: "Sports",
-        streamUrl: "https://stream.live.vc.bbcmedia.co.uk/bbc_radio_one"
-      }
-    ]
-  };
-
   const state = {
-    tab: "EVENTS",
-    sport: "All",
-    events: [],
+    tab: "LIVE TV",
+    country: "All",
     tv: [],
-    radio: [],
     favorites: loadFavorites(),
     statusMsg: ""
   };
@@ -100,14 +38,7 @@
   }
 
   function findMountRoot() {
-    const candidates = [
-      "#app",
-      "#root",
-      "main",
-      ".app-container",
-      ".content",
-      "#content"
-    ];
+    const candidates = ["#app", "#root", "main", ".app-container", ".content", "#content"];
     for (const sel of candidates) {
       const el = document.querySelector(sel);
       if (el) return el;
@@ -154,15 +85,11 @@
     if (label) label.textContent = "Playing: " + title;
 
     if (window.Hls && window.Hls.isSupported() && url.includes(".m3u8")) {
-      if (window.__wtvHls) {
-        window.__wtvHls.destroy();
-      }
+      if (window.__wtvHls) window.__wtvHls.destroy();
       const hls = new window.Hls();
       hls.loadSource(url);
       hls.attachMedia(video);
-      hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
-        video.play().catch(() => {});
-      });
+      hls.on(window.Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
       window.__wtvHls = hls;
     } else {
       video.src = url;
@@ -170,67 +97,58 @@
     }
   }
 
-  function normalizeData(raw) {
-    if (!raw || typeof raw !== "object") return FALLBACK_DATA;
+  function parseM3U(text) {
+    const lines = text.split(/\r?\n/);
+    const channels = [];
+    let current = null;
 
-    const events = Array.isArray(raw.events) && raw.events.length ? raw.events : FALLBACK_DATA.events;
-    const tv =
-      Array.isArray(raw.tv) && raw.tv.length
-        ? raw.tv
-        : Array.isArray(raw.channels) && raw.channels.length
-        ? raw.channels
-        : FALLBACK_DATA.tv;
-    const radio = Array.isArray(raw.radio) && raw.radio.length ? raw.radio : FALLBACK_DATA.radio;
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) continue;
 
-    return {
-      events: events.map((e, i) => ({
-        id: e.id || "ev-" + i,
-        title: e.title || e.name || "Live Event " + (i + 1),
-        sport: e.sport || e.category || "Other",
-        status: e.status || "LIVE",
-        streamUrl: e.streamUrl || e.url || e.stream || FALLBACK_DATA.events[0].streamUrl
-      })),
-      tv: tv.map((c, i) => ({
-        id: c.id || "tv-" + i,
-        name: c.name || c.title || "TV Channel " + (i + 1),
-        category: c.category || c.group || "Live TV",
-        streamUrl: c.streamUrl || c.url || c.stream || FALLBACK_DATA.tv[0].streamUrl
-      })),
-      radio: radio.map((r, i) => ({
-        id: r.id || "rad-" + i,
-        name: r.name || r.title || "Radio " + (i + 1),
-        category: r.category || "Radio",
-        streamUrl: r.streamUrl || r.url || r.stream || FALLBACK_DATA.radio[0].streamUrl
-      }))
-    };
+      if (line.startsWith("#EXTINF:")) {
+        const groupMatch = line.match(/group-title="([^"]*)"/i);
+        const commaIdx = line.lastIndexOf(",");
+        const name = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : "TV Channel";
+        current = {
+          id: "m3u-" + channels.length,
+          name,
+          category: (groupMatch && groupMatch[1]) || "World",
+          streamUrl: ""
+        };
+      } else if (!line.startsWith("#") && current) {
+        current.streamUrl = line;
+        channels.push(current);
+        current = null;
+      }
+    }
+    return channels;
   }
 
   async function loadChannels() {
     try {
-      const res = await fetch("./channels.json?v=" + Date.now(), { cache: "no-store" });
+      const res = await fetch("./playlist.m3u?v=" + Date.now(), { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
-      const json = await res.json();
-      const norm = normalizeData(json);
-      state.events = norm.events;
-      state.tv = norm.tv;
-      state.radio = norm.radio;
+      const text = await res.text();
+      const parsed = parseM3U(text);
+      state.tv = parsed;
+      state.statusMsg = `Loaded ${parsed.length} channels from playlist.m3u`;
     } catch (_) {
-      state.events = FALLBACK_DATA.events;
-      state.tv = FALLBACK_DATA.tv;
-      state.radio = FALLBACK_DATA.radio;
-      state.statusMsg = "Built-in demo channels active";
+      state.tv = [];
+      state.statusMsg = "playlist.m3u load failed";
     }
     render();
   }
 
-  function getFilteredEvents() {
-    if (state.sport === "All") return state.events;
-    return state.events.filter(
-      (ev) => String(ev.sport || "").toLowerCase() === state.sport.toLowerCase()
-    );
+  function getCountries() {
+    const set = new Set(["All"]);
+    state.tv.forEach((ch) => {
+      if (ch.category) set.add(ch.category);
+    });
+    return Array.from(set);
   }
 
-  function renderCard(item, subtitle, badge) {
+  function renderCard(item) {
     const fav = isFavorite(item.id);
     const card = document.createElement("div");
     card.style.cssText =
@@ -238,9 +156,8 @@
 
     const info = document.createElement("div");
     info.innerHTML = `
-      <div style="font-size:11px;color:#60a5fa;font-weight:700;margin-bottom:4px;">${badge}</div>
-      <div style="font-size:15px;font-weight:700;color:#f9fafb;">${item.title || item.name}</div>
-      <div style="font-size:12px;color:#9ca3af;margin-top:2px;">${subtitle}</div>
+      <div style="font-size:11px;color:#60a5fa;font-weight:700;margin-bottom:4px;">${item.category}</div>
+      <div style="font-size:15px;font-weight:700;color:#f9fafb;">${item.name}</div>
     `;
 
     const actions = document.createElement("div");
@@ -251,22 +168,13 @@
     watchBtn.textContent = "Watch";
     watchBtn.style.cssText =
       "background:#2563eb;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;";
-    watchBtn.addEventListener("click", () => {
-      playStream(item.title || item.name, item.streamUrl);
-    });
+    watchBtn.addEventListener("click", () => playStream(item.name, item.streamUrl));
 
     const favBtn = document.createElement("button");
     favBtn.type = "button";
     favBtn.textContent = fav ? "Saved" : "Save";
     favBtn.style.cssText = `background:${fav ? "#065f46" : "#1f2937"};color:#fff;border:1px solid #374151;border-radius:8px;padding:8px 10px;font-weight:600;cursor:pointer;`;
-    favBtn.addEventListener("click", () => {
-      toggleFavorite({
-        id: item.id,
-        title: item.title || item.name,
-        category: subtitle,
-        streamUrl: item.streamUrl
-      });
-    });
+    favBtn.addEventListener("click", () => toggleFavorite(item));
 
     actions.appendChild(watchBtn);
     actions.appendChild(favBtn);
@@ -283,7 +191,7 @@
 
     const tabsBar = document.createElement("div");
     tabsBar.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;";
-    ["EVENTS", "LIVE TV", "LIVE RADIO", "FAVOURITES"].forEach((tabName) => {
+    ["LIVE TV", "FAVOURITES"].forEach((tabName) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.textContent = tabName;
@@ -299,19 +207,19 @@
     });
     root.appendChild(tabsBar);
 
-    if (state.tab === "EVENTS") {
+    if (state.tab === "LIVE TV") {
       const filters = document.createElement("div");
       filters.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;";
-      ["All", "Cricket", "Football", "Other"].forEach((sp) => {
+      getCountries().forEach((c) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.textContent = sp;
-        const active = state.sport === sp;
+        b.textContent = c;
+        const active = state.country === c;
         b.style.cssText = `padding:6px 12px;border-radius:999px;border:1px solid ${
           active ? "#60a5fa" : "#374151"
         };background:${active ? "#1e3a8a" : "#0f172a"};color:#e5e7eb;cursor:pointer;`;
         b.addEventListener("click", () => {
-          state.sport = sp;
+          state.country = c;
           render();
         });
         filters.appendChild(b);
@@ -322,25 +230,17 @@
     const list = document.createElement("div");
     list.style.cssText = "display:flex;flex-direction:column;gap:10px;";
 
-    if (state.tab === "EVENTS") {
-      const items = getFilteredEvents();
-      if (!items.length) {
-        list.innerHTML = `<div style="padding:24px;text-align:center;background:#111827;border-radius:12px;color:#9ca3af;">No ${state.sport} events right now.</div>`;
-      } else {
-        items.forEach((ev) => list.appendChild(renderCard(ev, ev.sport, ev.status || "LIVE")));
-      }
-    } else if (state.tab === "LIVE TV") {
-      state.tv.forEach((ch) => list.appendChild(renderCard(ch, ch.category, "LIVE TV")));
-    } else if (state.tab === "LIVE RADIO") {
-      state.radio.forEach((rad) => list.appendChild(renderCard(rad, rad.category, "LIVE RADIO")));
-    } else if (state.tab === "FAVOURITES") {
-      if (!state.favorites.length) {
-        list.innerHTML = `<div style="padding:24px;text-align:center;background:#111827;border-radius:12px;color:#9ca3af;">No saved channels yet. Tap Save on any channel.</div>`;
-      } else {
-        state.favorites.forEach((fav) =>
-          list.appendChild(renderCard(fav, fav.category || "Saved", "FAVOURITE"))
-        );
-      }
+    const items =
+      state.tab === "FAVOURITES"
+        ? state.favorites
+        : state.country === "All"
+        ? state.tv
+        : state.tv.filter((ch) => ch.category === state.country);
+
+    if (!items.length) {
+      list.innerHTML = `<div style="padding:24px;text-align:center;background:#111827;border-radius:12px;color:#9ca3af;">No channels found.</div>`;
+    } else {
+      items.forEach((ch) => list.appendChild(renderCard(ch)));
     }
 
     root.appendChild(list);
@@ -353,27 +253,12 @@
     }
   }
 
-  function wireExistingControlsIfAny() {
-    document.querySelectorAll("button, a").forEach((el) => {
-      const txt = (el.textContent || "").trim().toUpperCase();
-      if (txt === "BROWSE LIVE TV") {
-        el.addEventListener("click", (e) => {
-          e.preventDefault();
-          state.tab = "LIVE TV";
-          render();
-        });
-      }
-    });
-  }
-
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => {
-      wireExistingControlsIfAny();
       render();
       loadChannels();
     });
   } else {
-    wireExistingControlsIfAny();
     render();
     loadChannels();
   }
