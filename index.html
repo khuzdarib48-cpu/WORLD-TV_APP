@@ -15,83 +15,86 @@
       --accent: #2e3192;
       --active: #1d4ed8;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--ink); font-size: 15px; padding-bottom: 130px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; min-width: 0; }
+    html, body { width: 100%; max-width: 100vw; overflow-x: hidden; background: var(--bg); color: var(--ink); font-size: 15px; padding-bottom: 130px; }
 
-    /* Top bar: ONLY app name */
     .topbar {
-      position: sticky; top: 0; z-index: 30;
+      position: sticky; top: 0; z-index: 30; width: 100%;
       background: var(--card); border-bottom: 1px solid var(--line);
       padding: 12px 14px; display: flex; align-items: center; justify-content: center;
     }
     .brand { font-weight: 900; font-size: 21px; letter-spacing: 0.6px; }
 
     .nav-tabs {
-      position: sticky; top: 51px; z-index: 25;
+      position: sticky; top: 51px; z-index: 25; width: 100%;
       background: var(--card); border-bottom: 1px solid var(--line);
-      display: grid; grid-template-columns: repeat(4, 1fr);
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
     }
     .nav-tab {
-      border: 0; background: transparent; padding: 10px 4px;
-      font-size: 12px; font-weight: 900; color: var(--muted);
+      border: 0; background: transparent; padding: 10px 2px;
+      font-size: 11px; font-weight: 900; color: var(--muted);
       cursor: pointer; border-bottom: 3px solid transparent;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .nav-tab.active { color: var(--active); border-bottom-color: var(--active); }
 
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 12px; display: grid; gap: 12px; }
+    .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 12px; display: grid; gap: 12px; overflow-x: hidden; }
 
-    .flag-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .flag-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; max-width: 100%; }
     .flag-pill {
-      display: inline-flex; align-items: center; gap: 8px;
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
       background: var(--card); border: 1.5px solid #94a3b8; border-radius: 999px;
-      padding: 6px 14px 6px 8px; font-size: 13px; font-weight: 800; color: var(--ink);
+      padding: 6px 12px 6px 7px; font-size: 12px; font-weight: 800; color: var(--ink);
       cursor: pointer; white-space: nowrap;
     }
     .flag-pill.active { border-color: var(--active); background: #eff6ff; color: var(--active); }
     .flag-dot {
-      width: 24px; height: 24px; border-radius: 999px;
+      width: 22px; height: 22px; border-radius: 999px;
       display: grid; place-items: center; font-size: 10px; font-weight: 900;
       color: #fff; background: var(--accent);
     }
 
     select.cat-dd {
-      width: 100%; border: 2px solid var(--accent); border-radius: 999px;
-      background: var(--card); padding: 10px 16px; font-size: 15px; font-weight: 800; color: var(--ink);
+      width: 100%; max-width: 100%; border: 2px solid var(--accent); border-radius: 999px;
+      background: var(--card); padding: 10px 16px; font-size: 14px; font-weight: 800; color: var(--ink);
     }
 
     .sec-head {
       width: 100%; display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 8px; gap: 8px;
     }
-    .sec-title { font-size: 17px; font-weight: 900; }
+    .sec-title { font-size: 16px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .see-all {
       border: 0; background: transparent; color: var(--active);
-      font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+      font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
 
-    .h-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; width: 100%; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
-    .ch-card {
-      min-width: 104px; flex: 0 0 104px; background: var(--card);
-      border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 6px;
-      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    .h-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+    @media (min-width: 640px) {
+      .h-row, .grid-3 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
-    .grid-3 .ch-card { min-width: 0; flex: initial; width: 100%; }
+
+    .ch-card {
+      width: 100%; background: var(--card);
+      border: 1.5px solid var(--line); border-radius: 10px; padding: 7px 5px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px;
+    }
     .ch-logo {
-      width: 100%; height: 64px; border-radius: 8px; background: #f8fafc;
+      width: 100%; height: 58px; border-radius: 8px; background: #f8fafc;
       display: flex; align-items: center; justify-content: center; overflow: hidden;
-      font-weight: 900; font-size: 15px; color: var(--accent);
+      font-weight: 900; font-size: 14px; color: var(--accent);
     }
     .ch-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .ch-name {
-      width: 100%; font-size: 12px; font-weight: 700; color: var(--ink);
+      width: 100%; font-size: 11px; font-weight: 700; color: var(--ink);
       text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* Floating Draggable Player (controls ALWAYS visible unless Locked) */
+    /* Floating Draggable Player + Auto-Hide Controls */
     .float-player {
       position: fixed; right: 10px; bottom: 12px;
-      width: 292px; max-width: 92vw;
+      width: min(296px, calc(100vw - 20px));
       background: #05070c; color: #fff;
       border-radius: 10px; overflow: hidden;
       border: 1.5px solid rgba(255,255,255,0.28);
@@ -103,6 +106,12 @@
       width: min(640px, 96vw); left: 50% !important; top: 50% !important;
       transform: translate(-50%, -50%);
     }
+    .fp-top, .fp-center, .fp-bar, .fp-foot { transition: opacity 0.2s ease; }
+    .float-player.idle:not(.locked) .fp-top,
+    .float-player.idle:not(.locked) .fp-center,
+    .float-player.idle:not(.locked) .fp-bar,
+    .float-player.idle:not(.locked) .fp-foot { opacity: 0; pointer-events: none; }
+
     .fp-top {
       display: flex; align-items: center; gap: 4px; padding: 6px 8px;
       background: #111827; font-size: 11px; font-weight: 800; cursor: grab;
@@ -235,7 +244,7 @@
       { id: 'uk-1', name: 'UK HD', country: 'UK', cat: 'News', logo: '', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] }
     ];
 
-    const DB_NAME = 'world_tv_db_v8';
+    const DB_NAME = 'world_tv_db_v9';
     const STORE = 'channels';
     let db = null;
 
@@ -272,7 +281,7 @@
     let allChannels = [];
     let favs = JSON.parse(localStorage.getItem('world_tv_fav_ids') || '[]');
     let tab = 'tv', cat = 'All (Category)', selectedCountry = 'ALL', seeAllCountry = null;
-    let curCh = null, curIdx = 0, hls = null, manualLand = false, speedIdx = 0;
+    let curCh = null, curIdx = 0, hls = null, manualLand = false, speedIdx = 0, idleTimer = null;
     const SPEEDS = [1, 1.25, 1.5, 0.75];
 
     const view = document.getElementById('view');
@@ -281,6 +290,14 @@
     const video = document.getElementById('video');
     const playPause = document.getElementById('playPause');
     const fpBadge = document.getElementById('fpBadge');
+
+    function resetIdleTimer() {
+      floatPlayer.classList.remove('idle');
+      clearTimeout(idleTimer);
+      if (floatPlayer.classList.contains('show') && !floatPlayer.classList.contains('locked')) {
+        idleTimer = setTimeout(() => floatPlayer.classList.add('idle'), 3000);
+      }
+    }
 
     const fmtClock = (s) => {
       if (!isFinite(s) || s < 0) return '00.00.00';
@@ -302,6 +319,7 @@
       floatPlayer.classList.add('show');
       dockPill.classList.remove('show');
       syncOrientation();
+      resetIdleTimer();
       document.getElementById('fpTitle').textContent = `${ch.name} (${ch.country})`;
       fpBadge.textContent = `S${curIdx + 1} LIVE`;
       document.getElementById('fpFav').textContent = favs.includes(ch.id) ? 'Saved' : 'Fav';
@@ -397,7 +415,7 @@
         const sec = document.createElement('div');
         sec.innerHTML = `<div class="sec-head"><span class="sec-title">${c}</span><button class="see-all" onclick="seeAllCountry='${c}';render()">See All ›</button></div>`;
         const row = document.createElement('div'); row.className = 'h-row';
-        list.slice(0, 20).forEach(ch => row.appendChild(makeCard(ch)));
+        list.slice(0, 4).forEach(ch => row.appendChild(makeCard(ch)));
         sec.appendChild(row);
         view.appendChild(sec);
       });
@@ -406,6 +424,7 @@
     (() => {
       let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
       const start = (e) => {
+        if (floatPlayer.classList.contains('idle')) { resetIdleTimer(); return; }
         if (manualLand || floatPlayer.classList.contains('locked') || e.target.closest('button,input')) return;
         dragging = true;
         const r = floatPlayer.getBoundingClientRect();
@@ -418,10 +437,11 @@
       document.getElementById('dragStage').addEventListener('pointerdown', start);
       floatPlayer.addEventListener('pointermove', (e) => {
         if (!dragging) return;
+        resetIdleTimer();
         floatPlayer.style.left = `${Math.max(0, Math.min(innerWidth - floatPlayer.offsetWidth, ox + e.clientX - sx))}px`;
         floatPlayer.style.top = `${Math.max(0, Math.min(innerHeight - floatPlayer.offsetHeight, oy + e.clientY - sy))}px`;
       });
-      floatPlayer.addEventListener('pointerup', () => { dragging = false; });
+      floatPlayer.addEventListener('pointerup', () => { dragging = false; resetIdleTimer(); });
     })();
 
     const seekBar = document.getElementById('seekBar');
@@ -432,26 +452,27 @@
         seekBar.value = (video.currentTime / video.duration) * 100;
       }
     };
-    seekBar.oninput = () => { if (isFinite(video.duration) && video.duration > 0) video.currentTime = (seekBar.value / 100) * video.duration; };
+    seekBar.oninput = () => { resetIdleTimer(); if (isFinite(video.duration) && video.duration > 0) video.currentTime = (seekBar.value / 100) * video.duration; };
 
     document.getElementById('fpRot').onclick = async () => {
       manualLand = !manualLand;
       document.getElementById('fpRot').classList.toggle('active', manualLand);
       syncOrientation();
+      resetIdleTimer();
       try {
         if (screen.orientation?.lock) manualLand ? await screen.orientation.lock('landscape') : screen.orientation.unlock?.();
       } catch {}
     };
-    document.getElementById('fpLock').onclick = () => floatPlayer.classList.add('locked');
-    document.getElementById('unlockBtn').onclick = () => floatPlayer.classList.remove('locked');
-    document.getElementById('fpSpeed').onclick = (e) => { speedIdx = (speedIdx + 1) % SPEEDS.length; video.playbackRate = SPEEDS[speedIdx]; e.target.textContent = `${SPEEDS[speedIdx]}x`; };
-    document.getElementById('rew10').onclick = () => { video.currentTime = Math.max(0, (video.currentTime || 0) - 10); };
-    document.getElementById('fwd10').onclick = () => { video.currentTime = (video.currentTime || 0) + 10; };
-    playPause.onclick = () => { if (video.paused) { video.play().catch(() => {}); playPause.textContent = 'II'; } else { video.pause(); playPause.textContent = 'Play'; } };
-    document.getElementById('fpMute').onclick = (e) => { video.muted = !video.muted; e.target.textContent = video.muted ? 'Unmute' : 'Mute'; };
-    document.getElementById('fpClose').onclick = () => { video.pause(); manualLand = false; floatPlayer.classList.remove('show', 'land', 'locked'); if (curCh) dockPill.classList.add('show'); };
-    dockPill.onclick = () => { if (!curCh) return; floatPlayer.classList.add('show'); dockPill.classList.remove('show'); syncOrientation(); video.play().catch(() => {}); };
-    document.getElementById('fpFav').onclick = () => { if (!curCh) return; favs = favs.includes(curCh.id) ? favs.filter(x => x !== curCh.id) : [...favs, curCh.id]; localStorage.setItem('world_tv_fav_ids', JSON.stringify(favs)); document.getElementById('fpFav').textContent = favs.includes(curCh.id) ? 'Saved' : 'Fav'; };
+    document.getElementById('fpLock').onclick = () => { clearTimeout(idleTimer); floatPlayer.classList.remove('idle'); floatPlayer.classList.add('locked'); };
+    document.getElementById('unlockBtn').onclick = () => { floatPlayer.classList.remove('locked'); resetIdleTimer(); };
+    document.getElementById('fpSpeed').onclick = (e) => { speedIdx = (speedIdx + 1) % SPEEDS.length; video.playbackRate = SPEEDS[speedIdx]; e.target.textContent = `${SPEEDS[speedIdx]}x`; resetIdleTimer(); };
+    document.getElementById('rew10').onclick = () => { video.currentTime = Math.max(0, (video.currentTime || 0) - 10); resetIdleTimer(); };
+    document.getElementById('fwd10').onclick = () => { video.currentTime = (video.currentTime || 0) + 10; resetIdleTimer(); };
+    playPause.onclick = () => { if (video.paused) { video.play().catch(() => {}); playPause.textContent = 'II'; } else { video.pause(); playPause.textContent = 'Play'; } resetIdleTimer(); };
+    document.getElementById('fpMute').onclick = (e) => { video.muted = !video.muted; e.target.textContent = video.muted ? 'Unmute' : 'Mute'; resetIdleTimer(); };
+    document.getElementById('fpClose').onclick = () => { clearTimeout(idleTimer); video.pause(); manualLand = false; floatPlayer.classList.remove('show', 'land', 'locked', 'idle'); if (curCh) dockPill.classList.add('show'); };
+    dockPill.onclick = () => { if (!curCh) return; floatPlayer.classList.add('show'); dockPill.classList.remove('show'); syncOrientation(); resetIdleTimer(); video.play().catch(() => {}); };
+    document.getElementById('fpFav').onclick = () => { if (!curCh) return; favs = favs.includes(curCh.id) ? favs.filter(x => x !== curCh.id) : [...favs, curCh.id]; localStorage.setItem('world_tv_fav_ids', JSON.stringify(favs)); document.getElementById('fpFav').textContent = favs.includes(curCh.id) ? 'Saved' : 'Fav'; resetIdleTimer(); };
 
     document.querySelectorAll('.nav-tab').forEach(b => b.onclick = () => {
       document.querySelectorAll('.nav-tab').forEach(x => x.classList.remove('active'));
