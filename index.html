@@ -187,7 +187,6 @@
   <header class="topbar">
     <div class="brand">WORLD TV</div>
     <div class="top-actions">
-      <button id="loadSlotsBtn" class="top-btn" type="button">+ Network Slots</button>
       <button id="openAddModal" class="top-btn primary" type="button">+ Add Channels</button>
       <button id="exportJsonBtn" class="top-btn" type="button">Export</button>
     </div>
@@ -219,10 +218,10 @@
 
       <div id="singleForm" class="field-grid">
         <input id="chId" type="hidden" />
-        <input id="chName" class="in" placeholder="Channel Name (e.g. Star Sports 1 HD)" />
+        <input id="chName" class="in" placeholder="Channel Name (e.g. A Sports HD)" />
         <div class="field-row">
-          <input id="chCountry" class="in" placeholder="Country (e.g. India)" />
-          <input id="chCat" class="in" placeholder="Category (Sports, Movies, Music)" />
+          <input id="chCountry" class="in" placeholder="Country (e.g. Pakistan)" />
+          <input id="chCat" class="in" placeholder="Category (Sports, News, Entertainment)" />
         </div>
         <div class="field-row">
           <select id="chType" class="m-sel">
@@ -288,16 +287,6 @@
     const KNOWN_FLAGS = { Bangladesh: 'BD', India: 'IN', USA: 'US', UK: 'UK', Pakistan: 'PK', Qatar: 'QA', World: 'WR' };
     const BASE_CATS = ['All (Category)', 'Sports', 'Entertainment', 'Movies', 'Music', 'News', 'Events', 'Radio'];
 
-    const BASE_CHANNELS = [
-      { id: 'bd-1', name: 'Channel BD', country: 'Bangladesh', cat: 'News', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'in-1', name: '9X Jalwa', country: 'India', cat: 'Music', type: 'tv', urls: ['https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8', 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'in-2', name: '7S Music', country: 'India', cat: 'Music', type: 'tv', urls: ['https://cdn.pishow.tv/ott/live/1257/master.m3u8', 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'us-1', name: 'USA Live', country: 'USA', cat: 'Entertainment', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'uk-1', name: 'UK HD', country: 'UK', cat: 'News', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'pk-1', name: 'PTV Sports', country: 'Pakistan', cat: 'Sports', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] }
-    ];
-
-    // Ready-to-fill network slots (no fake streams; add your own .m3u8 URLs)
     const NETWORK_SLOTS = [
       { id: 'slot-star-1', name: 'Star Sports 1', country: 'India', cat: 'Sports', type: 'events', urls: [] },
       { id: 'slot-star-2', name: 'Star Sports 1 Hindi', country: 'India', cat: 'Sports', type: 'events', urls: [] },
@@ -309,9 +298,42 @@
       { id: 'slot-gold-2', name: 'Goldmines Bollywood', country: 'India', cat: 'Movies', type: 'tv', urls: [] }
     ];
 
-    document.getElementById('templateText').value = JSON.stringify(NETWORK_SLOTS, null, 2);
+    const PAKISTAN_CHANNELS = [
+      { id: 'pk-1', name: 'PTV Sports', country: 'Pakistan', cat: 'Sports', type: 'events', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
+      { id: 'pk-wish', name: 'Wish News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
+      { id: 'pk-ptv-bolan', name: 'PTV Bolan', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'pk-ten-sports', name: 'Ten Sports', country: 'Pakistan', cat: 'Sports', type: 'events', urls: [] },
+      { id: 'pk-a-sports', name: 'A Sports', country: 'Pakistan', cat: 'Sports', type: 'events', urls: [] },
+      { id: 'pk-geo-news', name: 'Geo News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
+      { id: 'pk-ary-news', name: 'ARY News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
+      { id: 'pk-samaa', name: 'Samaa TV', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
+      { id: 'pk-hum-tv', name: 'Hum TV', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'pk-geo-ent', name: 'Geo Entertainment', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'pk-ary-digital', name: 'ARY Digital', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'pk-ptv-home', name: 'PTV Home', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'pk-ptv-national', name: 'PTV National', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'pk-express-news', name: 'Express News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
+      { id: 'pk-dunya-news', name: 'Dunya News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
+      { id: 'pk-bol-news', name: 'BOL News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
+      { id: 'pk-24-news', name: '24 News HD', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
+      { id: 'pk-atv', name: 'ATV Pakistan', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'pk-a-plus', name: 'A-Plus TV', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'pk-urdutv', name: 'Urdu 1', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] }
+    ];
 
-    const DB_NAME = 'world_tv_db_v12';
+    const BASE_CHANNELS = [
+      { id: 'bd-1', name: 'Channel BD', country: 'Bangladesh', cat: 'News', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
+      { id: 'in-1', name: '9X Jalwa', country: 'India', cat: 'Music', type: 'tv', urls: ['https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8', 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
+      { id: 'in-2', name: '7S Music', country: 'India', cat: 'Music', type: 'tv', urls: ['https://cdn.pishow.tv/ott/live/1257/master.m3u8', 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
+      ...NETWORK_SLOTS,
+      ...PAKISTAN_CHANNELS,
+      { id: 'us-1', name: 'USA Live', country: 'USA', cat: 'Entertainment', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
+      { id: 'uk-1', name: 'UK HD', country: 'UK', cat: 'News', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] }
+    ];
+
+    document.getElementById('templateText').value = JSON.stringify([...PAKISTAN_CHANNELS, ...NETWORK_SLOTS], null, 2);
+
+    const DB_NAME = 'world_tv_db_v14';
     const STORE = 'channels';
     let db = null;
 
@@ -386,12 +408,18 @@
     const zoomBadge = document.getElementById('zoomBadge');
 
     let zoomScale = 1, panX = 0, panY = 0;
+    function resetZoom() {
+      zoomScale = 1; panX = 0; panY = 0;
+      video.style.transform = 'translate(0px, 0px) scale(1)';
+      zoomBadge.classList.remove('show');
+    }
     function applyZoom() {
+      if (!isFs()) { resetZoom(); return; }
       video.style.transform = zoomScale > 1.02 ? `translate(${panX}px, ${panY}px) scale(${zoomScale})` : 'translate(0px, 0px) scale(1)';
       zoomBadge.textContent = `Zoom ${zoomScale.toFixed(1)}x (Reset)`;
       zoomBadge.classList.toggle('show', zoomScale > 1.02);
     }
-    zoomBadge.onclick = () => { zoomScale = 1; panX = 0; panY = 0; applyZoom(); };
+    zoomBadge.onclick = resetZoom;
 
     window.addChannels = async function(newList = []) {
       if (!Array.isArray(newList) || !newList.length) return 0;
@@ -410,7 +438,7 @@
       document.getElementById('mTabSingle').click();
       document.getElementById('chId').value = ch?.id || '';
       document.getElementById('chName').value = ch?.name || '';
-      document.getElementById('chCountry').value = ch?.country || 'India';
+      document.getElementById('chCountry').value = ch?.country || 'Pakistan';
       document.getElementById('chCat').value = ch?.cat || 'Entertainment';
       document.getElementById('chType').value = ch?.type || 'tv';
       document.getElementById('chLogo').value = ch?.logo || '';
@@ -427,8 +455,10 @@
     function isFs() { return Boolean(document.fullscreenElement || document.webkitFullscreenElement || manualLand); }
     function syncLand() {
       const fsActive = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-      floatPlayer.classList.toggle('land', manualLand || fsActive);
-      document.getElementById('fpExpand').classList.toggle('active', manualLand || fsActive);
+      const active = manualLand || fsActive;
+      floatPlayer.classList.toggle('land', active);
+      document.getElementById('fpExpand').classList.toggle('active', active);
+      if (!active) resetZoom();
     }
     document.addEventListener('fullscreenchange', syncLand);
     document.addEventListener('webkitfullscreenchange', syncLand);
@@ -436,13 +466,13 @@
     function playChannel(ch, idx = 0) {
       if (!ch.urls || !ch.urls.length) {
         openEditModal(ch);
-        modalStatus.textContent = 'Add a valid .m3u8 stream URL for this slot.';
+        modalStatus.textContent = 'Add a valid .m3u8 stream URL for this channel.';
         return;
       }
       curCh = ch;
       curIdx = idx % ch.urls.length;
       const url = ch.urls[curIdx];
-      zoomScale = 1; panX = 0; panY = 0; applyZoom();
+      resetZoom();
       floatPlayer.classList.add('show', 'hud-hidden');
       dockPill.classList.remove('show');
       syncLand();
@@ -539,7 +569,6 @@
       });
     }
 
-    // Pinch zoom + pan + drag
     (() => {
       const stage = document.getElementById('dragStage');
       let mode = 'none', startDist = 0, startScale = 1, sx = 0, sy = 0, ox = 0, oy = 0, moved = false, lastTap = 0;
@@ -547,9 +576,9 @@
       stage.addEventListener('touchstart', (e) => {
         if (e.target.closest('button,input') || floatPlayer.classList.contains('locked')) return;
         moved = false;
-        if (e.touches.length === 2) { mode = 'pinch'; startDist = dist(e.touches[0], e.touches[1]); startScale = zoomScale; return; }
+        if (isFs() && e.touches.length === 2) { mode = 'pinch'; startDist = dist(e.touches[0], e.touches[1]); startScale = zoomScale; return; }
         const t = e.touches[0];
-        if (zoomScale > 1.02) { mode = 'pan'; sx = t.clientX; sy = t.clientY; ox = panX; oy = panY; }
+        if (isFs() && zoomScale > 1.02) { mode = 'pan'; sx = t.clientX; sy = t.clientY; ox = panX; oy = panY; }
         else if (!isFs()) {
           mode = 'drag'; const r = floatPlayer.getBoundingClientRect();
           sx = t.clientX; sy = t.clientY; ox = r.left; oy = r.top;
@@ -565,7 +594,7 @@
         if (mode === 'pan' && e.touches.length === 1) {
           e.preventDefault(); const t = e.touches[0]; const dx = t.clientX - sx, dy = t.clientY - sy;
           if (Math.hypot(dx, dy) > 5) moved = true;
-          const maxPan = 140 * (zoomScale - 1);
+          const maxPan = 180 * (zoomScale - 1);
           panX = Math.max(-maxPan, Math.min(maxPan, ox + dx)); panY = Math.max(-maxPan, Math.min(maxPan, oy + dy)); applyZoom(); return;
         }
         if (mode === 'drag' && e.touches.length === 1) {
@@ -579,7 +608,7 @@
         if (e.touches.length === 0) {
           if (!moved && mode !== 'pinch') {
             const now = Date.now();
-            if (now - lastTap < 280) { zoomScale = zoomScale > 1.05 ? 1 : 2; panX = 0; panY = 0; applyZoom(); lastTap = 0; }
+            if (isFs() && now - lastTap < 280) { zoomScale = zoomScale > 1.05 ? 1 : 2; panX = 0; panY = 0; applyZoom(); lastTap = 0; }
             else { lastTap = now; setTimeout(() => { if (Date.now() - lastTap >= 270 && lastTap !== 0) { floatPlayer.classList.toggle('hud-hidden'); lastTap = 0; } }, 290); }
           }
           mode = 'none';
@@ -587,10 +616,6 @@
       });
     })();
 
-    document.getElementById('loadSlotsBtn').onclick = async () => {
-      const added = await window.addChannels(NETWORK_SLOTS);
-      alert(`Loaded ${added} network slots (Star Sports, Sony, Zee, Goldmines). Add your .m3u8 URLs anytime.`);
-    };
     document.getElementById('openAddModal').onclick = () => openEditModal(null);
     document.getElementById('fpEdit').onclick = (e) => { e.stopPropagation(); if (curCh) openEditModal(curCh); };
     document.getElementById('closeAddModal').onclick = () => addModal.classList.remove('open');
@@ -609,7 +634,7 @@
     document.getElementById('saveSingleCh').onclick = async () => {
       const id = document.getElementById('chId').value.trim() || undefined;
       const name = document.getElementById('chName').value.trim();
-      const countryVal = document.getElementById('chCountry').value.trim() || 'India';
+      const countryVal = document.getElementById('chCountry').value.trim() || 'Pakistan';
       const catVal = document.getElementById('chCat').value.trim() || 'Entertainment';
       const typeVal = document.getElementById('chType').value;
       const logoVal = document.getElementById('chLogo').value.trim();
@@ -661,7 +686,7 @@
       } catch {}
     };
     document.getElementById('fpClose').onclick = async (e) => {
-      e.stopPropagation(); video.pause(); manualLand = false; zoomScale = 1; panX = 0; panY = 0; applyZoom();
+      e.stopPropagation(); video.pause(); manualLand = false; resetZoom();
       try { if (document.fullscreenElement) await document.exitFullscreen(); if (screen.orientation?.unlock) screen.orientation.unlock(); } catch {}
       floatPlayer.classList.remove('show', 'land', 'locked'); floatPlayer.classList.add('hud-hidden');
       if (curCh) dockPill.classList.add('show');
