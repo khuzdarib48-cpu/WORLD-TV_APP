@@ -24,10 +24,10 @@
       padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .brand { font-weight: 900; font-size: 19px; letter-spacing: 0.6px; }
-    .top-actions { display: flex; gap: 6px; align-items: center; }
+    .top-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .top-btn {
       border: 1.5px solid var(--accent); background: var(--card); color: var(--accent);
-      border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+      border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
     .top-btn.primary { background: var(--active); border-color: var(--active); color: #fff; }
 
@@ -83,6 +83,11 @@
       padding: 7px 5px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px;
       position: relative;
     }
+    .ch-card.pending { border-style: dashed; border-color: #f59e0b; background: #fffbeb; }
+    .ch-tag {
+      position: absolute; top: 4px; right: 4px; font-size: 9px; font-weight: 800;
+      padding: 1px 5px; border-radius: 999px; background: #fef3c7; color: #92400e;
+    }
     .ch-logo {
       width: 100%; height: 58px; border-radius: 6px; background: #f8fafc;
       display: flex; align-items: center; justify-content: center; overflow: hidden;
@@ -91,20 +96,19 @@
     .ch-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .ch-name { width: 100%; font-size: 11px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Modal for adding channels across all countries */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 200;
       display: none; align-items: center; justify-content: center; padding: 12px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      width: min(560px, 100%); max-height: 90vh; overflow-y: auto;
+      width: min(580px, 100%); max-height: 90vh; overflow-y: auto;
       background: var(--card); border-radius: 14px; padding: 16px; display: grid; gap: 12px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.4);
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; }
     .modal-title { font-size: 16px; font-weight: 900; }
-    .modal-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .modal-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .m-tab {
       border: 1.5px solid var(--line); background: #f8fafc; border-radius: 8px;
       padding: 8px; font-size: 12px; font-weight: 800; cursor: pointer;
@@ -125,7 +129,6 @@
     .btn.primary { background: var(--active); color: #fff; }
     .btn.danger { background: #fee2e2; color: #b91c1c; }
 
-    /* Floating Player */
     .float-player {
       position: fixed; right: 10px; bottom: 12px;
       width: min(320px, calc(100vw - 20px));
@@ -141,93 +144,42 @@
       left: 0 !important; top: 0 !important; right: 0 !important; bottom: 0 !important;
       transform: none !important; border-radius: 0; z-index: 9999;
     }
-
     .fp-stage { position: relative; width: 100%; height: 100%; aspect-ratio: 16 / 9; background: #000; touch-action: none; overflow: hidden; }
     .float-player.land .fp-stage,
     .float-player:fullscreen .fp-stage,
     .float-player:-webkit-full-screen .fp-stage { width: 100%; height: 100%; aspect-ratio: auto; }
-    video {
-      width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;
-      transform-origin: center center; will-change: transform;
-    }
+    video { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; transform-origin: center center; will-change: transform; }
 
     .zoom-badge {
       position: fixed; left: 50%; top: 20px; transform: translateX(-50%); z-index: 10002;
       background: rgba(15,23,42,0.88); color: #fff; border: 1px solid rgba(255,255,255,0.25);
-      border-radius: 999px; padding: 4px 12px; font-size: 11px; font-weight: 800;
-      display: none; cursor: pointer;
+      border-radius: 999px; padding: 4px 12px; font-size: 11px; font-weight: 800; display: none; cursor: pointer;
     }
     .zoom-badge.show { display: block; }
 
     .fp-hud { transition: opacity 0.16s ease; }
     .float-player.hud-hidden .fp-hud { opacity: 0; pointer-events: none; }
-
     .fp-strip {
       position: absolute; left: 0; right: 0; top: 0; z-index: 10;
-      display: flex; align-items: center; gap: 6px;
-      padding: 6px 8px; background: linear-gradient(to bottom, rgba(0,0,0,0.82), transparent);
-      font-size: 11px; font-weight: 800; cursor: grab;
+      display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.82), transparent); font-size: 11px; font-weight: 800; cursor: grab;
     }
     .fp-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fp-top-btn {
-      border: 0; background: rgba(0,0,0,0.45); color: #fff; font-size: 13px; font-weight: 900;
-      cursor: pointer; padding: 2px 7px; border-radius: 4px; touch-action: manipulation;
-    }
-
-    .fp-center {
-      position: absolute; inset: 0; z-index: 6;
-      display: flex; align-items: center; justify-content: center; gap: 18px;
-      background: rgba(0,0,0,0.16); pointer-events: none;
-    }
-    .c-btn {
-      border: 1.5px solid rgba(255,255,255,0.75); background: rgba(0,0,0,0.62); color: #fff;
-      border-radius: 999px; font-size: 10px; font-weight: 800; cursor: pointer;
-      display: grid; place-items: center; touch-action: manipulation; pointer-events: auto;
-    }
+    .fp-top-btn { border: 0; background: rgba(0,0,0,0.45); color: #fff; font-size: 13px; font-weight: 900; cursor: pointer; padding: 2px 7px; border-radius: 4px; }
+    .fp-center { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; gap: 18px; background: rgba(0,0,0,0.16); pointer-events: none; }
+    .c-btn { border: 1.5px solid rgba(255,255,255,0.75); background: rgba(0,0,0,0.62); color: #fff; border-radius: 999px; font-size: 10px; font-weight: 800; cursor: pointer; display: grid; place-items: center; pointer-events: auto; }
     .c-seek { width: 34px; height: 34px; }
     .c-play { width: 42px; height: 42px; font-size: 14px; }
-
-    .fp-bottom {
-      position: absolute; left: 0; right: 0; bottom: 0; z-index: 10;
-      background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.35));
-      padding: 4px 8px 6px; display: grid; gap: 3px;
-    }
+    .fp-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.35)); padding: 4px 8px 6px; display: grid; gap: 3px; }
     .fp-time-row { display: flex; align-items: center; gap: 6px; font-size: 9px; font-variant-numeric: tabular-nums; }
     .fp-time-row input[type="range"] { flex: 1; accent-color: #fff; height: 4px; cursor: pointer; }
     .fp-bar { display: flex; align-items: center; justify-content: space-around; gap: 4px; }
-    .b-btn {
-      border: 0; background: transparent; color: #fff; font-size: 13px; font-weight: 800;
-      cursor: pointer; padding: 3px 8px; border-radius: 4px; touch-action: manipulation;
-    }
+    .b-btn { border: 0; background: transparent; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; padding: 3px 8px; border-radius: 4px; }
     .b-btn.active { background: var(--active); }
-
-    .settings-pop {
-      position: fixed; right: 14px; bottom: 112px; z-index: 10001;
-      background: #111827; color: #fff; border: 1px solid #374151;
-      border-radius: 8px; padding: 6px; display: none; flex-direction: column; gap: 3px;
-      min-width: 135px;
-    }
-    .settings-pop.open { display: flex; }
-    .settings-pop .pop-lbl { font-size: 10px; color: #9ca3af; padding: 2px 8px; font-weight: 800; }
-    .settings-pop button {
-      border: 0; background: transparent; color: #fff; text-align: left;
-      padding: 6px 8px; font-size: 11px; font-weight: 700; border-radius: 5px; cursor: pointer;
-    }
-    .settings-pop button.active { background: var(--active); }
-
     .float-player.locked .fp-hud { display: none; }
-    .unlock-btn {
-      display: none; position: absolute; left: 8px; bottom: 8px; z-index: 12;
-      background: rgba(0,0,0,0.85); color: #fff; border: 1px solid #fff;
-      border-radius: 5px; padding: 4px 9px; font-size: 10px; font-weight: 700; cursor: pointer;
-    }
+    .unlock-btn { display: none; position: absolute; left: 8px; bottom: 8px; z-index: 12; background: rgba(0,0,0,0.85); color: #fff; border: 1px solid #fff; border-radius: 5px; padding: 4px 9px; font-size: 10px; font-weight: 700; cursor: pointer; }
     .float-player.locked .unlock-btn { display: block; }
-
-    .dock-pill {
-      position: fixed; left: 12px; bottom: 12px; z-index: 85; display: none;
-      background: #111827; color: #fff; border: 0; border-radius: 999px;
-      padding: 7px 13px; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
+    .dock-pill { position: fixed; left: 12px; bottom: 12px; z-index: 85; display: none; background: #111827; color: #fff; border: 0; border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .dock-pill.show { display: block; }
   </style>
 </head>
@@ -235,6 +187,7 @@
   <header class="topbar">
     <div class="brand">WORLD TV</div>
     <div class="top-actions">
+      <button id="loadSlotsBtn" class="top-btn" type="button">+ Network Slots</button>
       <button id="openAddModal" class="top-btn primary" type="button">+ Add Channels</button>
       <button id="exportJsonBtn" class="top-btn" type="button">Export</button>
     </div>
@@ -249,25 +202,27 @@
 
   <main id="view" class="wrap"></main>
   <button id="dockPill" class="dock-pill" type="button">Resume</button>
-  <button id="zoomBadge" class="zoom-badge" type="button" title="Reset Zoom">Zoom 1.0x (Reset)</button>
+  <button id="zoomBadge" class="zoom-badge" type="button">Zoom 1.0x (Reset)</button>
 
   <div id="addModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-head">
-        <div class="modal-title">Add Channels (All Countries)</div>
+        <div id="modalTitle" class="modal-title">Channels Manager</div>
         <button id="closeAddModal" class="btn" type="button">✕</button>
       </div>
 
       <div class="modal-tabs">
-        <button id="mTabSingle" class="m-tab active" type="button">Single Channel</button>
+        <button id="mTabSingle" class="m-tab active" type="button">Add / Edit Link</button>
         <button id="mTabBulk" class="m-tab" type="button">Bulk JSON / M3U</button>
+        <button id="mTabTemplate" class="m-tab" type="button">Template</button>
       </div>
 
       <div id="singleForm" class="field-grid">
-        <input id="chName" class="in" placeholder="Channel Name (e.g. TRT 1 HD)" />
+        <input id="chId" type="hidden" />
+        <input id="chName" class="in" placeholder="Channel Name (e.g. Star Sports 1 HD)" />
         <div class="field-row">
-          <input id="chCountry" class="in" list="countryList" placeholder="Country (e.g. Turkey, UAE)" />
-          <input id="chCat" class="in" list="catList" placeholder="Category (Sports, News...)" />
+          <input id="chCountry" class="in" placeholder="Country (e.g. India)" />
+          <input id="chCat" class="in" placeholder="Category (Sports, Movies, Music)" />
         </div>
         <div class="field-row">
           <select id="chType" class="m-sel">
@@ -278,13 +233,18 @@
           <input id="chLogo" class="in" placeholder="Logo URL (optional)" />
         </div>
         <input id="chUrls" class="in" placeholder="Stream URLs (.m3u8, comma separated)" />
-        <button id="saveSingleCh" class="btn primary" type="button">Add to List</button>
+        <button id="saveSingleCh" class="btn primary" type="button">Save Channel</button>
       </div>
 
       <div id="bulkForm" class="field-grid" style="display:none;">
         <input id="bulkFile" type="file" accept=".json,.m3u,.m3u8,.txt" class="in" />
-        <textarea id="bulkText" placeholder='Paste JSON array: [{"name":"TRT 1","country":"Turkey","cat":"News","urls":["https://.../master.m3u8"]}] OR #EXTM3U playlist'></textarea>
+        <textarea id="bulkText" placeholder="Paste JSON array or #EXTM3U playlist"></textarea>
         <button id="saveBulkCh" class="btn primary" type="button">Import All Channels</button>
+      </div>
+
+      <div id="templateForm" class="field-grid" style="display:none;">
+        <textarea id="templateText" readonly></textarea>
+        <button id="copyTemplateBtn" class="btn primary" type="button">Copy JSON Template</button>
       </div>
 
       <div class="modal-foot">
@@ -294,41 +254,20 @@
     </div>
   </div>
 
-  <datalist id="countryList">
-    <option value="Bangladesh"><option value="India"><option value="USA"><option value="UK">
-    <option value="Pakistan"><option value="Turkey"><option value="UAE"><option value="Saudi Arabia">
-    <option value="Qatar"><option value="Germany"><option value="France"><option value="Canada"><option value="World">
-  </datalist>
-  <datalist id="catList">
-    <option value="Sports"><option value="News"><option value="Entertainment"><option value="Music"><option value="Kids"><option value="Events"><option value="Radio">
-  </datalist>
-
-  <div id="settingsPop" class="settings-pop">
-    <div class="pop-lbl">SPEED</div>
-    <button type="button" data-speed="0.75">0.75x</button>
-    <button type="button" data-speed="1" class="active">1.0x</button>
-    <button type="button" data-speed="1.25">1.25x</button>
-    <button type="button" data-speed="1.5">1.5x</button>
-    <div class="pop-lbl">STREAMS</div>
-    <div id="popStreams" style="display:flex;flex-direction:column;gap:2px;"></div>
-  </div>
-
   <section id="floatPlayer" class="float-player hud-hidden">
     <div id="dragStage" class="fp-stage">
       <video id="video" playsinline autoplay></video>
-
       <div id="dragStrip" class="fp-hud fp-strip">
-        <span id="fpTitle" class="fp-title">WORLD TV (1920x1080)</span>
-        <button id="fpExpand" class="fp-top-btn" type="button" title="Fullscreen Landscape">⛶</button>
+        <span id="fpTitle" class="fp-title">WORLD TV</span>
+        <button id="fpEdit" class="fp-top-btn" type="button" title="Edit Stream URL">✎</button>
+        <button id="fpExpand" class="fp-top-btn" type="button" title="Fullscreen">⛶</button>
         <button id="fpClose" class="fp-top-btn" type="button" title="Close">✕</button>
       </div>
-
-      <div id="centerTap" class="fp-hud fp-center">
+      <div class="fp-hud fp-center">
         <button id="rew10" class="c-btn c-seek" type="button">↺10</button>
         <button id="playPause" class="c-btn c-play" type="button">❚❚</button>
         <button id="fwd10" class="c-btn c-seek" type="button">↻10</button>
       </div>
-
       <div class="fp-hud fp-bottom">
         <div class="fp-time-row">
           <span id="tCur">00.00.00</span>
@@ -336,25 +275,18 @@
           <span id="tDur">00.01.00</span>
         </div>
         <div class="fp-bar">
-          <button id="fpLock" class="b-btn" type="button" title="Lock">🔒</button>
-          <button id="fpMute" class="b-btn" type="button" title="Mute">🔊</button>
-          <button id="fpGear" class="b-btn" type="button" title="Settings">⚙</button>
-          <button id="fpFav" class="b-btn" type="button" title="Fav">♥</button>
+          <button id="fpLock" class="b-btn" type="button">🔒</button>
+          <button id="fpMute" class="b-btn" type="button">🔊</button>
+          <button id="fpFav" class="b-btn" type="button">♥</button>
         </div>
       </div>
-
       <button id="unlockBtn" class="unlock-btn" type="button">🔓 Unlock</button>
     </div>
   </section>
 
   <script>
-    const KNOWN_FLAGS = {
-      Bangladesh: 'BD', India: 'IN', USA: 'US', 'United States': 'US', UK: 'UK',
-      'United Kingdom': 'UK', Pakistan: 'PK', Turkey: 'TR', UAE: 'AE',
-      'Saudi Arabia': 'SA', Qatar: 'QA', Germany: 'DE', France: 'FR',
-      Canada: 'CA', Japan: 'JP', China: 'CN', World: 'WR'
-    };
-    const BASE_CATS = ['All (Category)', 'Sports', 'Entertainment', 'Music', 'News', 'Kids', 'Events', 'Radio'];
+    const KNOWN_FLAGS = { Bangladesh: 'BD', India: 'IN', USA: 'US', UK: 'UK', Pakistan: 'PK', Qatar: 'QA', World: 'WR' };
+    const BASE_CATS = ['All (Category)', 'Sports', 'Entertainment', 'Movies', 'Music', 'News', 'Events', 'Radio'];
 
     const BASE_CHANNELS = [
       { id: 'bd-1', name: 'Channel BD', country: 'Bangladesh', cat: 'News', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
@@ -362,26 +294,30 @@
       { id: 'in-2', name: '7S Music', country: 'India', cat: 'Music', type: 'tv', urls: ['https://cdn.pishow.tv/ott/live/1257/master.m3u8', 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
       { id: 'us-1', name: 'USA Live', country: 'USA', cat: 'Entertainment', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
       { id: 'uk-1', name: 'UK HD', country: 'UK', cat: 'News', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'pk-1', name: 'PTV Sports', country: 'Pakistan', cat: 'Sports', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'pk-2', name: 'GEO News', country: 'Pakistan', cat: 'News', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'pk-3', name: 'ARY News', country: 'Pakistan', cat: 'News', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'pk-4', name: 'TEN Sports', country: 'Pakistan', cat: 'Sports', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'in-3', name: 'Aaj Tak', country: 'India', cat: 'News', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'uk-2', name: 'BBC One', country: 'UK', cat: 'Entertainment', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'us-2', name: 'CNN Live', country: 'USA', cat: 'News', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'qa-1', name: 'Al Jazeera', country: 'Qatar', cat: 'News', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'ev-1', name: 'Match Feed 1', country: 'World', cat: 'Events', type: 'events', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'rd-1', name: 'World FM', country: 'World', cat: 'Radio', type: 'radio', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] }
+      { id: 'pk-1', name: 'PTV Sports', country: 'Pakistan', cat: 'Sports', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] }
     ];
 
-    const DB_NAME = 'world_tv_db_v11';
+    // Ready-to-fill network slots (no fake streams; add your own .m3u8 URLs)
+    const NETWORK_SLOTS = [
+      { id: 'slot-star-1', name: 'Star Sports 1', country: 'India', cat: 'Sports', type: 'events', urls: [] },
+      { id: 'slot-star-2', name: 'Star Sports 1 Hindi', country: 'India', cat: 'Sports', type: 'events', urls: [] },
+      { id: 'slot-sony-1', name: 'Sony Sports Ten 1', country: 'India', cat: 'Sports', type: 'events', urls: [] },
+      { id: 'slot-sony-2', name: 'Sony SAB / SET', country: 'India', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'slot-zee-1', name: 'Zee Cinema', country: 'India', cat: 'Movies', type: 'tv', urls: [] },
+      { id: 'slot-zee-2', name: 'Zee TV', country: 'India', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'slot-gold-1', name: 'Goldmines', country: 'India', cat: 'Movies', type: 'tv', urls: [] },
+      { id: 'slot-gold-2', name: 'Goldmines Bollywood', country: 'India', cat: 'Movies', type: 'tv', urls: [] }
+    ];
+
+    document.getElementById('templateText').value = JSON.stringify(NETWORK_SLOTS, null, 2);
+
+    const DB_NAME = 'world_tv_db_v12';
     const STORE = 'channels';
     let db = null;
 
     function flagCode(country) {
       if (KNOWN_FLAGS[country]) return KNOWN_FLAGS[country];
-      const clean = String(country || 'WR').replace(/[^A-Za-z]/g, '').toUpperCase();
-      return (clean.slice(0, 2) || 'WR');
+      return (String(country || 'WR').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 2) || 'WR');
     }
 
     function openDB() {
@@ -418,7 +354,7 @@
       const name = String(ch.name || ch.title || `Channel ${i + 1}`).trim();
       const country = String(ch.country || ch.group || 'World').trim() || 'World';
       const cat = String(ch.cat || ch.category || 'Entertainment').trim() || 'Entertainment';
-      const type = ['tv', 'events', 'radio'].includes(ch.type) ? ch.type : (cat.toLowerCase() === 'radio' ? 'radio' : cat.toLowerCase() === 'events' ? 'events' : 'tv');
+      const type = ['tv', 'events', 'radio'].includes(ch.type) ? ch.type : 'tv';
       const urls = Array.isArray(ch.urls) ? ch.urls.filter(Boolean) : (ch.url ? [String(ch.url).trim()] : []);
       const slug = `${country}-${name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       return { id: ch.id || `${slug}-${i}`, name, country, cat, type, logo: ch.logo || '', urls };
@@ -435,27 +371,6 @@
       return [...map.values()];
     }
 
-    function parseM3U(text) {
-      const lines = text.split(/\r?\n/);
-      const out = [];
-      let pending = null;
-      for (const raw of lines) {
-        const line = raw.trim();
-        if (!line) continue;
-        if (line.startsWith('#EXTINF:')) {
-          const grpMatch = line.match(/group-title="([^"]+)"/i);
-          const logoMatch = line.match(/tvg-logo="([^"]+)"/i);
-          const namePart = line.split(',').pop() || 'Channel';
-          const parts = (grpMatch ? grpMatch[1] : 'World').split('/');
-          pending = { name: namePart.trim(), country: (parts[0] || 'World').trim(), cat: (parts[1] || 'Entertainment').trim(), logo: logoMatch ? logoMatch[1].trim() : '' };
-        } else if (!line.startsWith('#')) {
-          out.push({ ...(pending || { name: `Stream ${out.length + 1}`, country: 'World', cat: 'Entertainment' }), urls: [line] });
-          pending = null;
-        }
-      }
-      return out;
-    }
-
     let CHANNELS = [...BASE_CHANNELS];
     let tab = 'tv', cat = 'All (Category)', country = 'ALL', query = '', seeAll = null;
     let favs = JSON.parse(localStorage.getItem('world_tv_favs') || '[]');
@@ -464,28 +379,19 @@
     const view = document.getElementById('view');
     const floatPlayer = document.getElementById('floatPlayer');
     const dockPill = document.getElementById('dockPill');
-    const settingsPop = document.getElementById('settingsPop');
     const video = document.getElementById('video');
     const playPause = document.getElementById('playPause');
     const addModal = document.getElementById('addModal');
     const modalStatus = document.getElementById('modalStatus');
     const zoomBadge = document.getElementById('zoomBadge');
 
-    // Zoom & pan state
     let zoomScale = 1, panX = 0, panY = 0;
     function applyZoom() {
-      video.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
-      if (zoomScale > 1.02) {
-        zoomBadge.textContent = `Zoom ${zoomScale.toFixed(1)}x (Reset)`;
-        zoomBadge.classList.add('show');
-      } else {
-        zoomScale = 1; panX = 0; panY = 0;
-        video.style.transform = 'translate(0px, 0px) scale(1)';
-        zoomBadge.classList.remove('show');
-      }
+      video.style.transform = zoomScale > 1.02 ? `translate(${panX}px, ${panY}px) scale(${zoomScale})` : 'translate(0px, 0px) scale(1)';
+      zoomBadge.textContent = `Zoom ${zoomScale.toFixed(1)}x (Reset)`;
+      zoomBadge.classList.toggle('show', zoomScale > 1.02);
     }
-    function resetZoom() { zoomScale = 1; panX = 0; panY = 0; applyZoom(); }
-    zoomBadge.onclick = resetZoom;
+    zoomBadge.onclick = () => { zoomScale = 1; panX = 0; panY = 0; applyZoom(); };
 
     window.addChannels = async function(newList = []) {
       if (!Array.isArray(newList) || !newList.length) return 0;
@@ -499,16 +405,26 @@
       return normalized.length;
     };
 
+    function openEditModal(ch = null) {
+      modalStatus.textContent = '';
+      document.getElementById('mTabSingle').click();
+      document.getElementById('chId').value = ch?.id || '';
+      document.getElementById('chName').value = ch?.name || '';
+      document.getElementById('chCountry').value = ch?.country || 'India';
+      document.getElementById('chCat').value = ch?.cat || 'Entertainment';
+      document.getElementById('chType').value = ch?.type || 'tv';
+      document.getElementById('chLogo').value = ch?.logo || '';
+      document.getElementById('chUrls').value = (ch?.urls || []).join(', ');
+      addModal.classList.add('open');
+    }
+
     const fmt = (s) => {
       if (!isFinite(s) || s < 0) return '00.00.00';
       const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = Math.floor(s % 60);
       return `${String(h).padStart(2,'0')}.${String(m).padStart(2,'0')}.${String(sec).padStart(2,'0')}`;
     };
 
-    function isFs() {
-      return Boolean(document.fullscreenElement || document.webkitFullscreenElement || manualLand);
-    }
-
+    function isFs() { return Boolean(document.fullscreenElement || document.webkitFullscreenElement || manualLand); }
     function syncLand() {
       const fsActive = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
       floatPlayer.classList.toggle('land', manualLand || fsActive);
@@ -517,33 +433,22 @@
     document.addEventListener('fullscreenchange', syncLand);
     document.addEventListener('webkitfullscreenchange', syncLand);
 
-    function renderPopStreams() {
-      const wrap = document.getElementById('popStreams');
-      if (!curCh) return;
-      wrap.innerHTML = '';
-      curCh.urls.forEach((_, i) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = `Server S${i + 1}`;
-        if (i === curIdx) b.classList.add('active');
-        b.onclick = () => { playChannel(curCh, i); settingsPop.classList.remove('open'); };
-        wrap.appendChild(b);
-      });
-    }
-
     function playChannel(ch, idx = 0) {
+      if (!ch.urls || !ch.urls.length) {
+        openEditModal(ch);
+        modalStatus.textContent = 'Add a valid .m3u8 stream URL for this slot.';
+        return;
+      }
       curCh = ch;
-      curIdx = idx % Math.max(1, ch.urls.length);
-      const url = ch.urls[curIdx] || '';
-      resetZoom();
+      curIdx = idx % ch.urls.length;
+      const url = ch.urls[curIdx];
+      zoomScale = 1; panX = 0; panY = 0; applyZoom();
       floatPlayer.classList.add('show', 'hud-hidden');
       dockPill.classList.remove('show');
-      settingsPop.classList.remove('open');
       syncLand();
 
       document.getElementById('fpTitle').textContent = `${ch.name} (${ch.country})`;
       document.getElementById('fpFav').style.color = favs.includes(ch.id) ? '#ef4444' : '#fff';
-      renderPopStreams();
 
       if (hls) { hls.destroy(); hls = null; }
       if (window.Hls && Hls.isSupported() && url.includes('.m3u8')) {
@@ -560,16 +465,18 @@
     }
 
     function card(ch) {
+      const hasStream = Array.isArray(ch.urls) && ch.urls.length > 0;
       const el = document.createElement('div');
-      el.className = 'ch-card';
+      el.className = `ch-card ${hasStream ? '' : 'pending'}`;
+      if (!hasStream) {
+        const tag = document.createElement('span');
+        tag.className = 'ch-tag';
+        tag.textContent = 'Add URL';
+        el.appendChild(tag);
+      }
       const logo = document.createElement('div');
       logo.className = 'ch-logo';
       logo.textContent = ch.name.slice(0, 3).toUpperCase();
-      if (ch.logo) {
-        const img = document.createElement('img');
-        img.src = ch.logo; img.alt = ch.name; img.loading = 'lazy';
-        img.onload = () => { logo.textContent = ''; logo.appendChild(img); };
-      }
       const name = document.createElement('div');
       name.className = 'ch-name';
       name.textContent = ch.name;
@@ -580,46 +487,27 @@
 
     function render() {
       view.innerHTML = '';
-
       const poolBase = tab === 'fav'
         ? CHANNELS.filter(c => favs.includes(c.id))
         : tab === 'events'
-          ? CHANNELS.filter(c => c.type === 'events' || c.cat === 'Events')
+          ? CHANNELS.filter(c => c.type === 'events' || c.cat === 'Sports')
           : tab === 'radio'
             ? CHANNELS.filter(c => c.type === 'radio' || c.cat === 'Radio')
             : CHANNELS.filter(c => c.type === 'tv' || !c.type);
 
       const q = query.trim().toLowerCase();
-      const pool = q
-        ? poolBase.filter(c => c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q) || c.cat.toLowerCase().includes(q))
-        : poolBase;
+      const pool = q ? poolBase.filter(c => c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q) || c.cat.toLowerCase().includes(q)) : poolBase;
 
-      const toolbar = document.createElement('div');
-      toolbar.className = 'toolbar';
-      const search = document.createElement('input');
-      search.className = 'search-in';
-      search.placeholder = 'Search any country or channel...';
-      search.value = query;
+      const toolbar = document.createElement('div'); toolbar.className = 'toolbar';
+      const search = document.createElement('input'); search.className = 'search-in'; search.placeholder = 'Search any country or channel...'; search.value = query;
       search.oninput = (e) => { query = e.target.value; render(); };
-      const badge = document.createElement('div');
-      badge.className = 'count-badge';
-      const allCountries = [...new Set(CHANNELS.map(c => c.country))];
-      badge.textContent = `${pool.length} ch · ${allCountries.length} countries`;
-      toolbar.append(search, badge);
-      view.appendChild(toolbar);
-
-      if (tab === 'fav') {
-        const g = document.createElement('div'); g.className = 'grid-all';
-        pool.forEach(c => g.appendChild(card(c)));
-        view.appendChild(g);
-        return;
-      }
+      const badge = document.createElement('div'); badge.className = 'count-badge'; badge.textContent = `${pool.length} ch`;
+      toolbar.append(search, badge); view.appendChild(toolbar);
 
       const countries = [...new Set(pool.map(c => c.country))];
       const flagRow = document.createElement('div'); flagRow.className = 'flag-row';
       countries.forEach(c => {
-        const b = document.createElement('button'); b.type = 'button';
-        b.className = `flag-pill ${country === c ? 'active' : ''}`;
+        const b = document.createElement('button'); b.type = 'button'; b.className = `flag-pill ${country === c ? 'active' : ''}`;
         b.innerHTML = `<span class="flag-dot">${flagCode(c)}</span><span>${c.toUpperCase()}</span>`;
         b.onclick = () => { country = country === c ? 'ALL' : c; seeAll = null; render(); };
         flagRow.appendChild(b);
@@ -636,8 +524,7 @@
         const list = pool.filter(c => c.country === seeAll && (cat === 'All (Category)' || c.cat === cat));
         const sec = document.createElement('div');
         sec.innerHTML = `<div class="sec-head"><span class="sec-title">${seeAll} (${list.length})</span><button class="see-all" onclick="seeAll=null;render()">← Back</button></div>`;
-        const g = document.createElement('div'); g.className = 'grid-all';
-        list.forEach(c => g.appendChild(card(c)));
+        const g = document.createElement('div'); g.className = 'grid-all'; list.forEach(c => g.appendChild(card(c)));
         sec.appendChild(g); view.appendChild(sec); return;
       }
 
@@ -647,246 +534,148 @@
         if (!list.length) return;
         const sec = document.createElement('div');
         sec.innerHTML = `<div class="sec-head"><span class="sec-title">${c}</span><button class="see-all" onclick="seeAll='${c.replace(/'/g, "\\'")}';render()">See All &gt;</button></div>`;
-        const row = document.createElement('div'); row.className = 'h-row';
-        list.slice(0, 4).forEach(ch => row.appendChild(card(ch)));
+        const row = document.createElement('div'); row.className = 'h-row'; list.slice(0, 4).forEach(ch => row.appendChild(card(ch)));
         sec.appendChild(row); view.appendChild(sec);
       });
     }
 
-    // Pinch-to-zoom, pan inside zoomed video, drag player from anywhere, and double-tap zoom
+    // Pinch zoom + pan + drag
     (() => {
       const stage = document.getElementById('dragStage');
-      let mode = 'none'; // 'drag' | 'pinch' | 'pan'
-      let startDist = 0, startScale = 1;
-      let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, lastTap = 0;
-
+      let mode = 'none', startDist = 0, startScale = 1, sx = 0, sy = 0, ox = 0, oy = 0, moved = false, lastTap = 0;
       const dist = (t1, t2) => Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
-
       stage.addEventListener('touchstart', (e) => {
-        if (e.target.closest('button,input')) return;
-        if (floatPlayer.classList.contains('locked')) return;
+        if (e.target.closest('button,input') || floatPlayer.classList.contains('locked')) return;
         moved = false;
-
-        if (e.touches.length === 2) {
-          mode = 'pinch';
-          startDist = dist(e.touches[0], e.touches[1]);
-          startScale = zoomScale;
-          return;
-        }
-
+        if (e.touches.length === 2) { mode = 'pinch'; startDist = dist(e.touches[0], e.touches[1]); startScale = zoomScale; return; }
         const t = e.touches[0];
-        if (zoomScale > 1.02) {
-          mode = 'pan';
-          sx = t.clientX; sy = t.clientY; ox = panX; oy = panY;
-        } else if (!isFs()) {
-          mode = 'drag';
-          const r = floatPlayer.getBoundingClientRect();
+        if (zoomScale > 1.02) { mode = 'pan'; sx = t.clientX; sy = t.clientY; ox = panX; oy = panY; }
+        else if (!isFs()) {
+          mode = 'drag'; const r = floatPlayer.getBoundingClientRect();
           sx = t.clientX; sy = t.clientY; ox = r.left; oy = r.top;
-          floatPlayer.style.left = `${ox}px`; floatPlayer.style.top = `${oy}px`;
-          floatPlayer.style.right = 'auto'; floatPlayer.style.bottom = 'auto';
+          floatPlayer.style.left = `${ox}px`; floatPlayer.style.top = `${oy}px`; floatPlayer.style.right = 'auto'; floatPlayer.style.bottom = 'auto';
         }
       }, { passive: true });
-
       stage.addEventListener('touchmove', (e) => {
         if (mode === 'pinch' && e.touches.length === 2) {
-          e.preventDefault();
-          moved = true;
-          const d = dist(e.touches[0], e.touches[1]);
-          zoomScale = Math.max(1, Math.min(4, startScale * (d / Math.max(1, startDist))));
-          applyZoom();
-          return;
+          e.preventDefault(); moved = true;
+          zoomScale = Math.max(1, Math.min(4, startScale * (dist(e.touches[0], e.touches[1]) / Math.max(1, startDist))));
+          applyZoom(); return;
         }
         if (mode === 'pan' && e.touches.length === 1) {
-          e.preventDefault();
-          const t = e.touches[0];
-          const dx = t.clientX - sx, dy = t.clientY - sy;
+          e.preventDefault(); const t = e.touches[0]; const dx = t.clientX - sx, dy = t.clientY - sy;
           if (Math.hypot(dx, dy) > 5) moved = true;
           const maxPan = 140 * (zoomScale - 1);
-          panX = Math.max(-maxPan, Math.min(maxPan, ox + dx));
-          panY = Math.max(-maxPan, Math.min(maxPan, oy + dy));
-          applyZoom();
-          return;
+          panX = Math.max(-maxPan, Math.min(maxPan, ox + dx)); panY = Math.max(-maxPan, Math.min(maxPan, oy + dy)); applyZoom(); return;
         }
         if (mode === 'drag' && e.touches.length === 1) {
-          e.preventDefault();
-          const t = e.touches[0];
-          const dx = t.clientX - sx, dy = t.clientY - sy;
+          e.preventDefault(); const t = e.touches[0]; const dx = t.clientX - sx, dy = t.clientY - sy;
           if (Math.hypot(dx, dy) > 7) moved = true;
           floatPlayer.style.left = `${Math.max(0, Math.min(innerWidth - floatPlayer.offsetWidth, ox + dx))}px`;
           floatPlayer.style.top = `${Math.max(0, Math.min(innerHeight - floatPlayer.offsetHeight, oy + dy))}px`;
         }
       }, { passive: false });
-
       stage.addEventListener('touchend', (e) => {
         if (e.touches.length === 0) {
           if (!moved && mode !== 'pinch') {
             const now = Date.now();
-            if (now - lastTap < 280) {
-              zoomScale = zoomScale > 1.05 ? 1 : 2;
-              panX = 0; panY = 0;
-              applyZoom();
-              lastTap = 0;
-            } else {
-              lastTap = now;
-              setTimeout(() => {
-                if (Date.now() - lastTap >= 270 && lastTap !== 0) {
-                  floatPlayer.classList.toggle('hud-hidden');
-                  settingsPop.classList.remove('open');
-                  lastTap = 0;
-                }
-              }, 290);
-            }
+            if (now - lastTap < 280) { zoomScale = zoomScale > 1.05 ? 1 : 2; panX = 0; panY = 0; applyZoom(); lastTap = 0; }
+            else { lastTap = now; setTimeout(() => { if (Date.now() - lastTap >= 270 && lastTap !== 0) { floatPlayer.classList.toggle('hud-hidden'); lastTap = 0; } }, 290); }
           }
           mode = 'none';
         }
       });
-
-      // Mouse wheel zoom on desktop
-      stage.addEventListener('wheel', (e) => {
-        if (floatPlayer.classList.contains('locked')) return;
-        e.preventDefault();
-        zoomScale = Math.max(1, Math.min(4, zoomScale + (e.deltaY < 0 ? 0.25 : -0.25)));
-        if (zoomScale <= 1.02) { panX = 0; panY = 0; }
-        applyZoom();
-      }, { passive: false });
     })();
 
-    // Modal controls
-    document.getElementById('openAddModal').onclick = () => { modalStatus.textContent = ''; addModal.classList.add('open'); };
+    document.getElementById('loadSlotsBtn').onclick = async () => {
+      const added = await window.addChannels(NETWORK_SLOTS);
+      alert(`Loaded ${added} network slots (Star Sports, Sony, Zee, Goldmines). Add your .m3u8 URLs anytime.`);
+    };
+    document.getElementById('openAddModal').onclick = () => openEditModal(null);
+    document.getElementById('fpEdit').onclick = (e) => { e.stopPropagation(); if (curCh) openEditModal(curCh); };
     document.getElementById('closeAddModal').onclick = () => addModal.classList.remove('open');
-    document.getElementById('mTabSingle').onclick = () => {
-      document.getElementById('mTabSingle').classList.add('active');
-      document.getElementById('mTabBulk').classList.remove('active');
-      document.getElementById('singleForm').style.display = 'grid';
-      document.getElementById('bulkForm').style.display = 'none';
+
+    const showMTab = (id) => {
+      ['singleForm', 'bulkForm', 'templateForm'].forEach(k => document.getElementById(k).style.display = k === id ? 'grid' : 'none');
+      ['mTabSingle', 'mTabBulk', 'mTabTemplate'].forEach(k => document.getElementById(k).classList.remove('active'));
+      if (id === 'singleForm') document.getElementById('mTabSingle').classList.add('active');
+      if (id === 'bulkForm') document.getElementById('mTabBulk').classList.add('active');
+      if (id === 'templateForm') document.getElementById('mTabTemplate').classList.add('active');
     };
-    document.getElementById('mTabBulk').onclick = () => {
-      document.getElementById('mTabBulk').classList.add('active');
-      document.getElementById('mTabSingle').classList.remove('active');
-      document.getElementById('bulkForm').style.display = 'grid';
-      document.getElementById('singleForm').style.display = 'none';
-    };
+    document.getElementById('mTabSingle').onclick = () => showMTab('singleForm');
+    document.getElementById('mTabBulk').onclick = () => showMTab('bulkForm');
+    document.getElementById('mTabTemplate').onclick = () => showMTab('templateForm');
 
     document.getElementById('saveSingleCh').onclick = async () => {
+      const id = document.getElementById('chId').value.trim() || undefined;
       const name = document.getElementById('chName').value.trim();
-      const countryVal = document.getElementById('chCountry').value.trim() || 'World';
+      const countryVal = document.getElementById('chCountry').value.trim() || 'India';
       const catVal = document.getElementById('chCat').value.trim() || 'Entertainment';
       const typeVal = document.getElementById('chType').value;
       const logoVal = document.getElementById('chLogo').value.trim();
       const urls = document.getElementById('chUrls').value.split(',').map(s => s.trim()).filter(Boolean);
-      if (!name || !urls.length) { modalStatus.textContent = 'Name and at least 1 stream URL required.'; return; }
-      const added = await window.addChannels([{ name, country: countryVal, cat: catVal, type: typeVal, logo: logoVal, urls }]);
-      modalStatus.textContent = `Added ${added} channel to ${countryVal}.`;
-      document.getElementById('chName').value = '';
-      document.getElementById('chUrls').value = '';
-    };
-
-    document.getElementById('bulkFile').onchange = async (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      document.getElementById('bulkText').value = await f.text();
+      if (!name) { modalStatus.textContent = 'Channel name required.'; return; }
+      await window.addChannels([{ id, name, country: countryVal, cat: catVal, type: typeVal, logo: logoVal, urls }]);
+      modalStatus.textContent = `Saved ${name}.`;
     };
 
     document.getElementById('saveBulkCh').onclick = async () => {
       const raw = document.getElementById('bulkText').value.trim();
-      if (!raw) { modalStatus.textContent = 'Paste JSON or M3U first.'; return; }
-      let parsed = [];
       try {
-        if (raw.startsWith('#EXTM3U') || raw.includes('#EXTINF:')) parsed = parseM3U(raw);
-        else {
-          const j = JSON.parse(raw);
-          parsed = Array.isArray(j) ? j : (Array.isArray(j.channels) ? j.channels : []);
-        }
-      } catch {
-        modalStatus.textContent = 'Invalid JSON / M3U format.';
-        return;
-      }
-      const added = await window.addChannels(parsed);
-      modalStatus.textContent = `Imported ${added} channels across all countries.`;
+        const j = JSON.parse(raw);
+        const list = Array.isArray(j) ? j : (Array.isArray(j.channels) ? j.channels : []);
+        const n = await window.addChannels(list);
+        modalStatus.textContent = `Imported ${n} channels.`;
+      } catch { modalStatus.textContent = 'Invalid JSON.'; }
+    };
+
+    document.getElementById('copyTemplateBtn').onclick = async () => {
+      try { await navigator.clipboard.writeText(document.getElementById('templateText').value); modalStatus.textContent = 'Template copied.'; }
+      catch { modalStatus.textContent = 'Select and copy manually.'; }
     };
 
     document.getElementById('clearCustomBtn').onclick = async () => {
       localStorage.removeItem('world_tv_extra_channels');
       CHANNELS = [...BASE_CHANNELS];
-      if (db) {
-        const tx = db.transaction(STORE, 'readwrite');
-        tx.objectStore(STORE).clear();
-        await upsertChannels(BASE_CHANNELS);
-      }
-      country = 'ALL'; seeAll = null;
-      render();
-      modalStatus.textContent = 'Custom channels cleared; base channels kept.';
+      if (db) { const tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).clear(); await upsertChannels(BASE_CHANNELS); }
+      country = 'ALL'; seeAll = null; render(); modalStatus.textContent = 'Custom slots reset; base channels kept.';
     };
 
     document.getElementById('exportJsonBtn').onclick = () => {
       const blob = new Blob([JSON.stringify(CHANNELS, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'world-tv-channels.json';
-      a.click();
-      URL.revokeObjectURL(a.href);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'world-tv-channels.json'; a.click(); URL.revokeObjectURL(a.href);
     };
 
     const seek = document.getElementById('seekBar');
     video.ontimeupdate = () => {
       document.getElementById('tCur').textContent = fmt(video.currentTime);
-      if (isFinite(video.duration) && video.duration > 0) {
-        document.getElementById('tDur').textContent = fmt(video.duration);
-        seek.value = (video.currentTime / video.duration) * 100;
-      }
+      if (isFinite(video.duration) && video.duration > 0) { document.getElementById('tDur').textContent = fmt(video.duration); seek.value = (video.currentTime / video.duration) * 100; }
     };
     seek.oninput = () => { if (isFinite(video.duration) && video.duration > 0) video.currentTime = (seek.value / 100) * video.duration; };
 
     document.getElementById('fpExpand').onclick = async (e) => {
-      e.stopPropagation();
-      const entering = !isFs();
-      manualLand = entering;
-      syncLand();
+      e.stopPropagation(); const entering = !isFs(); manualLand = entering; syncLand();
       try {
-        if (entering) {
-          if (floatPlayer.requestFullscreen) await floatPlayer.requestFullscreen();
-          else if (floatPlayer.webkitRequestFullscreen) floatPlayer.webkitRequestFullscreen();
-          if (screen.orientation?.lock) await screen.orientation.lock('landscape');
-        } else {
-          if (document.fullscreenElement) await document.exitFullscreen();
-          else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
-          if (screen.orientation?.unlock) screen.orientation.unlock();
-        }
+        if (entering) { if (floatPlayer.requestFullscreen) await floatPlayer.requestFullscreen(); if (screen.orientation?.lock) await screen.orientation.lock('landscape'); }
+        else { if (document.fullscreenElement) await document.exitFullscreen(); if (screen.orientation?.unlock) screen.orientation.unlock(); }
       } catch {}
     };
-
     document.getElementById('fpClose').onclick = async (e) => {
-      e.stopPropagation();
-      video.pause(); manualLand = false; resetZoom(); settingsPop.classList.remove('open');
-      try {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
-        if (screen.orientation?.unlock) screen.orientation.unlock();
-      } catch {}
-      floatPlayer.classList.remove('show', 'land', 'locked');
-      floatPlayer.classList.add('hud-hidden');
+      e.stopPropagation(); video.pause(); manualLand = false; zoomScale = 1; panX = 0; panY = 0; applyZoom();
+      try { if (document.fullscreenElement) await document.exitFullscreen(); if (screen.orientation?.unlock) screen.orientation.unlock(); } catch {}
+      floatPlayer.classList.remove('show', 'land', 'locked'); floatPlayer.classList.add('hud-hidden');
       if (curCh) dockPill.classList.add('show');
     };
-
     document.getElementById('rew10').onclick = (e) => { e.stopPropagation(); video.currentTime = Math.max(0, (video.currentTime || 0) - 10); };
     document.getElementById('fwd10').onclick = (e) => { e.stopPropagation(); video.currentTime = (video.currentTime || 0) + 10; };
     playPause.onclick = (e) => { e.stopPropagation(); if (video.paused) { video.play().catch(() => {}); playPause.textContent = '❚❚'; } else { video.pause(); playPause.textContent = '▶'; } };
-    document.getElementById('fpLock').onclick = (e) => { e.stopPropagation(); settingsPop.classList.remove('open'); floatPlayer.classList.remove('hud-hidden'); floatPlayer.classList.add('locked'); };
+    document.getElementById('fpLock').onclick = (e) => { e.stopPropagation(); floatPlayer.classList.remove('hud-hidden'); floatPlayer.classList.add('locked'); };
     document.getElementById('unlockBtn').onclick = (e) => { e.stopPropagation(); floatPlayer.classList.remove('locked', 'hud-hidden'); };
     document.getElementById('fpMute').onclick = (e) => { e.stopPropagation(); video.muted = !video.muted; e.currentTarget.textContent = video.muted ? '🔇' : '🔊'; };
-    document.getElementById('fpGear').onclick = (e) => { e.stopPropagation(); settingsPop.classList.toggle('open'); };
-    settingsPop.querySelectorAll('button[data-speed]').forEach(b => b.onclick = () => {
-      settingsPop.querySelectorAll('button[data-speed]').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      video.playbackRate = Number(b.dataset.speed);
-      settingsPop.classList.remove('open');
-    });
     document.getElementById('fpFav').onclick = (e) => {
-      e.stopPropagation();
-      if (!curCh) return;
+      e.stopPropagation(); if (!curCh) return;
       favs = favs.includes(curCh.id) ? favs.filter(x => x !== curCh.id) : [...favs, curCh.id];
-      localStorage.setItem('world_tv_favs', JSON.stringify(favs));
-      e.currentTarget.style.color = favs.includes(curCh.id) ? '#ef4444' : '#fff';
+      localStorage.setItem('world_tv_favs', JSON.stringify(favs)); e.currentTarget.style.color = favs.includes(curCh.id) ? '#ef4444' : '#fff';
     };
     dockPill.onclick = () => { if (!curCh) return; floatPlayer.classList.add('show', 'hud-hidden'); dockPill.classList.remove('show'); syncLand(); video.play().catch(() => {}); };
 
@@ -900,15 +689,13 @@
         db = await openDB();
         const dbList = await loadDBChannels();
         const extraLocal = JSON.parse(localStorage.getItem('world_tv_extra_channels') || '[]');
-        const globalExtra = Array.isArray(window.WORLD_TV_CHANNELS) ? window.WORLD_TV_CHANNELS : [];
-        CHANNELS = mergeChannels(mergeChannels(BASE_CHANNELS, dbList), [...extraLocal, ...globalExtra]);
+        CHANNELS = mergeChannels(mergeChannels(BASE_CHANNELS, dbList), extraLocal);
         await upsertChannels(CHANNELS);
       } catch {
         const extraLocal = JSON.parse(localStorage.getItem('world_tv_extra_channels') || '[]');
         CHANNELS = mergeChannels(BASE_CHANNELS, extraLocal);
       }
-      render();
-      syncLand();
+      render(); syncLand();
     })();
   </script>
 </body>
