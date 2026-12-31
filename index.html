@@ -347,7 +347,7 @@
 
   <main class="container">
     <input id="searchInput" class="search-box" type="search" placeholder="Search channels, countries..." />
-    <div class="notice" id="noticeBar">Important Notice 👉 Live channels loaded from channels.json</div>
+    <div class="notice" id="noticeBar">Important Notice 👉 Loading channels...</div>
     <div id="content"></div>
   </main>
 
@@ -387,8 +387,23 @@
 
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script>
-    const PRIORITY_COUNTRIES = ["Pakistan", "India", "Iran", "Mexico", "Sint Maarten"];
+    const PRIORITY_COUNTRIES = ["Pakistan", "India", "Saudi Arabia", "Bulgaria", "Burkina Faso", "Iran", "Mexico", "Sint Maarten"];
     const categories = ["Sports", "Entertainment", "Music", "News", "General", "Radio"];
+
+    const TLD_COUNTRIES = {
+      in: "India",
+      pk: "Pakistan",
+      sa: "Saudi Arabia",
+      bg: "Bulgaria",
+      bf: "Burkina Faso",
+      ir: "Iran",
+      mx: "Mexico",
+      sx: "Sint Maarten",
+      us: "United States",
+      uk: "United Kingdom",
+      gb: "United Kingdom",
+      ae: "UAE"
+    };
 
     const LOGO_MAP = {
       "geo news": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Geo_News_logo.svg/240px-Geo_News_logo.svg.png",
@@ -483,13 +498,23 @@
       const lower = base.toLowerCase();
       const aliases = {
         "india": "India", "iran": "Iran", "mexico": "Mexico", "pakistan": "Pakistan",
+        "bulgaria": "Bulgaria", "burkina faso": "Burkina Faso", "saudi arabia": "Saudi Arabia",
         "sint maarten": "Sint Maarten", "st maarten": "Sint Maarten", "saint martin": "Sint Maarten", "sx": "Sint Maarten",
         "usa": "United States", "u.s.a.": "United States", "us": "United States", "united states of america": "United States",
         "uk": "United Kingdom", "u.k.": "United Kingdom", "gb": "United Kingdom",
-        "ksa": "Saudi Arabia", "sa": "Saudi Arabia", "emirates": "UAE", "ae": "UAE", "pk": "Pakistan", "in": "India"
+        "ksa": "Saudi Arabia", "sa": "Saudi Arabia", "emirates": "UAE", "ae": "UAE", "pk": "Pakistan", "in": "India", "bg": "Bulgaria", "bf": "Burkina Faso"
       };
       if (aliases[lower]) return aliases[lower];
       return base.split(" ").map(w => w.length <= 3 && w === w.toUpperCase() ? w : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ") || "Other";
+    }
+
+    function detectCountryFromTvgId(tvgId, fallbackGroup) {
+      const match = String(tvgId || "").match(/\.([a-z]{2})@/i);
+      if (match) {
+        const code = match[1].toLowerCase();
+        if (TLD_COUNTRIES[code]) return TLD_COUNTRIES[code];
+      }
+      return normalizeCountry(fallbackGroup || "Other");
     }
 
     function normalizeChannels(rawData) {
@@ -506,7 +531,8 @@
         const rawOnline = item.online ?? item.isLive ?? item.live;
         const isOnline = typeof rawOnline === "boolean" ? rawOnline : String(item.status || "").toLowerCase() === "offline" ? false : Boolean(url);
         const logo = buildChannelArtwork(name, item.logo || item.tvgLogo || "");
-        return { name, country, category: (item.category || item.type || "General").trim(), logo, url, isOnline };
+        const isRadio = /radio/i.test(`${name} ${item.category || ""}`);
+        return { name, country, category: isRadio ? "Radio" : (item.category || item.type || "General").trim(), logo, url, isOnline };
       }).filter(Boolean);
     }
 
@@ -535,9 +561,12 @@
             const nameMatch = line.match(/,(.*)$/);
             const groupMatch = line.match(/group-title="([^"]*)"/i);
             const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
+            const idMatch = line.match(/tvg-id="([^"]*)"/i);
+            const groupVal = groupMatch ? groupMatch[1].trim() : "Other";
             current = {
               name: nameMatch ? nameMatch[1].trim() : "Channel",
-              country: groupMatch ? groupMatch[1].trim() : "Other",
+              country: detectCountryFromTvgId(idMatch ? idMatch[1] : "", groupVal),
+              category: /radio/i.test(`${nameMatch ? nameMatch[1] : ""} ${groupVal}`) ? "Radio" : "General",
               logo: logoMatch ? logoMatch[1].trim() : "",
               url: ""
             };
@@ -555,16 +584,17 @@
 
     async function loadChannels() {
       const notice = document.getElementById("noticeBar");
-      const [mainList, extraList] = await Promise.all([
+      const [mainList, playlistList, extraList] = await Promise.all([
         fetchJsonSafe("./channels.json"),
+        fetchM3uSafe("./playlist.m3u"),
         fetchM3uSafe("./extra-channels.m3u")
       ]);
-      const combined = normalizeChannels([...mainList, ...extraList]);
+      const combined = normalizeChannels([...playlistList, ...mainList, ...extraList]);
       state.channels = combined;
       const countryCount = new Set(combined.map(c => c.country)).size;
       notice.textContent = combined.length
         ? `Important Notice 👉 Live channels loaded (${combined.length} channels · ${countryCount} countries)`
-        : "Important Notice 👉 Could not load channels.json";
+        : "Important Notice 👉 Could not load channels";
       render();
     }
 
@@ -746,7 +776,7 @@
       const sportsCh = state.channels.filter(c => /sport|cricket|ten|ptv|sony|star|geo|a sports/i.test(`${c.name} ${c.category}`));
       const pool = sportsCh.length ? sportsCh : state.channels;
       if (!pool.length) {
-        listEl.innerHTML = `<div class="empty-box">No channels available in channels.json.</div>`;
+        listEl.innerHTML = `<div class="empty-box">No channels available.</div>`;
       } else {
         pool.forEach(ch => {
           const btn = document.createElement("button");
