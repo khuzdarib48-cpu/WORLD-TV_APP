@@ -77,13 +77,12 @@
     .ch-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .ch-name { width: 100%; font-size: 11px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* HD Streamz-style Floating Player */
     .float-player {
       position: fixed; right: 10px; bottom: 12px;
       width: min(320px, calc(100vw - 20px));
       background: #000; color: #fff; border-radius: 8px; overflow: hidden;
       box-shadow: 0 12px 30px rgba(0,0,0,0.8);
-      z-index: 90; display: none; touch-action: none;
+      z-index: 90; display: none;
     }
     .float-player.show { display: block; }
     .float-player.land {
@@ -91,54 +90,54 @@
       transform: translate(-50%, -50%);
     }
 
-    .fp-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; cursor: grab; }
+    .fp-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
     video { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
 
     .fp-hud { transition: opacity 0.16s ease; }
     .float-player.hud-hidden .fp-hud { opacity: 0; pointer-events: none; }
 
     .fp-strip {
-      position: absolute; left: 0; right: 0; top: 0; z-index: 4;
+      position: absolute; left: 0; right: 0; top: 0; z-index: 10;
       display: flex; align-items: center; gap: 6px;
-      padding: 6px 8px; background: linear-gradient(to bottom, rgba(0,0,0,0.78), transparent);
-      font-size: 11px; font-weight: 800;
+      padding: 6px 8px; background: linear-gradient(to bottom, rgba(0,0,0,0.82), transparent);
+      font-size: 11px; font-weight: 800; touch-action: none; cursor: grab;
     }
     .fp-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .fp-top-btn {
-      border: 0; background: transparent; color: #fff; font-size: 13px; font-weight: 900;
-      cursor: pointer; padding: 1px 5px;
+      border: 0; background: rgba(0,0,0,0.45); color: #fff; font-size: 13px; font-weight: 900;
+      cursor: pointer; padding: 2px 7px; border-radius: 4px; touch-action: manipulation;
     }
 
     .fp-center {
-      position: absolute; inset: 0; z-index: 3;
+      position: absolute; inset: 0; z-index: 6;
       display: flex; align-items: center; justify-content: center; gap: 18px;
-      background: rgba(0,0,0,0.18);
+      background: rgba(0,0,0,0.16);
     }
     .c-btn {
-      border: 1.5px solid rgba(255,255,255,0.75); background: rgba(0,0,0,0.58); color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.75); background: rgba(0,0,0,0.62); color: #fff;
       border-radius: 999px; font-size: 10px; font-weight: 800; cursor: pointer;
-      display: grid; place-items: center;
+      display: grid; place-items: center; touch-action: manipulation;
     }
     .c-seek { width: 34px; height: 34px; }
     .c-play { width: 42px; height: 42px; font-size: 14px; }
 
     .fp-bottom {
-      position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
-      background: linear-gradient(to top, rgba(0,0,0,0.88), rgba(0,0,0,0.35));
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 10;
+      background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.35));
       padding: 4px 8px 6px; display: grid; gap: 3px;
     }
     .fp-time-row {
       display: flex; align-items: center; gap: 6px;
       font-size: 9px; font-variant-numeric: tabular-nums;
     }
-    .fp-time-row input[type="range"] { flex: 1; accent-color: #fff; height: 3px; cursor: pointer; }
+    .fp-time-row input[type="range"] { flex: 1; accent-color: #fff; height: 4px; cursor: pointer; }
 
     .fp-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      display: flex; align-items: center; justify-content: space-around; gap: 4px;
     }
     .b-btn {
-      border: 0; background: transparent; color: #fff; font-size: 12px; font-weight: 800;
-      cursor: pointer; padding: 2px 5px; border-radius: 4px;
+      border: 0; background: transparent; color: #fff; font-size: 13px; font-weight: 800;
+      cursor: pointer; padding: 3px 8px; border-radius: 4px; touch-action: manipulation;
     }
     .b-btn.active { background: var(--active); }
 
@@ -152,15 +151,15 @@
     .settings-pop .pop-lbl { font-size: 10px; color: #9ca3af; padding: 2px 8px; font-weight: 800; }
     .settings-pop button {
       border: 0; background: transparent; color: #fff; text-align: left;
-      padding: 5px 8px; font-size: 11px; font-weight: 700; border-radius: 5px; cursor: pointer;
+      padding: 6px 8px; font-size: 11px; font-weight: 700; border-radius: 5px; cursor: pointer;
     }
     .settings-pop button.active { background: var(--active); }
 
     .float-player.locked .fp-hud { display: none; }
     .unlock-btn {
-      display: none; position: absolute; left: 8px; bottom: 8px; z-index: 5;
-      background: rgba(0,0,0,0.82); color: #fff; border: 1px solid #fff;
-      border-radius: 5px; padding: 3px 8px; font-size: 10px; font-weight: 700; cursor: pointer;
+      display: none; position: absolute; left: 8px; bottom: 8px; z-index: 12;
+      background: rgba(0,0,0,0.85); color: #fff; border: 1px solid #fff;
+      border-radius: 5px; padding: 4px 9px; font-size: 10px; font-weight: 700; cursor: pointer;
     }
     .float-player.locked .unlock-btn { display: block; }
 
@@ -187,10 +186,10 @@
 
   <div id="settingsPop" class="settings-pop">
     <div class="pop-lbl">SPEED</div>
-    <button data-speed="0.75">0.75x</button>
-    <button data-speed="1" class="active">1.0x</button>
-    <button data-speed="1.25">1.25x</button>
-    <button data-speed="1.5">1.5x</button>
+    <button type="button" data-speed="0.75">0.75x</button>
+    <button type="button" data-speed="1" class="active">1.0x</button>
+    <button type="button" data-speed="1.25">1.25x</button>
+    <button type="button" data-speed="1.5">1.5x</button>
     <div class="pop-lbl">STREAMS</div>
     <div id="popStreams" style="display:flex;flex-direction:column;gap:2px;"></div>
   </div>
@@ -199,13 +198,13 @@
     <div id="dragStage" class="fp-stage">
       <video id="video" playsinline autoplay></video>
 
-      <div class="fp-hud fp-strip">
+      <div id="dragStrip" class="fp-hud fp-strip">
         <span id="fpTitle" class="fp-title">WORLD TV (1920x1080)</span>
         <button id="fpExpand" class="fp-top-btn" type="button" title="Expand">⛶</button>
         <button id="fpClose" class="fp-top-btn" type="button" title="Close">✕</button>
       </div>
 
-      <div class="fp-hud fp-center">
+      <div id="centerTap" class="fp-hud fp-center">
         <button id="rew10" class="c-btn c-seek" type="button">↺10</button>
         <button id="playPause" class="c-btn c-play" type="button">❚❚</button>
         <button id="fwd10" class="c-btn c-seek" type="button">↻10</button>
@@ -220,7 +219,6 @@
         <div class="fp-bar">
           <button id="fpLock" class="b-btn" type="button" title="Lock">🔒</button>
           <button id="fpMute" class="b-btn" type="button" title="Mute">🔊</button>
-          <button id="fpRot" class="b-btn" type="button" title="Rotate">⟳</button>
           <button id="fpGear" class="b-btn" type="button" title="Settings">⚙</button>
           <button id="fpFav" class="b-btn" type="button" title="Fav">♥</button>
         </div>
@@ -272,6 +270,7 @@
       wrap.innerHTML = '';
       curCh.urls.forEach((_, i) => {
         const b = document.createElement('button');
+        b.type = 'button';
         b.textContent = `Server S${i + 1}`;
         if (i === curIdx) b.classList.add('active');
         b.onclick = () => { playChannel(curCh, i); settingsPop.classList.remove('open'); };
@@ -359,34 +358,33 @@
       });
     }
 
-    // Drag without auto-showing HUD; tap toggles HUD
+    // Drag from top strip only (never blocks button clicks)
     (() => {
-      let dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
-      const stage = document.getElementById('dragStage');
-      stage.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button,input')) return;
-        if (floatPlayer.classList.contains('locked')) return;
-        moved = false;
-        if (!manualLand) {
-          dragging = true;
-          const r = floatPlayer.getBoundingClientRect();
-          sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
-          floatPlayer.style.left = `${ox}px`; floatPlayer.style.top = `${oy}px`; floatPlayer.style.right = 'auto'; floatPlayer.style.bottom = 'auto';
-          stage.setPointerCapture?.(e.pointerId);
-        }
-      });
-      stage.addEventListener('pointermove', (e) => {
+      const strip = document.getElementById('dragStrip');
+      let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+      strip.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button') || manualLand || floatPlayer.classList.contains('locked')) return;
+        const t = e.touches[0], r = floatPlayer.getBoundingClientRect();
+        dragging = true; sx = t.clientX; sy = t.clientY; ox = r.left; oy = r.top;
+        floatPlayer.style.left = `${ox}px`; floatPlayer.style.top = `${oy}px`; floatPlayer.style.right = 'auto'; floatPlayer.style.bottom = 'auto';
+      }, { passive: true });
+      strip.addEventListener('touchmove', (e) => {
         if (!dragging) return;
-        const dx = e.clientX - sx, dy = e.clientY - sy;
-        if (Math.hypot(dx, dy) > 8) moved = true;
-        floatPlayer.style.left = `${Math.max(0, Math.min(innerWidth - floatPlayer.offsetWidth, ox + dx))}px`;
-        floatPlayer.style.top = `${Math.max(0, Math.min(innerHeight - floatPlayer.offsetHeight, oy + dy))}px`;
-      });
-      stage.addEventListener('pointerup', () => {
-        if (!moved) { floatPlayer.classList.toggle('hud-hidden'); settingsPop.classList.remove('open'); }
-        dragging = false;
-      });
+        e.preventDefault();
+        const t = e.touches[0];
+        floatPlayer.style.left = `${Math.max(0, Math.min(innerWidth - floatPlayer.offsetWidth, ox + t.clientX - sx))}px`;
+        floatPlayer.style.top = `${Math.max(0, Math.min(innerHeight - floatPlayer.offsetHeight, oy + t.clientY - sy))}px`;
+      }, { passive: false });
+      strip.addEventListener('touchend', () => { dragging = false; });
     })();
+
+    // Tap stage/center to toggle HUD
+    document.getElementById('dragStage').addEventListener('click', (e) => {
+      if (e.target.closest('button,input')) return;
+      if (floatPlayer.classList.contains('locked')) return;
+      floatPlayer.classList.toggle('hud-hidden');
+      settingsPop.classList.remove('open');
+    });
 
     const seek = document.getElementById('seekBar');
     video.ontimeupdate = () => {
@@ -398,39 +396,38 @@
     };
     seek.oninput = () => { if (isFinite(video.duration) && video.duration > 0) video.currentTime = (seek.value / 100) * video.duration; };
 
-    async function toggleLandscape() {
+    document.getElementById('fpExpand').onclick = async (e) => {
+      e.stopPropagation();
       manualLand = !manualLand;
-      document.getElementById('fpRot').classList.toggle('active', manualLand);
       syncLand();
       try { if (screen.orientation?.lock) manualLand ? await screen.orientation.lock('landscape') : screen.orientation.unlock?.(); } catch {}
-    }
-    document.getElementById('fpExpand').onclick = toggleLandscape;
-    document.getElementById('fpRot').onclick = toggleLandscape;
-
-    document.getElementById('rew10').onclick = () => { video.currentTime = Math.max(0, (video.currentTime || 0) - 10); };
-    document.getElementById('fwd10').onclick = () => { video.currentTime = (video.currentTime || 0) + 10; };
-    playPause.onclick = () => { if (video.paused) { video.play().catch(() => {}); playPause.textContent = '❚❚'; } else { video.pause(); playPause.textContent = '▶'; } };
-    document.getElementById('fpMute').onclick = (e) => { video.muted = !video.muted; e.target.textContent = video.muted ? '🔇' : '🔊'; };
-    document.getElementById('fpLock').onclick = () => { settingsPop.classList.remove('open'); floatPlayer.classList.remove('hud-hidden'); floatPlayer.classList.add('locked'); };
-    document.getElementById('unlockBtn').onclick = () => { floatPlayer.classList.remove('locked', 'hud-hidden'); };
-    document.getElementById('fpGear').onclick = () => { settingsPop.classList.toggle('open'); };
+    };
+    document.getElementById('fpClose').onclick = (e) => {
+      e.stopPropagation();
+      video.pause(); manualLand = false; settingsPop.classList.remove('open');
+      floatPlayer.classList.remove('show', 'land', 'locked');
+      floatPlayer.classList.add('hud-hidden');
+      if (curCh) dockPill.classList.add('show');
+    };
+    document.getElementById('rew10').onclick = (e) => { e.stopPropagation(); video.currentTime = Math.max(0, (video.currentTime || 0) - 10); };
+    document.getElementById('fwd10').onclick = (e) => { e.stopPropagation(); video.currentTime = (video.currentTime || 0) + 10; };
+    playPause.onclick = (e) => { e.stopPropagation(); if (video.paused) { video.play().catch(() => {}); playPause.textContent = '❚❚'; } else { video.pause(); playPause.textContent = '▶'; } };
+    document.getElementById('fpLock').onclick = (e) => { e.stopPropagation(); settingsPop.classList.remove('open'); floatPlayer.classList.remove('hud-hidden'); floatPlayer.classList.add('locked'); };
+    document.getElementById('unlockBtn').onclick = (e) => { e.stopPropagation(); floatPlayer.classList.remove('locked', 'hud-hidden'); };
+    document.getElementById('fpMute').onclick = (e) => { e.stopPropagation(); video.muted = !video.muted; e.currentTarget.textContent = video.muted ? '🔇' : '🔊'; };
+    document.getElementById('fpGear').onclick = (e) => { e.stopPropagation(); settingsPop.classList.toggle('open'); };
     settingsPop.querySelectorAll('button[data-speed]').forEach(b => b.onclick = () => {
       settingsPop.querySelectorAll('button[data-speed]').forEach(x => x.classList.remove('active'));
       b.classList.add('active');
       video.playbackRate = Number(b.dataset.speed);
       settingsPop.classList.remove('open');
     });
-    document.getElementById('fpFav').onclick = () => {
+    document.getElementById('fpFav').onclick = (e) => {
+      e.stopPropagation();
       if (!curCh) return;
       favs = favs.includes(curCh.id) ? favs.filter(x => x !== curCh.id) : [...favs, curCh.id];
       localStorage.setItem('world_tv_favs', JSON.stringify(favs));
-      document.getElementById('fpFav').style.color = favs.includes(curCh.id) ? '#ef4444' : '#fff';
-    };
-    document.getElementById('fpClose').onclick = () => {
-      video.pause(); manualLand = false; settingsPop.classList.remove('open');
-      floatPlayer.classList.remove('show', 'land', 'locked');
-      floatPlayer.classList.add('hud-hidden');
-      if (curCh) dockPill.classList.add('show');
+      e.currentTarget.style.color = favs.includes(curCh.id) ? '#ef4444' : '#fff';
     };
     dockPill.onclick = () => { if (!curCh) return; floatPlayer.classList.add('show', 'hud-hidden'); dockPill.classList.remove('show'); syncLand(); video.play().catch(() => {}); };
 
