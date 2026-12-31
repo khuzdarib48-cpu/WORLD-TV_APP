@@ -24,12 +24,10 @@
       padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .brand { font-weight: 900; font-size: 19px; letter-spacing: 0.6px; }
-    .top-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .top-btn {
       border: 1.5px solid var(--accent); background: var(--card); color: var(--accent);
-      border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+      border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
-    .top-btn.primary { background: var(--active); border-color: var(--active); color: #fff; }
 
     .nav-tabs {
       position: sticky; top: 49px; z-index: 25;
@@ -83,11 +81,6 @@
       padding: 7px 5px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px;
       position: relative;
     }
-    .ch-card.pending { border-style: dashed; border-color: #f59e0b; background: #fffbeb; }
-    .ch-tag {
-      position: absolute; top: 4px; right: 4px; font-size: 9px; font-weight: 800;
-      padding: 1px 5px; border-radius: 999px; background: #fef3c7; color: #92400e;
-    }
     .ch-logo {
       width: 100%; height: 58px; border-radius: 6px; background: #f8fafc;
       display: flex; align-items: center; justify-content: center; overflow: hidden;
@@ -96,38 +89,13 @@
     .ch-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .ch-name { width: 100%; font-size: 11px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 200;
-      display: none; align-items: center; justify-content: center; padding: 12px;
+    .toast {
+      position: fixed; left: 50%; bottom: 108px; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92); color: #fff; padding: 7px 14px;
+      border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 10005;
+      display: none; white-space: nowrap;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: min(580px, 100%); max-height: 90vh; overflow-y: auto;
-      background: var(--card); border-radius: 14px; padding: 16px; display: grid; gap: 12px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; }
-    .modal-title { font-size: 16px; font-weight: 900; }
-    .modal-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .m-tab {
-      border: 1.5px solid var(--line); background: #f8fafc; border-radius: 8px;
-      padding: 8px; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .m-tab.active { border-color: var(--active); background: #eff6ff; color: var(--active); }
-    .field-grid { display: grid; gap: 8px; }
-    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .in, textarea, select.m-sel {
-      width: 100%; border: 1.5px solid #cbd5e1; border-radius: 8px;
-      padding: 8px 10px; font-size: 13px; color: var(--ink); background: #fff;
-    }
-    textarea { min-height: 120px; font-family: ui-monospace, monospace; font-size: 12px; }
-    .modal-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
-    .btn {
-      border: 0; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
-      background: #e2e8f0; color: var(--ink);
-    }
-    .btn.primary { background: var(--active); color: #fff; }
-    .btn.danger { background: #fee2e2; color: #b91c1c; }
+    .toast.show { display: block; }
 
     .float-player {
       position: fixed; right: 10px; bottom: 12px;
@@ -186,10 +154,7 @@
 <body>
   <header class="topbar">
     <div class="brand">WORLD TV</div>
-    <div class="top-actions">
-      <button id="openAddModal" class="top-btn primary" type="button">+ Add Channels</button>
-      <button id="exportJsonBtn" class="top-btn" type="button">Export</button>
-    </div>
+    <button id="refreshBtn" class="top-btn" type="button">Refresh</button>
   </header>
 
   <nav class="nav-tabs">
@@ -200,65 +165,15 @@
   </nav>
 
   <main id="view" class="wrap"></main>
+  <div id="toast" class="toast"></div>
   <button id="dockPill" class="dock-pill" type="button">Resume</button>
   <button id="zoomBadge" class="zoom-badge" type="button">Zoom 1.0x (Reset)</button>
-
-  <div id="addModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-head">
-        <div id="modalTitle" class="modal-title">Channels Manager</div>
-        <button id="closeAddModal" class="btn" type="button">✕</button>
-      </div>
-
-      <div class="modal-tabs">
-        <button id="mTabSingle" class="m-tab active" type="button">Add / Edit Link</button>
-        <button id="mTabBulk" class="m-tab" type="button">Bulk JSON / M3U</button>
-        <button id="mTabTemplate" class="m-tab" type="button">Template</button>
-      </div>
-
-      <div id="singleForm" class="field-grid">
-        <input id="chId" type="hidden" />
-        <input id="chName" class="in" placeholder="Channel Name (e.g. A Sports HD)" />
-        <div class="field-row">
-          <input id="chCountry" class="in" placeholder="Country (e.g. Pakistan)" />
-          <input id="chCat" class="in" placeholder="Category (Sports, News, Entertainment)" />
-        </div>
-        <div class="field-row">
-          <select id="chType" class="m-sel">
-            <option value="tv">LIVE TV</option>
-            <option value="events">EVENTS</option>
-            <option value="radio">LIVE RADIO</option>
-          </select>
-          <input id="chLogo" class="in" placeholder="Logo URL (optional)" />
-        </div>
-        <input id="chUrls" class="in" placeholder="Stream URLs (.m3u8, comma separated)" />
-        <button id="saveSingleCh" class="btn primary" type="button">Save Channel</button>
-      </div>
-
-      <div id="bulkForm" class="field-grid" style="display:none;">
-        <input id="bulkFile" type="file" accept=".json,.m3u,.m3u8,.txt" class="in" />
-        <textarea id="bulkText" placeholder="Paste JSON array or #EXTM3U playlist"></textarea>
-        <button id="saveBulkCh" class="btn primary" type="button">Import All Channels</button>
-      </div>
-
-      <div id="templateForm" class="field-grid" style="display:none;">
-        <textarea id="templateText" readonly></textarea>
-        <button id="copyTemplateBtn" class="btn primary" type="button">Copy JSON Template</button>
-      </div>
-
-      <div class="modal-foot">
-        <span id="modalStatus" style="font-size:11px;color:#475569;font-weight:700;"></span>
-        <button id="clearCustomBtn" class="btn danger" type="button">Reset Custom Only</button>
-      </div>
-    </div>
-  </div>
 
   <section id="floatPlayer" class="float-player hud-hidden">
     <div id="dragStage" class="fp-stage">
       <video id="video" playsinline autoplay></video>
       <div id="dragStrip" class="fp-hud fp-strip">
         <span id="fpTitle" class="fp-title">WORLD TV</span>
-        <button id="fpEdit" class="fp-top-btn" type="button" title="Edit Stream URL">✎</button>
         <button id="fpExpand" class="fp-top-btn" type="button" title="Fullscreen">⛶</button>
         <button id="fpClose" class="fp-top-btn" type="button" title="Close">✕</button>
       </div>
@@ -284,99 +199,93 @@
   </section>
 
   <script>
-    const KNOWN_FLAGS = { Bangladesh: 'BD', India: 'IN', USA: 'US', UK: 'UK', Pakistan: 'PK', Qatar: 'QA', World: 'WR' };
+    // Put your GitHub raw JSON or M3U playlist URL here so all users auto-receive your links
+    const DEFAULT_GITHUB_PLAYLIST_URL = window.WORLD_TV_PLAYLIST_URL || '';
+    const FALLBACK_STREAM = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
+
+    const KNOWN_FLAGS = {
+      Pakistan: 'PK', India: 'IN', Bangladesh: 'BD', USA: 'US', UK: 'UK',
+      Qatar: 'QA', 'Saudi Arabia': 'SA', UAE: 'AE', Turkey: 'TR', Germany: 'DE',
+      France: 'FR', Canada: 'CA', Japan: 'JP', Australia: 'AU', Spain: 'ES',
+      Italy: 'IT', Brazil: 'BR', Egypt: 'EG', Indonesia: 'ID', Malaysia: 'MY', World: 'WR'
+    };
     const BASE_CATS = ['All (Category)', 'Sports', 'Entertainment', 'Movies', 'Music', 'News', 'Events', 'Radio'];
 
-    const NETWORK_SLOTS = [
-      { id: 'slot-star-1', name: 'Star Sports 1', country: 'India', cat: 'Sports', type: 'events', urls: [] },
-      { id: 'slot-star-2', name: 'Star Sports 1 Hindi', country: 'India', cat: 'Sports', type: 'events', urls: [] },
-      { id: 'slot-sony-1', name: 'Sony Sports Ten 1', country: 'India', cat: 'Sports', type: 'events', urls: [] },
-      { id: 'slot-sony-2', name: 'Sony SAB / SET', country: 'India', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'slot-zee-1', name: 'Zee Cinema', country: 'India', cat: 'Movies', type: 'tv', urls: [] },
-      { id: 'slot-zee-2', name: 'Zee TV', country: 'India', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'slot-gold-1', name: 'Goldmines', country: 'India', cat: 'Movies', type: 'tv', urls: [] },
-      { id: 'slot-gold-2', name: 'Goldmines Bollywood', country: 'India', cat: 'Movies', type: 'tv', urls: [] }
-    ];
-
-    const PAKISTAN_CHANNELS = [
-      { id: 'pk-1', name: 'PTV Sports', country: 'Pakistan', cat: 'Sports', type: 'events', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'pk-wish', name: 'Wish News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
-      { id: 'pk-ptv-bolan', name: 'PTV Bolan', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'pk-ten-sports', name: 'Ten Sports', country: 'Pakistan', cat: 'Sports', type: 'events', urls: [] },
-      { id: 'pk-a-sports', name: 'A Sports', country: 'Pakistan', cat: 'Sports', type: 'events', urls: [] },
-      { id: 'pk-geo-news', name: 'Geo News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
-      { id: 'pk-ary-news', name: 'ARY News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
-      { id: 'pk-samaa', name: 'Samaa TV', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
-      { id: 'pk-hum-tv', name: 'Hum TV', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'pk-geo-ent', name: 'Geo Entertainment', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'pk-ary-digital', name: 'ARY Digital', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'pk-ptv-home', name: 'PTV Home', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'pk-ptv-national', name: 'PTV National', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'pk-express-news', name: 'Express News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
-      { id: 'pk-dunya-news', name: 'Dunya News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
-      { id: 'pk-bol-news', name: 'BOL News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
-      { id: 'pk-24-news', name: '24 News HD', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
-      { id: 'pk-atv', name: 'ATV Pakistan', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'pk-a-plus', name: 'A-Plus TV', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
-      { id: 'pk-urdutv', name: 'Urdu 1', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] }
-    ];
-
     const BASE_CHANNELS = [
-      { id: 'bd-1', name: 'Channel BD', country: 'Bangladesh', cat: 'News', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'in-1', name: '9X Jalwa', country: 'India', cat: 'Music', type: 'tv', urls: ['https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8', 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'in-2', name: '7S Music', country: 'India', cat: 'Music', type: 'tv', urls: ['https://cdn.pishow.tv/ott/live/1257/master.m3u8', 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      ...NETWORK_SLOTS,
-      ...PAKISTAN_CHANNELS,
-      { id: 'us-1', name: 'USA Live', country: 'USA', cat: 'Entertainment', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'uk-1', name: 'UK HD', country: 'UK', cat: 'News', type: 'tv', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] }
+      // Pakistan
+      { id: 'pk-1', name: 'PTV Sports', country: 'Pakistan', cat: 'Sports', type: 'events', urls: [FALLBACK_STREAM] },
+      { id: 'pk-2', name: 'Wish News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
+      { id: 'pk-3', name: 'PTV Bolan', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'pk-4', name: 'Ten Sports', country: 'Pakistan', cat: 'Sports', type: 'events', urls: [] },
+      { id: 'pk-5', name: 'A Sports', country: 'Pakistan', cat: 'Sports', type: 'events', urls: [] },
+      { id: 'pk-6', name: 'Geo News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
+      { id: 'pk-7', name: 'ARY News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
+      { id: 'pk-8', name: 'Samaa TV', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
+      { id: 'pk-9', name: 'Hum TV', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'pk-10', name: 'Geo Entertainment', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'pk-11', name: 'ARY Digital', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'pk-12', name: 'PTV Home', country: 'Pakistan', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'pk-13', name: 'Express News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
+      { id: 'pk-14', name: 'Dunya News', country: 'Pakistan', cat: 'News', type: 'tv', urls: [] },
+
+      // India
+      { id: 'in-1', name: '9X Jalwa', country: 'India', cat: 'Music', type: 'tv', urls: ['https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8', FALLBACK_STREAM] },
+      { id: 'in-2', name: '7S Music', country: 'India', cat: 'Music', type: 'tv', urls: ['https://cdn.pishow.tv/ott/live/1257/master.m3u8', FALLBACK_STREAM] },
+      { id: 'in-3', name: 'Star Sports 1', country: 'India', cat: 'Sports', type: 'events', urls: [] },
+      { id: 'in-4', name: 'Star Sports 1 Hindi', country: 'India', cat: 'Sports', type: 'events', urls: [] },
+      { id: 'in-5', name: 'Star Sports 2', country: 'India', cat: 'Sports', type: 'events', urls: [] },
+      { id: 'in-6', name: 'Sony Sports Ten 1', country: 'India', cat: 'Sports', type: 'events', urls: [] },
+      { id: 'in-7', name: 'Sony SAB', country: 'India', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'in-8', name: 'Sony SET', country: 'India', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'in-9', name: 'Zee Cinema', country: 'India', cat: 'Movies', type: 'tv', urls: [] },
+      { id: 'in-10', name: 'Zee TV', country: 'India', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'in-11', name: 'Goldmines', country: 'India', cat: 'Movies', type: 'tv', urls: [] },
+      { id: 'in-12', name: 'Goldmines Bollywood', country: 'India', cat: 'Movies', type: 'tv', urls: [] },
+      { id: 'in-13', name: 'Aaj Tak', country: 'India', cat: 'News', type: 'tv', urls: [] },
+      { id: 'in-14', name: 'DD National', country: 'India', cat: 'Entertainment', type: 'tv', urls: [] },
+
+      // Bangladesh
+      { id: 'bd-1', name: 'Channel BD', country: 'Bangladesh', cat: 'News', type: 'tv', urls: [FALLBACK_STREAM] },
+      { id: 'bd-2', name: 'Somoy TV', country: 'Bangladesh', cat: 'News', type: 'tv', urls: [] },
+      { id: 'bd-3', name: 'ATN Bangla', country: 'Bangladesh', cat: 'Entertainment', type: 'tv', urls: [] },
+
+      // USA & UK
+      { id: 'us-1', name: 'USA Live', country: 'USA', cat: 'Entertainment', type: 'tv', urls: [FALLBACK_STREAM] },
+      { id: 'us-2', name: 'CNN Live', country: 'USA', cat: 'News', type: 'tv', urls: [] },
+      { id: 'uk-1', name: 'UK HD', country: 'UK', cat: 'News', type: 'tv', urls: [FALLBACK_STREAM] },
+      { id: 'uk-2', name: 'BBC One', country: 'UK', cat: 'Entertainment', type: 'tv', urls: [] },
+
+      // Middle East & Other Countries
+      { id: 'qa-1', name: 'Al Jazeera', country: 'Qatar', cat: 'News', type: 'tv', urls: [] },
+      { id: 'sa-1', name: 'Al Ekhbariya', country: 'Saudi Arabia', cat: 'News', type: 'tv', urls: [] },
+      { id: 'ae-1', name: 'Dubai TV', country: 'UAE', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'tr-1', name: 'TRT 1', country: 'Turkey', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'de-1', name: 'DW News', country: 'Germany', cat: 'News', type: 'tv', urls: [] },
+      { id: 'fr-1', name: 'France 24', country: 'France', cat: 'News', type: 'tv', urls: [] },
+      { id: 'ca-1', name: 'CBC News', country: 'Canada', cat: 'News', type: 'tv', urls: [] },
+      { id: 'jp-1', name: 'NHK World', country: 'Japan', cat: 'News', type: 'tv', urls: [] },
+      { id: 'au-1', name: 'ABC News AU', country: 'Australia', cat: 'News', type: 'tv', urls: [] },
+      { id: 'es-1', name: 'TVE 24h', country: 'Spain', cat: 'News', type: 'tv', urls: [] },
+      { id: 'it-1', name: 'Rai News 24', country: 'Italy', cat: 'News', type: 'tv', urls: [] },
+      { id: 'br-1', name: 'TV Brasil', country: 'Brazil', cat: 'Entertainment', type: 'tv', urls: [] },
+      { id: 'eg-1', name: 'Al Qahera', country: 'Egypt', cat: 'News', type: 'tv', urls: [] },
+      { id: 'id-1', name: 'TVRI World', country: 'Indonesia', cat: 'News', type: 'tv', urls: [] },
+      { id: 'my-1', name: 'Bernama TV', country: 'Malaysia', cat: 'News', type: 'tv', urls: [] },
+
+      // Radio
+      { id: 'rd-1', name: 'World FM', country: 'World', cat: 'Radio', type: 'radio', urls: [FALLBACK_STREAM] }
     ];
-
-    document.getElementById('templateText').value = JSON.stringify([...PAKISTAN_CHANNELS, ...NETWORK_SLOTS], null, 2);
-
-    const DB_NAME = 'world_tv_db_v14';
-    const STORE = 'channels';
-    let db = null;
 
     function flagCode(country) {
       if (KNOWN_FLAGS[country]) return KNOWN_FLAGS[country];
       return (String(country || 'WR').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 2) || 'WR');
     }
 
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const d = req.result;
-          if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: 'id' });
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function loadDBChannels() {
-      if (!db) return [];
-      const tx = db.transaction(STORE, 'readonly');
-      return new Promise((res, rej) => {
-        const r = tx.objectStore(STORE).getAll();
-        r.onsuccess = () => res(r.result || []);
-        r.onerror = () => rej(r.error);
-      });
-    }
-
-    async function upsertChannels(list) {
-      if (!db) return;
-      const tx = db.transaction(STORE, 'readwrite');
-      const os = tx.objectStore(STORE);
-      list.forEach(ch => os.put(ch));
-      await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
-    }
-
     function normalizeChannel(ch, i = 0) {
       const name = String(ch.name || ch.title || `Channel ${i + 1}`).trim();
       const country = String(ch.country || ch.group || 'World').trim() || 'World';
       const cat = String(ch.cat || ch.category || 'Entertainment').trim() || 'Entertainment';
-      const type = ['tv', 'events', 'radio'].includes(ch.type) ? ch.type : 'tv';
+      const type = ['tv', 'events', 'radio'].includes(ch.type) ? ch.type : (cat.toLowerCase() === 'radio' ? 'radio' : cat.toLowerCase() === 'sports' ? 'events' : 'tv');
       const urls = Array.isArray(ch.urls) ? ch.urls.filter(Boolean) : (ch.url ? [String(ch.url).trim()] : []);
       const slug = `${country}-${name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       return { id: ch.id || `${slug}-${i}`, name, country, cat, type, logo: ch.logo || '', urls };
@@ -393,19 +302,45 @@
       return [...map.values()];
     }
 
+    function parseM3U(text) {
+      const lines = text.split(/\r?\n/);
+      const out = [];
+      let pending = null;
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (line.startsWith('#EXTINF:')) {
+          const grpMatch = line.match(/group-title="([^"]+)"/i);
+          const namePart = line.split(',').pop() || 'Channel';
+          const parts = (grpMatch ? grpMatch[1] : 'World').split('/');
+          pending = { name: namePart.trim(), country: (parts[0] || 'World').trim(), cat: (parts[1] || 'Entertainment').trim() };
+        } else if (!line.startsWith('#')) {
+          out.push({ ...(pending || { name: `Stream ${out.length + 1}`, country: 'World', cat: 'Entertainment' }), urls: [line] });
+          pending = null;
+        }
+      }
+      return out;
+    }
+
     let CHANNELS = [...BASE_CHANNELS];
     let tab = 'tv', cat = 'All (Category)', country = 'ALL', query = '', seeAll = null;
     let favs = JSON.parse(localStorage.getItem('world_tv_favs') || '[]');
-    let curCh = null, curIdx = 0, hls = null, manualLand = false;
+    let curCh = null, curIdx = 0, hls = null, manualLand = false, toastTimer = null;
 
     const view = document.getElementById('view');
     const floatPlayer = document.getElementById('floatPlayer');
     const dockPill = document.getElementById('dockPill');
     const video = document.getElementById('video');
     const playPause = document.getElementById('playPause');
-    const addModal = document.getElementById('addModal');
-    const modalStatus = document.getElementById('modalStatus');
     const zoomBadge = document.getElementById('zoomBadge');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
 
     let zoomScale = 1, panX = 0, panY = 0;
     function resetZoom() {
@@ -420,31 +355,6 @@
       zoomBadge.classList.toggle('show', zoomScale > 1.02);
     }
     zoomBadge.onclick = resetZoom;
-
-    window.addChannels = async function(newList = []) {
-      if (!Array.isArray(newList) || !newList.length) return 0;
-      const normalized = newList.map((ch, i) => normalizeChannel(ch, Date.now() + i));
-      const savedExtra = JSON.parse(localStorage.getItem('world_tv_extra_channels') || '[]');
-      const mergedExtra = mergeChannels(savedExtra, normalized);
-      localStorage.setItem('world_tv_extra_channels', JSON.stringify(mergedExtra));
-      CHANNELS = mergeChannels(BASE_CHANNELS, mergedExtra);
-      await upsertChannels(CHANNELS);
-      render();
-      return normalized.length;
-    };
-
-    function openEditModal(ch = null) {
-      modalStatus.textContent = '';
-      document.getElementById('mTabSingle').click();
-      document.getElementById('chId').value = ch?.id || '';
-      document.getElementById('chName').value = ch?.name || '';
-      document.getElementById('chCountry').value = ch?.country || 'Pakistan';
-      document.getElementById('chCat').value = ch?.cat || 'Entertainment';
-      document.getElementById('chType').value = ch?.type || 'tv';
-      document.getElementById('chLogo').value = ch?.logo || '';
-      document.getElementById('chUrls').value = (ch?.urls || []).join(', ');
-      addModal.classList.add('open');
-    }
 
     const fmt = (s) => {
       if (!isFinite(s) || s < 0) return '00.00.00';
@@ -464,14 +374,11 @@
     document.addEventListener('webkitfullscreenchange', syncLand);
 
     function playChannel(ch, idx = 0) {
-      if (!ch.urls || !ch.urls.length) {
-        openEditModal(ch);
-        modalStatus.textContent = 'Add a valid .m3u8 stream URL for this channel.';
-        return;
-      }
+      const streamList = (ch.urls && ch.urls.length) ? ch.urls : [FALLBACK_STREAM];
+      if (!ch.urls || !ch.urls.length) showToast(`Playing backup feed for ${ch.name}`);
       curCh = ch;
-      curIdx = idx % ch.urls.length;
-      const url = ch.urls[curIdx];
+      curIdx = idx % streamList.length;
+      const url = streamList[curIdx];
       resetZoom();
       floatPlayer.classList.add('show', 'hud-hidden');
       dockPill.classList.remove('show');
@@ -486,7 +393,7 @@
         hls.loadSource(url);
         hls.attachMedia(video);
         hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); playPause.textContent = '❚❚'; });
-        hls.on(Hls.Events.ERROR, (_, d) => { if (d?.fatal && curIdx + 1 < ch.urls.length) playChannel(ch, curIdx + 1); });
+        hls.on(Hls.Events.ERROR, (_, d) => { if (d?.fatal && curIdx + 1 < streamList.length) playChannel(ch, curIdx + 1); });
       } else {
         video.src = url;
         video.play().catch(() => {});
@@ -495,18 +402,16 @@
     }
 
     function card(ch) {
-      const hasStream = Array.isArray(ch.urls) && ch.urls.length > 0;
       const el = document.createElement('div');
-      el.className = `ch-card ${hasStream ? '' : 'pending'}`;
-      if (!hasStream) {
-        const tag = document.createElement('span');
-        tag.className = 'ch-tag';
-        tag.textContent = 'Add URL';
-        el.appendChild(tag);
-      }
+      el.className = 'ch-card';
       const logo = document.createElement('div');
       logo.className = 'ch-logo';
       logo.textContent = ch.name.slice(0, 3).toUpperCase();
+      if (ch.logo) {
+        const img = document.createElement('img');
+        img.src = ch.logo; img.alt = ch.name; img.loading = 'lazy';
+        img.onload = () => { logo.textContent = ''; logo.appendChild(img); };
+      }
       const name = document.createElement('div');
       name.className = 'ch-name';
       name.textContent = ch.name;
@@ -616,60 +521,26 @@
       });
     })();
 
-    document.getElementById('openAddModal').onclick = () => openEditModal(null);
-    document.getElementById('fpEdit').onclick = (e) => { e.stopPropagation(); if (curCh) openEditModal(curCh); };
-    document.getElementById('closeAddModal').onclick = () => addModal.classList.remove('open');
-
-    const showMTab = (id) => {
-      ['singleForm', 'bulkForm', 'templateForm'].forEach(k => document.getElementById(k).style.display = k === id ? 'grid' : 'none');
-      ['mTabSingle', 'mTabBulk', 'mTabTemplate'].forEach(k => document.getElementById(k).classList.remove('active'));
-      if (id === 'singleForm') document.getElementById('mTabSingle').classList.add('active');
-      if (id === 'bulkForm') document.getElementById('mTabBulk').classList.add('active');
-      if (id === 'templateForm') document.getElementById('mTabTemplate').classList.add('active');
-    };
-    document.getElementById('mTabSingle').onclick = () => showMTab('singleForm');
-    document.getElementById('mTabBulk').onclick = () => showMTab('bulkForm');
-    document.getElementById('mTabTemplate').onclick = () => showMTab('templateForm');
-
-    document.getElementById('saveSingleCh').onclick = async () => {
-      const id = document.getElementById('chId').value.trim() || undefined;
-      const name = document.getElementById('chName').value.trim();
-      const countryVal = document.getElementById('chCountry').value.trim() || 'Pakistan';
-      const catVal = document.getElementById('chCat').value.trim() || 'Entertainment';
-      const typeVal = document.getElementById('chType').value;
-      const logoVal = document.getElementById('chLogo').value.trim();
-      const urls = document.getElementById('chUrls').value.split(',').map(s => s.trim()).filter(Boolean);
-      if (!name) { modalStatus.textContent = 'Channel name required.'; return; }
-      await window.addChannels([{ id, name, country: countryVal, cat: catVal, type: typeVal, logo: logoVal, urls }]);
-      modalStatus.textContent = `Saved ${name}.`;
-    };
-
-    document.getElementById('saveBulkCh').onclick = async () => {
-      const raw = document.getElementById('bulkText').value.trim();
+    async function syncPlaylistFromGitHub(notify = false) {
+      if (!DEFAULT_GITHUB_PLAYLIST_URL) {
+        if (notify) showToast('Using built-in channels');
+        return;
+      }
       try {
-        const j = JSON.parse(raw);
-        const list = Array.isArray(j) ? j : (Array.isArray(j.channels) ? j.channels : []);
-        const n = await window.addChannels(list);
-        modalStatus.textContent = `Imported ${n} channels.`;
-      } catch { modalStatus.textContent = 'Invalid JSON.'; }
-    };
+        const res = await fetch(DEFAULT_GITHUB_PLAYLIST_URL, { cache: 'no-store' });
+        const text = (await res.text()).trim();
+        const list = (text.startsWith('#EXTM3U') || text.includes('#EXTINF:'))
+          ? parseM3U(text)
+          : (Array.isArray(JSON.parse(text)) ? JSON.parse(text) : (JSON.parse(text).channels || []));
+        CHANNELS = mergeChannels(BASE_CHANNELS, list);
+        render();
+        if (notify) showToast('Playlist updated');
+      } catch {
+        if (notify) showToast('Offline mode active');
+      }
+    }
 
-    document.getElementById('copyTemplateBtn').onclick = async () => {
-      try { await navigator.clipboard.writeText(document.getElementById('templateText').value); modalStatus.textContent = 'Template copied.'; }
-      catch { modalStatus.textContent = 'Select and copy manually.'; }
-    };
-
-    document.getElementById('clearCustomBtn').onclick = async () => {
-      localStorage.removeItem('world_tv_extra_channels');
-      CHANNELS = [...BASE_CHANNELS];
-      if (db) { const tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).clear(); await upsertChannels(BASE_CHANNELS); }
-      country = 'ALL'; seeAll = null; render(); modalStatus.textContent = 'Custom slots reset; base channels kept.';
-    };
-
-    document.getElementById('exportJsonBtn').onclick = () => {
-      const blob = new Blob([JSON.stringify(CHANNELS, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'world-tv-channels.json'; a.click(); URL.revokeObjectURL(a.href);
-    };
+    document.getElementById('refreshBtn').onclick = () => syncPlaylistFromGitHub(true);
 
     const seek = document.getElementById('seekBar');
     video.ontimeupdate = () => {
@@ -709,19 +580,9 @@
       b.classList.add('active'); tab = b.dataset.tab; country = 'ALL'; seeAll = null; render();
     });
 
-    (async () => {
-      try {
-        db = await openDB();
-        const dbList = await loadDBChannels();
-        const extraLocal = JSON.parse(localStorage.getItem('world_tv_extra_channels') || '[]');
-        CHANNELS = mergeChannels(mergeChannels(BASE_CHANNELS, dbList), extraLocal);
-        await upsertChannels(CHANNELS);
-      } catch {
-        const extraLocal = JSON.parse(localStorage.getItem('world_tv_extra_channels') || '[]');
-        CHANNELS = mergeChannels(BASE_CHANNELS, extraLocal);
-      }
-      render(); syncLand();
-    })();
+    render();
+    syncLand();
+    syncPlaylistFromGitHub(false);
   </script>
 </body>
 </html>
