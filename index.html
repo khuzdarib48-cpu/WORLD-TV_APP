@@ -16,132 +16,145 @@
       --ribbon: #2e3192;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--ink); font-size: 16px; padding-bottom: 130px; }
+    body { background: var(--bg); color: var(--ink); font-size: 15px; padding-bottom: 140px; }
 
     .topbar {
       position: sticky; top: 0; z-index: 30;
       background: var(--card); border-bottom: 1px solid var(--line);
-      padding: 12px 14px; display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; display: flex; align-items: center; gap: 8px;
     }
     .icon-btn {
-      width: 42px; height: 42px; border: 0; background: transparent;
-      border-radius: 999px; font-size: 21px; cursor: pointer; color: var(--ink);
+      width: 38px; height: 38px; border: 0; background: transparent;
+      border-radius: 999px; font-size: 20px; cursor: pointer; color: var(--ink);
     }
-    .brand { font-weight: 900; font-size: 22px; letter-spacing: 0.5px; margin-right: auto; }
+    .brand { font-weight: 900; font-size: 20px; letter-spacing: 0.4px; margin-right: auto; }
     .search-input {
       display: none; flex: 1; border: 1.5px solid var(--line); border-radius: 999px;
-      padding: 8px 14px; font-size: 15px; background: var(--bg); outline: none;
+      padding: 7px 12px; font-size: 14px; background: var(--bg); outline: none;
     }
     .search-input.open { display: block; }
 
     .nav-tabs {
-      position: sticky; top: 67px; z-index: 25;
+      position: sticky; top: 59px; z-index: 25;
       background: var(--card); border-bottom: 1px solid var(--line);
       display: grid; grid-template-columns: repeat(4, 1fr);
     }
     .nav-tab {
-      border: 0; background: transparent; padding: 12px 4px;
-      font-size: 13px; font-weight: 900; color: var(--muted);
+      border: 0; background: transparent; padding: 10px 4px;
+      font-size: 12px; font-weight: 900; color: var(--muted);
       cursor: pointer; border-bottom: 3px solid transparent;
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
     }
     .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
     .notice {
-      max-width: 1120px; margin: 12px auto 0; padding: 11px 16px;
+      max-width: 1120px; margin: 10px auto 0; padding: 9px 14px;
       background: var(--card); border: 1px solid var(--line); border-radius: 999px;
-      font-size: 14px; font-weight: 700; color: var(--muted);
-      display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      font-size: 13px; font-weight: 700; color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 14px 12px; display: grid; gap: 18px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 12px; display: grid; gap: 16px; }
 
-    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
-    .sec-title { font-size: 20px; font-weight: 900; }
-    .see-all { border: 0; background: transparent; color: var(--accent); font-size: 15px; font-weight: 800; cursor: pointer; }
+    .sec-head {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; gap: 8px;
+    }
+    .sec-title { font-size: 18px; font-weight: 900; }
+    .see-all {
+      border: 0; background: transparent; color: var(--accent);
+      font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
 
-    /* Text-only Explore Categories pills */
-    .cat-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+    .cat-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
     .cat-pill {
       border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
-      border-radius: 999px; padding: 9px 18px; font-size: 14px; font-weight: 800;
+      border-radius: 999px; padding: 7px 15px; font-size: 13px; font-weight: 800;
       cursor: pointer; white-space: nowrap;
     }
     .cat-pill.active { border-color: var(--accent); background: #eff6ff; color: var(--accent); }
 
-    .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     select.f-sel {
       width: 100%; border: 2px solid var(--ribbon); border-radius: 999px;
-      background: var(--card); padding: 11px 16px; font-size: 15px; font-weight: 800; color: var(--ink);
+      background: var(--card); padding: 9px 14px; font-size: 14px; font-weight: 800; color: var(--ink);
     }
 
-    .h-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    /* Logo-only channel cards (no name text, no artificial colors) */
+    .h-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; width: 100%; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; width: 100%; }
     .ch-card {
-      min-width: 152px; flex: 0 0 152px; background: var(--card);
-      border: 1px solid var(--line); border-radius: 12px; padding: 14px 10px;
-      text-align: center; cursor: pointer; display: flex; flex-direction: column;
-      align-items: center; gap: 8px;
+      min-width: 88px; flex: 0 0 88px; height: 74px;
+      background: #ffffff;
+      border: 1px solid var(--line); border-radius: 10px; padding: 6px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
     }
-    .grid-3 .ch-card { min-width: 0; flex: initial; }
+    .grid-3 .ch-card { min-width: 0; flex: initial; width: 100%; }
     .ch-card:hover { border-color: var(--accent); }
-    .ch-logo {
-      width: 84px; height: 60px; display: grid; place-items: center;
-      font-weight: 900; color: var(--ribbon); font-size: 20px; overflow: hidden;
+    .ch-card img {
+      width: 100%; height: 100%; object-fit: contain; display: block;
     }
-    .ch-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
-    .ch-name { font-size: 14px; font-weight: 800; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Compact Floating Draggable Player with Round Center Controls */
+    /* Compact Floating Draggable Player */
     .float-player {
-      position: fixed; right: 12px; bottom: 14px;
-      width: min(260px, 78vw);
+      position: fixed; right: 10px; bottom: 12px;
+      width: min(240px, 72vw);
       background: #0b0f19; color: #fff;
-      border-radius: 14px; overflow: hidden;
-      border: 1.5px solid rgba(255,255,255,0.22);
-      box-shadow: 0 14px 36px rgba(0,0,0,0.65);
+      border-radius: 12px; overflow: hidden;
+      border: 1.5px solid rgba(255,255,255,0.25);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.7);
       z-index: 90; display: none;
       touch-action: none;
     }
     .float-player.show { display: block; }
     .float-player.full { inset: 0 !important; width: 100vw !important; height: 100vh !important; border-radius: 0; }
     .fp-top {
-      display: flex; align-items: center; gap: 6px; padding: 6px 9px;
-      background: #111827; font-size: 12px; font-weight: 800; cursor: grab;
+      display: flex; align-items: center; gap: 6px; padding: 5px 8px;
+      background: #111827; font-size: 11px; font-weight: 800; cursor: grab;
     }
     .fp-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .fp-btn {
       border: 0; background: rgba(255,255,255,0.14); color: #fff;
-      border-radius: 7px; padding: 3px 7px; font-size: 11px; font-weight: 800; cursor: pointer;
+      border-radius: 6px; padding: 2px 6px; font-size: 10px; font-weight: 800; cursor: pointer;
     }
     .fp-btn.active { background: var(--accent); }
     .fp-stage {
       position: relative; width: 100%; aspect-ratio: 16 / 9;
       background: #000; cursor: grab;
     }
-    .float-player.full .fp-stage { height: calc(100vh - 86px); aspect-ratio: auto; }
+    .float-player.full .fp-stage { height: calc(100vh - 82px); aspect-ratio: auto; }
     video { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
     .fp-center {
       position: absolute; inset: 0;
-      display: flex; align-items: center; justify-content: center; gap: 16px;
-      background: rgba(0,0,0,0.2);
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      background: rgba(0,0,0,0.22);
     }
     .round-btn {
-      width: 38px; height: 38px; border-radius: 999px;
-      border: 1.5px solid rgba(255,255,255,0.75);
-      background: rgba(15,23,42,0.72); color: #fff;
-      font-size: 11px; font-weight: 900; cursor: pointer;
+      width: 34px; height: 34px; border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,0.8);
+      background: rgba(15,23,42,0.75); color: #fff;
+      font-size: 10px; font-weight: 900; cursor: pointer;
       display: grid; place-items: center;
     }
     .round-play {
-      width: 48px; height: 48px; border-radius: 999px;
-      border: 2px solid #fff; background: rgba(29,78,216,0.9);
-      color: #fff; font-size: 16px; font-weight: 900; cursor: pointer;
+      width: 44px; height: 44px; border-radius: 999px;
+      border: 2px solid #fff; background: rgba(29,78,216,0.92);
+      color: #fff; font-size: 15px; font-weight: 900; cursor: pointer;
       display: grid; place-items: center;
     }
     .fp-foot {
       display: flex; align-items: center; justify-content: space-between; gap: 4px;
-      padding: 5px 8px; background: #090c12; font-size: 10px; overflow-x: auto;
+      padding: 4px 7px; background: #090c12; font-size: 10px; overflow-x: auto;
     }
+
+    .dock-pill {
+      position: fixed; left: 10px; bottom: 12px; z-index: 85;
+      display: none; align-items: center; gap: 6px;
+      background: #0b0f19; color: #fff; border: 1px solid #334155;
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+    .dock-pill.show { display: flex; }
 
     .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; z-index: 60; }
     .drawer-bg.open { display: block; }
@@ -153,7 +166,7 @@
     .drawer.open { transform: translateX(0); }
     .d-item {
       border: 0; background: transparent; text-align: left; padding: 12px;
-      border-radius: 10px; font-size: 16px; font-weight: 800; cursor: pointer; color: var(--ink);
+      border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; color: var(--ink);
     }
     .d-item:hover { background: var(--bg); }
   </style>
@@ -181,9 +194,11 @@
 
   <main id="view" class="wrap"></main>
 
+  <button id="dockPill" class="dock-pill" type="button">▶ Open Player</button>
+
   <div id="drawerBg" class="drawer-bg"></div>
   <aside id="drawer" class="drawer">
-    <div style="font-weight:900;font-size:22px;color:var(--ribbon);">WORLD TV</div>
+    <div style="font-weight:900;font-size:21px;color:var(--ribbon);">WORLD TV</div>
     <button class="d-item" data-go="tv">📺 Live TV (All Countries)</button>
     <label class="d-item" style="cursor:pointer;">📁 Import Big M3U (2,000–3,000+) <input id="m3uFile" type="file" accept=".m3u,.m3u8,.txt" hidden /></label>
     <button class="d-item" data-go="seed3000">⚡ Load 2,500 Demo Channels</button>
@@ -223,19 +238,19 @@
     ];
 
     const SEED_CHANNELS = [
-      { id: 'in-1', name: '6 TV Telugu (576p)', country: 'India', cat: 'News', urls: ['https://mumbai-edge.smartplaytv.in/6TVTelugu/index.m3u8'] },
-      { id: 'in-2', name: '7S Music (576p)', country: 'India', cat: 'Music', urls: ['https://cdn.pishow.tv/ott/live/1257/master.m3u8', 'https://mumbai-edge.smartplaytv.in/7SMusic/index.m3u8'] },
-      { id: 'in-3', name: '9X Jalwa (1080p)', country: 'India', cat: 'Music', urls: ['https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8'] },
-      { id: 'in-4', name: '9X Tashan (1080p)', country: 'India', cat: 'Music', urls: ['https://wiselp.wiseplayout.com/9X_Tashan/master.m3u8'] },
-      { id: 'pk-1', name: 'PTV Sports HD', country: 'Pakistan', cat: 'Sports', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'pk-2', name: 'ARY News', country: 'Pakistan', cat: 'News', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'wo-1', name: 'World HD', country: 'World', cat: 'Entertainment', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'bf-1', name: 'RTB Burkina Faso', country: 'Burkina Faso', cat: 'News', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'bg-1', name: 'BNT 1', country: 'Bulgaria', cat: 'Entertainment', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
-      { id: 'sa-1', name: 'Al Saudiya TV', country: 'Saudi Arabia', cat: 'News', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] }
+      { id: 'in-1', name: '6 TV Telugu (576p)', country: 'India', cat: 'News', logo: '', urls: ['https://mumbai-edge.smartplaytv.in/6TVTelugu/index.m3u8'] },
+      { id: 'in-2', name: '7S Music (576p)', country: 'India', cat: 'Music', logo: '', urls: ['https://cdn.pishow.tv/ott/live/1257/master.m3u8', 'https://mumbai-edge.smartplaytv.in/7SMusic/index.m3u8'] },
+      { id: 'in-3', name: '9X Jalwa (1080p)', country: 'India', cat: 'Music', logo: '', urls: ['https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8'] },
+      { id: 'in-4', name: '9X Tashan (1080p)', country: 'India', cat: 'Music', logo: '', urls: ['https://wiselp.wiseplayout.com/9X_Tashan/master.m3u8'] },
+      { id: 'pk-1', name: 'PTV Sports HD', country: 'Pakistan', cat: 'Sports', logo: '', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
+      { id: 'pk-2', name: 'ARY News', country: 'Pakistan', cat: 'News', logo: '', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
+      { id: 'wo-1', name: 'World HD', country: 'World', cat: 'Entertainment', logo: '', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
+      { id: 'bf-1', name: 'RTB Burkina Faso', country: 'Burkina Faso', cat: 'News', logo: '', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
+      { id: 'bg-1', name: 'BNT 1', country: 'Bulgaria', cat: 'Entertainment', logo: '', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
+      { id: 'sa-1', name: 'Al Saudiya TV', country: 'Saudi Arabia', cat: 'News', logo: '', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] }
     ];
 
-    const DB_NAME = 'world_tv_db_v1';
+    const DB_NAME = 'world_tv_db_v2';
     const STORE = 'channels';
     let db = null;
 
@@ -279,6 +294,7 @@
 
     const view = document.getElementById('view');
     const floatPlayer = document.getElementById('floatPlayer');
+    const dockPill = document.getElementById('dockPill');
     const video = document.getElementById('video');
     const playPause = document.getElementById('playPause');
 
@@ -299,12 +315,17 @@
         if (line.startsWith('#EXTINF:')) {
           const name = (line.split(',').pop() || 'Channel').trim();
           const grp = (line.match(/group-title="([^"]*)"/)?.[1] || 'World').trim();
+          const logo = (line.match(/tvg-logo="([^"]*)"/)?.[1] || '').trim();
           const country = COUNTRIES.find(c => c.toLowerCase() === grp.toLowerCase()) || grp || 'World';
-          cur = { name, country, cat: detectCat(name, country) };
+          cur = { name, country, logo, cat: detectCat(name, country) };
         } else if (!line.startsWith('#') && cur) {
           const key = `${cur.country}::${cur.name}`.toLowerCase();
           if (!map.has(key)) map.set(key, { id: key, ...cur, urls: [line] });
-          else if (!map.get(key).urls.includes(line)) map.get(key).urls.push(line);
+          else {
+            const entry = map.get(key);
+            if (!entry.urls.includes(line)) entry.urls.push(line);
+            if (!entry.logo && cur.logo) entry.logo = cur.logo;
+          }
           cur = null;
         }
       }
@@ -316,6 +337,7 @@
       curIdx = idx % ch.urls.length;
       const url = ch.urls[curIdx];
       floatPlayer.classList.add('show');
+      dockPill.classList.remove('show');
       document.getElementById('fpTitle').textContent = `${ch.name} (${ch.country})`;
       document.getElementById('fpStatus').textContent = 'LIVE';
       document.getElementById('fpFav').textContent = favs.includes(ch.id) ? '★' : '☆';
@@ -337,10 +359,20 @@
       }
     }
 
+    // Logo-only card: NO name text, NO colored background/initials
     function makeCard(ch) {
       const el = document.createElement('div');
       el.className = 'ch-card';
-      el.innerHTML = `<div class="ch-logo">${ch.name.slice(0, 3).toUpperCase()}</div><div class="ch-name">${ch.name}</div>`;
+      el.title = ch.name;
+      el.setAttribute('aria-label', ch.name);
+      if (ch.logo) {
+        const img = document.createElement('img');
+        img.src = ch.logo;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.onerror = () => { img.style.visibility = 'hidden'; };
+        el.appendChild(img);
+      }
       el.onclick = () => playChannel(ch, 0);
       return el;
     }
@@ -396,7 +428,11 @@
         );
         if (!list.length) return;
         const sec = document.createElement('div');
-        sec.innerHTML = `<div class="sec-head"><span class="sec-title">${c} (${list.length})</span><button class="see-all" onclick="seeAllCountry=${seeAllCountry === c ? 'null' : `'${c}'`};render()">${seeAllCountry === c ? '← Back' : 'See All ›'}</button></div>`;
+        sec.style.width = '100%';
+        sec.innerHTML = `<div class="sec-head">
+          <span class="sec-title">${c} (${list.length})</span>
+          <button class="see-all" onclick="seeAllCountry=${seeAllCountry === c ? 'null' : `'${c}'`};render()">${seeAllCountry === c ? '← Back' : 'See All ›'}</button>
+        </div>`;
         const box = document.createElement('div');
         box.className = seeAllCountry === c ? 'grid-3' : 'h-row';
         list.slice(0, seeAllCountry === c ? 300 : 25).forEach(ch => box.appendChild(makeCard(ch)));
@@ -434,7 +470,17 @@
     };
     document.getElementById('fpMute').onclick = (e) => { video.muted = !video.muted; e.target.textContent = video.muted ? '🔇' : '🔊'; };
     document.getElementById('fpFull').onclick = () => floatPlayer.classList.toggle('full');
-    document.getElementById('fpClose').onclick = () => { video.pause(); floatPlayer.classList.remove('show', 'full'); };
+    document.getElementById('fpClose').onclick = () => {
+      video.pause();
+      floatPlayer.classList.remove('show', 'full');
+      if (curCh) dockPill.classList.add('show');
+    };
+    dockPill.onclick = () => {
+      if (!curCh) return;
+      floatPlayer.classList.add('show');
+      dockPill.classList.remove('show');
+      video.play().catch(() => {});
+    };
     document.getElementById('fpFav').onclick = () => {
       if (!curCh) return;
       favs = favs.includes(curCh.id) ? favs.filter(x => x !== curCh.id) : [...favs, curCh.id];
@@ -461,7 +507,7 @@
         for (let i = 1; i <= 2500; i++) {
           const c = COUNTRIES[i % COUNTRIES.length];
           const k = CATS[1 + (i % (CATS.length - 1))].id;
-          big.push({ id: `demo-${i}`, name: `${c} TV ${i}`, country: c, cat: k, urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] });
+          big.push({ id: `demo-${i}`, name: `${c} TV ${i}`, country: c, cat: k, logo: '', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] });
         }
         await saveChannelsBatch(big);
         allChannels = big;
@@ -471,7 +517,7 @@
       }
       if (go === 'exportAll') {
         let out = '#EXTM3U\n';
-        allChannels.forEach(c => c.urls.forEach(u => { out += `#EXTINF:-1 group-title="${c.country}",${c.name}\n${u}\n`; }));
+        allChannels.forEach(c => c.urls.forEach(u => { out += `#EXTINF:-1 tvg-logo="${c.logo || ''}" group-title="${c.country}",${c.name}\n${u}\n`; }));
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([out], { type: 'audio/x-mpegurl' }));
         a.download = 'world_tv_3000.m3u';
