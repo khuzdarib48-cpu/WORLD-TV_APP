@@ -3,324 +3,370 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HD Streamz Style Player</title>
+  <title>VoLTE</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      min-height: 100vh;
-      background: #0b1020;
-      color: #fff;
       font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f6fa;
+      color: #111827;
+      padding-bottom: 120px;
     }
-    .header {
+    .top {
       position: sticky;
       top: 0;
       z-index: 20;
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 10px 12px;
       display: flex;
       gap: 8px;
-      padding: 12px;
-      background: rgba(11, 16, 32, 0.95);
-      border-bottom: 1px solid rgba(255,255,255,0.1);
+      align-items: center;
+      flex-wrap: wrap;
     }
-    .ch-btn {
-      border: 1px solid rgba(255,255,255,0.16);
-      background: #16203a;
-      color: #fff;
-      padding: 8px 14px;
+    .brand { font-weight: 800; font-size: 16px; color: #1d4ed8; margin-left: auto; }
+    .chip {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #111827;
+      padding: 6px 12px;
       border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
-      font-weight: 700;
     }
-    .ch-btn.active { background: #2563eb; border-color: #60a5fa; }
+    .chip.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    input {
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      min-width: 150px;
+    }
 
-    /* HD Streamz طرز کا فلوٹنگ ڈریگ ایبل پلیئر */
-    .float-player {
-      position: fixed;
-      left: 14px;
-      top: 120px;
-      width: min(350px, 92vw);
-      background: #000;
-      border: 1px solid rgba(255,255,255,0.22);
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.7);
-      z-index: 9999;
-      touch-action: none;
-      user-select: none;
+    .list {
+      max-width: 960px;
+      margin: 12px auto;
+      padding: 0 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
     }
-    .float-player.fullscreen {
+    .tile {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .tile-pic {
+      height: 82px;
+      background: linear-gradient(135deg, #0f766e, #1d4ed8);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+      position: relative;
+    }
+    .live-dot {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .tile-name {
+      padding: 7px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      direction: ltr;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* کلاسک فلوٹنگ منی پلیئر */
+    .mini {
+      position: fixed;
+      left: 12px;
+      bottom: 14px;
+      width: min(330px, 92vw);
+      background: #000;
+      color: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+      z-index: 999;
+      touch-action: none;
+      display: none;
+    }
+    .mini.show { display: block; }
+    .mini.full {
       inset: 0 !important;
       width: 100vw !important;
       height: 100vh !important;
       border-radius: 0;
     }
-    .top-bar {
-      position: absolute;
-      inset: 0 0 auto 0;
-      z-index: 30;
+    .mini-head {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 6px 8px;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      background: rgba(17,24,39,0.92);
       cursor: grab;
-    }
-    .title {
       font-size: 12px;
-      font-weight: 700;
+    }
+    .mini-title {
+      flex: 1;
       direction: ltr;
+      text-align: left;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 58%;
+      font-weight: 700;
     }
-    .mini-btn {
-      background: rgba(0,0,0,0.6);
+    .mbtn {
+      background: rgba(255,255,255,0.16);
       color: #fff;
-      border: 1px solid rgba(255,255,255,0.25);
+      border: 0;
       border-radius: 6px;
       padding: 3px 7px;
-      font-size: 12px;
+      font-size: 11px;
       cursor: pointer;
     }
-    .video-wrap {
+    .mini-screen {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
       background: #000;
     }
-    .float-player.fullscreen .video-wrap { height: 100%; aspect-ratio: auto; }
+    .mini.full .mini-screen { height: calc(100vh - 64px); aspect-ratio: auto; }
     video { width: 100%; height: 100%; object-fit: contain; display: block; }
 
-    /* بیچ میں 10s- | Stop | 10s+ */
-    .mid-controls {
+    .mini-mid {
       position: absolute;
       inset: 0;
-      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 20px;
-      background: rgba(0,0,0,0.25);
-      transition: opacity 0.2s;
+      gap: 18px;
+      background: rgba(0,0,0,0.22);
     }
-    .seek {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.35);
-      background: rgba(15,23,42,0.8);
-      color: #fff;
-      font-weight: 800;
-      font-size: 13px;
+    .c-seek {
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.4);
+      background: rgba(0,0,0,0.65); color: #fff; font-weight: 800; font-size: 12px;
       cursor: pointer;
     }
-    .stop {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.45);
-      background: rgba(220,38,38,0.92);
-      color: #fff;
-      font-weight: 800;
-      font-size: 14px;
+    .c-stop {
+      width: 60px; height: 60px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.5);
+      background: rgba(220,38,38,0.92); color: #fff; font-weight: 800; font-size: 13px;
       cursor: pointer;
     }
-
-    /* نیچے لاک، آڈیو، PiP، فل اسکرین، بیک اپ */
-    .bottom-bar {
-      position: absolute;
-      inset: auto 0 0 0;
-      z-index: 30;
+    .mini-foot {
       display: flex;
       justify-content: space-around;
       align-items: center;
-      padding: 6px;
-      background: linear-gradient(to top, rgba(0,0,0,0.82), transparent);
+      padding: 5px 8px;
+      background: #0b0f19;
+      font-size: 11px;
     }
-    .float-player.locked .top-bar,
-    .float-player.locked .mid-controls,
-    .float-player.locked .bottom-bar { display: none; }
-    .unlock-btn {
+    .mini.locked .mini-head,
+    .mini.locked .mini-mid,
+    .mini.locked .mini-foot { display: none; }
+    .unlock {
       display: none;
       position: absolute;
-      left: 50%;
-      bottom: 10px;
-      transform: translateX(-50%);
-      z-index: 40;
-      background: rgba(0,0,0,0.85);
-      color: #fff;
-      border: 1px solid #fff;
-      border-radius: 999px;
-      padding: 5px 14px;
-      font-size: 12px;
-      cursor: pointer;
+      left: 50%; bottom: 8px; transform: translateX(-50%);
+      background: rgba(0,0,0,0.85); color: #fff; border: 1px solid #fff;
+      border-radius: 999px; padding: 4px 12px; font-size: 11px; cursor: pointer;
     }
-    .float-player.locked .unlock-btn { display: block; }
-    .status {
-      padding: 4px 10px;
-      font-size: 11px;
-      color: #cbd5e1;
-      background: #090d16;
-      direction: ltr;
-    }
+    .mini.locked .unlock { display: block; }
   </style>
 </head>
 <body>
-  <div class="header" id="channelBar"></div>
+  <div class="top">
+    <span class="brand">VOLTE</span>
+    <button class="chip active" data-cat="All">All</button>
+    <button class="chip" data-cat="News">News</button>
+    <button class="chip" data-cat="Sports">Sports</button>
+    <input id="q" type="search" placeholder="Search..." />
+  </div>
 
-  <div class="float-player" id="player">
-    <div class="top-bar" id="dragBar">
-      <button class="mini-btn" id="returnBtn" type="button">←</button>
-      <span class="title" id="title">24 News HD</span>
-      <div style="display:flex;gap:4px;">
-        <button class="mini-btn" id="backupBtn" type="button">Backup</button>
-        <button class="mini-btn" id="closeBtn" type="button">✕</button>
-      </div>
+  <div id="list" class="list"></div>
+
+  <div id="mini" class="mini">
+    <div id="dragBar" class="mini-head">
+      <button id="backBtn" class="mbtn" type="button">←</button>
+      <span id="mTitle" class="mini-title">Channel</span>
+      <button id="bakBtn" class="mbtn" type="button">Backup</button>
+      <button id="closeBtn" class="mbtn" type="button">✕</button>
     </div>
-
-    <div class="video-wrap" id="videoWrap">
+    <div class="mini-screen">
       <video id="video" playsinline autoplay></video>
-      <div class="mid-controls" id="midControls">
-        <button class="seek" id="rewBtn" type="button">10s-</button>
-        <button class="stop" id="stopBtn" type="button">Stop ■</button>
-        <button class="seek" id="fwdBtn" type="button">10s+</button>
+      <div class="mini-mid">
+        <button id="rew" class="c-seek" type="button">10s-</button>
+        <button id="stop" class="c-stop" type="button">Stop ■</button>
+        <button id="fwd" class="c-seek" type="button">10s+</button>
       </div>
-      <div class="bottom-bar">
-        <button class="mini-btn" id="lockBtn" type="button">🔒</button>
-        <button class="mini-btn" id="muteBtn" type="button">🔊</button>
-        <button class="mini-btn" id="pipBtn" type="button">PiP</button>
-        <button class="mini-btn" id="fullBtn" type="button">⤢</button>
-      </div>
-      <button class="unlock-btn" id="unlockBtn" type="button">🔓 Unlock</button>
+      <button id="unlock" class="unlock" type="button">🔓 Unlock</button>
     </div>
-    <div class="status" id="status">Ready</div>
+    <div class="mini-foot">
+      <button id="lock" class="mbtn" type="button">🔒</button>
+      <button id="mute" class="mbtn" type="button">🔊</button>
+      <button id="pip" class="mbtn" type="button">PiP</button>
+      <button id="full" class="mbtn" type="button">⤢</button>
+      <span id="st">Ready</span>
+    </div>
   </div>
 
   <script>
     const CHANNELS = [
       {
-        name: '24 News HD',
-        sources: [
+        name: '24 News VoLTE',
+        cat: 'News',
+        code: '24',
+        urls: [
           'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
           'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8'
         ]
       },
       {
-        name: 'DD Sports',
-        sources: [
+        name: 'DD Sports (576p)',
+        cat: 'Sports',
+        code: 'DS',
+        urls: [
           'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8',
+          'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'
+        ]
+      },
+      {
+        name: 'ARY News',
+        cat: 'News',
+        code: 'ARY',
+        urls: [
           'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'
         ]
       }
     ];
 
-    const player = document.getElementById('player');
+    const listEl = document.getElementById('list');
+    const mini = document.getElementById('mini');
     const video = document.getElementById('video');
-    const statusEl = document.getElementById('status');
-    const titleEl = document.getElementById('title');
-    const stopBtn = document.getElementById('stopBtn');
+    const st = document.getElementById('st');
+    const stopBtn = document.getElementById('stop');
+
+    let cat = 'All';
+    let curCh = null;
+    let urlIdx = 0;
     let hls = null;
-    let chIdx = 0;
-    let srcIdx = 0;
 
-    function loadStream(autoFallback = true) {
-      const ch = CHANNELS[chIdx];
-      const url = ch.sources[srcIdx % ch.sources.length];
-      titleEl.textContent = `${ch.name} (Backup #${(srcIdx % ch.sources.length) + 1})`;
-      statusEl.textContent = `Loading: ${url}`;
+    function renderList() {
+      const term = document.getElementById('q').value.trim().toLowerCase();
+      listEl.innerHTML = '';
+      CHANNELS.filter(c => (cat === 'All' || c.cat === cat) && (!term || c.name.toLowerCase().includes(term)))
+        .forEach(c => {
+          const tile = document.createElement('div');
+          tile.className = 'tile';
+          tile.innerHTML = `
+            <div class="tile-pic"><span class="live-dot">LIVE</span>${c.code}</div>
+            <div class="tile-name">${c.name}</div>
+          `;
+          tile.onclick = () => openChannel(c);
+          listEl.appendChild(tile);
+        });
+    }
 
+    function playCurrent(autoBak = true) {
+      if (!curCh) return;
+      const url = curCh.urls[urlIdx % curCh.urls.length];
+      document.getElementById('mTitle').textContent = `${curCh.name} #${(urlIdx % curCh.urls.length) + 1}`;
+      st.textContent = 'Loading...';
       if (hls) { hls.destroy(); hls = null; }
 
       if (window.Hls && Hls.isSupported() && url.includes('.m3u8')) {
         hls = new Hls();
         hls.loadSource(url);
         hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => {
-          video.play().catch(() => {});
-          statusEl.textContent = 'Playing LIVE';
-        });
-        hls.on(Hls.Events.ERROR, () => {
-          statusEl.textContent = 'Source failed';
-          if (autoFallback && srcIdx + 1 < ch.sources.length) {
-            srcIdx++;
-            loadStream(false);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); st.textContent = 'LIVE'; });
+        hls.on(Hls.Events.ERROR, (_, d) => {
+          if (d?.fatal) {
+            if (autoBak && urlIdx + 1 < curCh.urls.length) { urlIdx++; playCurrent(false); }
+            else st.textContent = 'Failed';
           }
         });
       } else {
         video.src = url;
-        video.play().catch(() => {});
+        video.play().then(() => st.textContent = 'LIVE').catch(() => st.textContent = 'Failed');
       }
     }
 
-    function renderChannels() {
-      const bar = document.getElementById('channelBar');
-      bar.innerHTML = '';
-      CHANNELS.forEach((c, i) => {
-        const b = document.createElement('button');
-        b.className = 'ch-btn' + (i === chIdx ? ' active' : '');
-        b.textContent = c.name;
-        b.onclick = () => {
-          chIdx = i;
-          srcIdx = 0;
-          player.style.display = 'block';
-          renderChannels();
-          loadStream(true);
-        };
-        bar.appendChild(b);
-      });
+    function openChannel(c) {
+      curCh = c;
+      urlIdx = 0;
+      mini.classList.add('show');
+      playCurrent(true);
     }
 
-    // ڈریگ: بار اور ویڈیو کے خالی حصے سے گھمایا جا سکے
+    document.querySelectorAll('.chip').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        cat = b.dataset.cat;
+        renderList();
+      };
+    });
+    document.getElementById('q').oninput = renderList;
+
+    // ڈریگ
     (() => {
       let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
-      const startDrag = (e) => {
-        if (player.classList.contains('locked') || player.classList.contains('fullscreen')) return;
-        if (e.target.closest('button')) return;
+      mini.addEventListener('pointerdown', e => {
+        if (mini.classList.contains('locked') || mini.classList.contains('full') || e.target.closest('button')) return;
         drag = true;
-        const r = player.getBoundingClientRect();
+        const r = mini.getBoundingClientRect();
         sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
-        player.setPointerCapture?.(e.pointerId);
-      };
-      player.addEventListener('pointerdown', startDrag);
-      player.addEventListener('pointermove', (e) => {
-        if (!drag) return;
-        const maxX = innerWidth - player.offsetWidth;
-        const maxY = innerHeight - player.offsetHeight;
-        player.style.left = `${Math.max(0, Math.min(maxX, ox + e.clientX - sx))}px`;
-        player.style.top = `${Math.max(0, Math.min(maxY, oy + e.clientY - sy))}px`;
+        mini.style.left = `${ox}px`; mini.style.top = `${oy}px`; mini.style.bottom = 'auto';
+        mini.setPointerCapture?.(e.pointerId);
       });
-      player.addEventListener('pointerup', () => { drag = false; });
+      mini.addEventListener('pointermove', e => {
+        if (!drag) return;
+        mini.style.left = `${Math.max(0, Math.min(innerWidth - mini.offsetWidth, ox + e.clientX - sx))}px`;
+        mini.style.top = `${Math.max(0, Math.min(innerHeight - mini.offsetHeight, oy + e.clientY - sy))}px`;
+      });
+      mini.addEventListener('pointerup', () => { drag = false; });
     })();
 
-    document.getElementById('rewBtn').onclick = () => { video.currentTime = Math.max(0, (video.currentTime || 0) - 10); };
-    document.getElementById('fwdBtn').onclick = () => { video.currentTime = (video.currentTime || 0) + 10; };
+    document.getElementById('rew').onclick = () => { video.currentTime = Math.max(0, (video.currentTime || 0) - 10); };
+    document.getElementById('fwd').onclick = () => { video.currentTime = (video.currentTime || 0) + 10; };
     stopBtn.onclick = () => {
       if (!video.paused) { video.pause(); stopBtn.textContent = 'Play ▶'; }
       else { video.play().catch(() => {}); stopBtn.textContent = 'Stop ■'; }
     };
-    document.getElementById('backupBtn').onclick = () => { srcIdx++; loadStream(false); };
-    document.getElementById('lockBtn').onclick = () => player.classList.add('locked');
-    document.getElementById('unlockBtn').onclick = () => player.classList.remove('locked');
-    document.getElementById('muteBtn').onclick = (e) => {
-      video.muted = !video.muted;
-      e.target.textContent = video.muted ? '🔇' : '🔊';
+    document.getElementById('bakBtn').onclick = () => { urlIdx++; playCurrent(false); };
+    document.getElementById('lock').onclick = () => mini.classList.add('locked');
+    document.getElementById('unlock').onclick = () => mini.classList.remove('locked');
+    document.getElementById('mute').onclick = e => { video.muted = !video.muted; e.target.textContent = video.muted ? '🔇' : '🔊'; };
+    document.getElementById('pip').onclick = async () => {
+      try { document.pictureInPictureElement ? await document.exitPictureInPicture() : await video.requestPictureInPicture(); } catch {}
     };
-    document.getElementById('pipBtn').onclick = async () => {
-      try {
-        if (document.pictureInPictureElement) await document.exitPictureInPicture();
-        else if (video.requestPictureInPicture) await video.requestPictureInPicture();
-      } catch {}
-    };
-    document.getElementById('fullBtn').onclick = () => player.classList.toggle('fullscreen');
-    const hidePlayer = () => { video.pause(); player.classList.remove('fullscreen'); player.style.display = 'none'; };
-    document.getElementById('closeBtn').onclick = hidePlayer;
-    document.getElementById('returnBtn').onclick = hidePlayer;
+    document.getElementById('full').onclick = () => mini.classList.toggle('full');
+    const close = () => { video.pause(); mini.classList.remove('show', 'full', 'locked'); };
+    document.getElementById('closeBtn').onclick = close;
+    document.getElementById('backBtn').onclick = close;
 
-    renderChannels();
-    loadStream(true);
+    renderList();
   </script>
 </body>
 </html>
