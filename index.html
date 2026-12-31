@@ -97,21 +97,20 @@
       text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* Compact floating draggable player + rotation support */
     .float-player {
       position: fixed; right: 10px; bottom: 12px;
-      width: 224px; max-width: 68vw;
+      width: 264px; max-width: 88vw;
       background: #05070c; color: #fff;
       border-radius: 10px; overflow: hidden;
       border: 1.5px solid rgba(255,255,255,0.28);
-      box-shadow: 0 12px 30px rgba(0,0,0,0.7);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.75);
       z-index: 90; display: none; touch-action: none;
     }
     .float-player.show { display: block; }
-    .float-player.land { width: 310px; max-width: 90vw; }
+    .float-player.land { width: min(560px, 96vw); left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); }
     .fp-top {
       display: flex; align-items: center; gap: 4px; padding: 5px 8px;
-      background: #111827; font-size: 11px; font-weight: 800; cursor: grab;
+      background: rgba(17,24,39,0.92); font-size: 11px; font-weight: 800; cursor: grab;
     }
     .fp-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .fp-btn {
@@ -124,28 +123,48 @@
       background: #000; cursor: grab;
     }
     video { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+    .fp-msg {
+      position: absolute; left: 8px; bottom: 6px;
+      font-size: 10px; font-weight: 700; color: #e5e7eb;
+      background: rgba(0,0,0,0.6); padding: 2px 6px; border-radius: 5px;
+    }
     .fp-center {
       position: absolute; inset: 0;
-      display: flex; align-items: center; justify-content: center; gap: 10px;
+      display: flex; align-items: center; justify-content: center; gap: 12px;
       background: rgba(0,0,0,0.22);
     }
     .round-btn {
-      width: 30px; height: 30px; border-radius: 999px;
+      width: 32px; height: 32px; border-radius: 999px;
       border: 1.5px solid rgba(255,255,255,0.85);
       background: rgba(0,0,0,0.68); color: #fff;
       font-size: 9px; font-weight: 900; cursor: pointer;
       display: grid; place-items: center;
     }
     .round-play {
-      width: 38px; height: 38px; border-radius: 999px;
+      width: 40px; height: 40px; border-radius: 999px;
       border: 2px solid #fff; background: rgba(29,78,216,0.92);
       color: #fff; font-size: 13px; font-weight: 900; cursor: pointer;
       display: grid; place-items: center;
     }
+    .fp-bar {
+      display: flex; align-items: center; gap: 6px; padding: 4px 8px;
+      background: #090c12; font-size: 10px; font-variant-numeric: tabular-nums;
+    }
+    .fp-bar input[type="range"] { flex: 1; accent-color: #fff; cursor: pointer; }
     .fp-foot {
       display: flex; align-items: center; justify-content: space-between; gap: 4px;
       padding: 4px 7px; background: #090c12; font-size: 10px; font-weight: 700;
     }
+    .float-player.locked .fp-top,
+    .float-player.locked .fp-center,
+    .float-player.locked .fp-bar,
+    .float-player.locked .fp-foot { display: none; }
+    .unlock-btn {
+      display: none; position: absolute; right: 8px; bottom: 8px;
+      background: rgba(0,0,0,0.85); color: #fff; border: 1px solid #fff;
+      border-radius: 6px; padding: 3px 8px; font-size: 10px; cursor: pointer;
+    }
+    .float-player.locked .unlock-btn { display: block; }
 
     .dock-pill {
       position: fixed; left: 10px; bottom: 12px; z-index: 85;
@@ -212,17 +231,25 @@
     </div>
     <div id="dragStage" class="fp-stage">
       <video id="video" playsinline autoplay></video>
+      <div id="fpMsg" class="fp-msg">LIVE</div>
       <div class="fp-center">
         <button id="rew10" class="round-btn" type="button">-10s</button>
         <button id="playPause" class="round-play" type="button">II</button>
         <button id="fwd10" class="round-btn" type="button">+10s</button>
       </div>
+      <button id="unlockBtn" class="unlock-btn" type="button">Unlock</button>
+    </div>
+    <div class="fp-bar">
+      <span id="tCur">00.00.00</span>
+      <input id="seekBar" type="range" min="0" max="100" value="0" step="0.2" />
+      <span id="tDur">00.01.00</span>
     </div>
     <div class="fp-foot">
+      <button id="fpLock" class="fp-btn" type="button">Lock</button>
+      <button id="fpMute" class="fp-btn" type="button">Mute</button>
+      <button id="fpSpeed" class="fp-btn" type="button">1x</button>
       <div id="fpStreams" style="display:flex;gap:3px;"></div>
       <button id="fpFav" class="fp-btn" type="button">Fav</button>
-      <button id="fpMute" class="fp-btn" type="button">Mute</button>
-      <span id="fpStatus">LIVE</span>
     </div>
   </section>
 
@@ -239,7 +266,7 @@
     const SEED_CHANNELS = [
       { id: 'in-1', name: '6 TV Telugu (576p)', country: 'India', cat: 'News', logo: '', urls: ['https://mumbai-edge.smartplaytv.in/6TVTelugu/index.m3u8'] },
       { id: 'in-2', name: '7S Music (576p)', country: 'India', cat: 'Music', logo: '', urls: ['https://cdn.pishow.tv/ott/live/1257/master.m3u8', 'https://mumbai-edge.smartplaytv.in/7SMusic/index.m3u8'] },
-      { id: 'in-3', name: '9X Jalwa (1080p)', country: 'India', cat: 'Music', logo: '', urls: ['https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8'] },
+      { id: 'in-3', name: '9X Jalwa (1080p)', country: 'India', cat: 'Music', logo: '', urls: ['https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8', 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
       { id: 'pk-1', name: 'PTV Sports HD', country: 'Pakistan', cat: 'Sports', logo: '', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
       { id: 'wo-1', name: 'World HD', country: 'World', cat: 'Entertainment', logo: '', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
       { id: 'bf-1', name: 'RTB Burkina Faso', country: 'Burkina Faso', cat: 'News', logo: '', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
@@ -247,7 +274,7 @@
       { id: 'sa-1', name: 'Al Saudiya TV', country: 'Saudi Arabia', cat: 'News', logo: '', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] }
     ];
 
-    const DB_NAME = 'world_tv_db_v5';
+    const DB_NAME = 'world_tv_db_v6';
     const STORE = 'channels';
     let db = null;
 
@@ -284,18 +311,26 @@
     let allChannels = [];
     let favs = JSON.parse(localStorage.getItem('world_tv_fav_ids') || '[]');
     let tab = 'tv', cat = 'All', selectedCountry = 'ALL', seeAllCountry = null;
-    let curCh = null, curIdx = 0, hls = null, manualLand = false;
+    let curCh = null, curIdx = 0, hls = null, manualLand = false, speedIdx = 0;
+    const SPEEDS = [1, 1.25, 1.5, 0.75];
 
     const view = document.getElementById('view');
     const floatPlayer = document.getElementById('floatPlayer');
     const dockPill = document.getElementById('dockPill');
     const video = document.getElementById('video');
     const playPause = document.getElementById('playPause');
+    const fpMsg = document.getElementById('fpMsg');
+
+    const fmtClock = (s) => {
+      if (!isFinite(s) || s < 0) return '00.00.00';
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = Math.floor(s % 60);
+      return `${String(h).padStart(2,'0')}.${String(m).padStart(2,'0')}.${String(sec).padStart(2,'0')}`;
+    };
 
     function syncOrientation() {
       const isPhoneLand = innerWidth > innerHeight && innerHeight < 520;
       floatPlayer.classList.toggle('land', manualLand || isPhoneLand);
-      if (floatPlayer.style.left) {
+      if (!manualLand && !isPhoneLand && floatPlayer.style.left) {
         const left = parseFloat(floatPlayer.style.left) || 0;
         const top = parseFloat(floatPlayer.style.top) || 0;
         floatPlayer.style.left = `${Math.max(0, Math.min(innerWidth - floatPlayer.offsetWidth, left))}px`;
@@ -349,7 +384,7 @@
       dockPill.classList.remove('show');
       syncOrientation();
       document.getElementById('fpTitle').textContent = `${ch.name} (${ch.country})`;
-      document.getElementById('fpStatus').textContent = 'LIVE';
+      fpMsg.textContent = `Loading S${curIdx + 1}...`;
       document.getElementById('fpFav').textContent = favs.includes(ch.id) ? 'Saved' : 'Fav';
       document.getElementById('fpStreams').innerHTML = ch.urls.map((_, i) =>
         `<button class="fp-btn ${i === curIdx ? 'active' : ''}" onclick="playChannel(curCh, ${i})">S${i + 1}</button>`
@@ -360,12 +395,24 @@
         hls = new Hls();
         hls.loadSource(url);
         hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); playPause.textContent = 'II'; });
-        hls.on(Hls.Events.ERROR, (_, d) => { if (d?.fatal && curIdx + 1 < ch.urls.length) playChannel(ch, curIdx + 1); });
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          video.playbackRate = SPEEDS[speedIdx];
+          video.play().catch(() => {});
+          playPause.textContent = 'II';
+          fpMsg.textContent = 'LIVE';
+        });
+        hls.on(Hls.Events.ERROR, (_, d) => {
+          if (d?.fatal) {
+            if (curIdx + 1 < ch.urls.length) playChannel(ch, curIdx + 1);
+            else fpMsg.textContent = 'Stream offline / CORS';
+          }
+        });
       } else {
         video.src = url;
-        video.play().catch(() => {});
+        video.playbackRate = SPEEDS[speedIdx];
+        video.play().catch(() => { fpMsg.textContent = 'Tap Play'; });
         playPause.textContent = 'II';
+        fpMsg.textContent = 'LIVE';
       }
     }
 
@@ -457,7 +504,7 @@
     (() => {
       let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
       const start = (e) => {
-        if (e.target.closest('button')) return;
+        if (manualLand || floatPlayer.classList.contains('locked') || e.target.closest('button,input')) return;
         dragging = true;
         const r = floatPlayer.getBoundingClientRect();
         sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
@@ -475,6 +522,20 @@
       floatPlayer.addEventListener('pointerup', () => { dragging = false; });
     })();
 
+    const seekBar = document.getElementById('seekBar');
+    video.ontimeupdate = () => {
+      document.getElementById('tCur').textContent = fmtClock(video.currentTime);
+      if (isFinite(video.duration) && video.duration > 0) {
+        document.getElementById('tDur').textContent = fmtClock(video.duration);
+        seekBar.value = (video.currentTime / video.duration) * 100;
+      }
+    };
+    seekBar.oninput = () => {
+      if (isFinite(video.duration) && video.duration > 0) {
+        video.currentTime = (seekBar.value / 100) * video.duration;
+      }
+    };
+
     document.getElementById('fpRot').onclick = async () => {
       manualLand = !manualLand;
       document.getElementById('fpRot').classList.toggle('active', manualLand);
@@ -487,6 +548,13 @@
       } catch {}
     };
 
+    document.getElementById('fpLock').onclick = () => floatPlayer.classList.add('locked');
+    document.getElementById('unlockBtn').onclick = () => floatPlayer.classList.remove('locked');
+    document.getElementById('fpSpeed').onclick = (e) => {
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      video.playbackRate = SPEEDS[speedIdx];
+      e.target.textContent = `${SPEEDS[speedIdx]}x`;
+    };
     document.getElementById('rew10').onclick = () => { video.currentTime = Math.max(0, (video.currentTime || 0) - 10); };
     document.getElementById('fwd10').onclick = () => { video.currentTime = (video.currentTime || 0) + 10; };
     playPause.onclick = () => {
@@ -496,7 +564,8 @@
     document.getElementById('fpMute').onclick = (e) => { video.muted = !video.muted; e.target.textContent = video.muted ? 'Unmute' : 'Mute'; };
     document.getElementById('fpClose').onclick = () => {
       video.pause();
-      floatPlayer.classList.remove('show');
+      manualLand = false;
+      floatPlayer.classList.remove('show', 'land', 'locked');
       if (curCh) dockPill.classList.add('show');
     };
     dockPill.onclick = () => {
