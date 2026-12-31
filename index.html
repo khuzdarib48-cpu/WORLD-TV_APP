@@ -3,22 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IPTV مکمل پلیئر (پاکستان تا سعودی عرب)</title>
+  <title>IPTV پلیئر — مکمل انڈیا پلے لسٹ</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     header { background: #1e293b; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
-    header h1 { font-size: 1.2rem; color: #38bdf8; }
-    .controls { display: flex; gap: 10px; align-items: center; }
-    input, select, button { background: #0f172a; color: #f8fafc; border: 1px solid #475569; padding: 6px 12px; border-radius: 6px; font-size: 0.9rem; }
+    header h1 { font-size: 1.15rem; color: #38bdf8; }
+    .controls { display: flex; gap: 10px; }
+    input, button { background: #0f172a; color: #f8fafc; border: 1px solid #475569; padding: 6px 12px; border-radius: 6px; font-size: 0.9rem; }
     button { background: #0284c7; border: none; cursor: pointer; font-weight: bold; }
     button:hover { background: #0369a1; }
     .main-container { display: flex; flex: 1; overflow: hidden; }
     .sidebar { width: 320px; background: #1e293b; border-left: 1px solid #334155; display: flex; flex-direction: column; }
-    .country-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-bottom: 1px solid #334155; }
-    .tab { background: #334155; padding: 5px 10px; border-radius: 15px; font-size: 0.8rem; cursor: pointer; }
-    .tab.active { background: #38bdf8; color: #0f172a; font-weight: bold; }
     .channel-list { flex: 1; overflow-y: auto; padding: 10px; }
     .channel-item { background: #0f172a; padding: 10px; margin-bottom: 8px; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border: 1px solid transparent; }
     .channel-item:hover, .channel-item.active { border-color: #38bdf8; background: #1e293b; }
@@ -28,25 +25,24 @@
     .fav-btn.active { color: #facc15; }
     .player-area { flex: 1; display: flex; flex-direction: column; padding: 20px; background: #0b1120; }
     video { width: 100%; max-height: 70vh; background: #000; border-radius: 10px; outline: none; }
-    .player-meta { margin-top: 15px; display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 12px 16px; border-radius: 8px; }
-    .stream-links { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .stream-btn { background: #334155; padding: 5px 10px; font-size: 0.8rem; border-radius: 5px; cursor: pointer; }
+    .player-meta { margin-top: 15px; display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 12px 16px; border-radius: 8px; flex-wrap: wrap; gap: 10px; }
+    .stream-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .stream-btn { background: #334155; padding: 6px 12px; font-size: 0.8rem; border-radius: 5px; cursor: pointer; }
     .stream-btn.active { background: #10b981; color: #fff; }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>📺 IPTV مکمل ڈھانچہ (پاکستان تا سعودی عرب)</h1>
+    <h1>📺 IPTV پلیئر (آپ کی مکمل پلے لسٹ)</h1>
     <div class="controls">
       <input type="text" id="searchInput" placeholder="چینل تلاش کریں..." />
-      <button onclick="exportM3U()">M3U ایکسپورٹ کریں</button>
+      <button onclick="exportM3U()">M3U ایکسپورٹ</button>
     </div>
   </header>
 
   <div class="main-container">
     <aside class="sidebar">
-      <div class="country-tabs" id="countryTabs"></div>
       <div class="channel-list" id="channelList"></div>
     </aside>
 
@@ -63,37 +59,88 @@
   </div>
 
   <script>
-    // آپ کی لسٹ کا بنیادی ڈھانچہ (پاکستان، انڈیا، برکینا فاسو، بلغاریہ، سعودی عرب)
-    // یہاں آپ اپنی M3U فائل کے تمام لنکس شامل کر سکتے ہیں
     const channels = [
-      { name: "PTV Sports HD", group: "Pakistan", urls: ["https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"] },
-      { name: "ARY News", group: "Pakistan", urls: ["https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"] },
-      { name: "Geo News", group: "Pakistan", urls: ["https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"] },
-      { name: "Aaj Tak", group: "India", urls: ["https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"] },
-      { name: "DD National", group: "India", urls: ["https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"] },
-      { name: "RTB Burkina Faso", group: "Burkina Faso", urls: ["https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"] },
-      { name: "BNT 1", group: "Bulgaria", urls: ["https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"] },
-      { name: "Al Saudiya TV", group: "Saudi Arabia", urls: ["https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"] },
-      { name: "Al Quran Al Kareem", group: "Saudi Arabia", urls: ["https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"] }
+      {
+        name: "6 TV Telugu",
+        group: "India",
+        urls: [
+          "https://mumbai-edge.smartplaytv.in/6TVTelugu/index.m3u8",
+          "https://yuppparoriglin.akamaized.net/181224/smil:6tv.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b"
+        ]
+      },
+      {
+        name: "7S Music",
+        group: "India",
+        urls: [
+          "https://cdn.pishow.tv/ott/live/1257/master.m3u8",
+          "https://fta.ektv.in/live/771/master.m3u8",
+          "https://mumbai-edge.smartplaytv.in/7SMusic/index.m3u8",
+          "https://mumt03.tangotv.in/Dsly5z3H7SMUSIC/index.m3u8"
+        ]
+      },
+      {
+        name: "7X Music",
+        group: "India",
+        urls: [
+          "https://7xshreeshyam.akamaized.net/7XPunjabi/index.m3u8",
+          "https://cdn2.in/7xPunjabihls/live.m3u8"
+        ]
+      },
+      {
+        name: "9 Plus News",
+        group: "India",
+        urls: [
+          "https://stream.ottlive.co.in/9plusnews/index.m3u8"
+        ]
+      },
+      {
+        name: "9X Jalwa",
+        group: "India",
+        urls: [
+          "https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8",
+          "https://fta.ektv.in/live/161/master.m3u8",
+          "https://mumt03.tangotv.in/Dsly5z3H9XJALWA/index.m3u8",
+          "https://yupplivegcp2.yuppcdn.net/28072023/smil:9xjalwa.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b"
+        ]
+      },
+      {
+        name: "9X Jhakaas",
+        group: "India",
+        urls: [
+          "https://amg01281-9xmediapvtltd-9xjhakaas-samsungin-ci2cs.amagi.tv/playlist/amg01281-9xmediapvtltd-9xjhakaas-samsungin/playlist.m3u8",
+          "https://wiselp.wiseplayout.com/9X_Jhakaas/master.m3u8",
+          "https://mumt03.tangotv.in/Dsly5z3H9XJHAKAAS/index.m3u8"
+        ]
+      },
+      {
+        name: "9X Tashan",
+        group: "India",
+        urls: [
+          "https://amg01281-9xmediapvtltd-9xtashan-samsungin-xz1sd.amagi.tv/playlist/amg01281-9xmediapvtltd-9xtashan-samsungin/playlist.m3u8",
+          "https://wiselp.wiseplayout.com/9X_Tashan/master.m3u8",
+          "http://107.167.16.138/9xtashan/index.m3u8?token=test",
+          "https://cdn.pishow.tv/ott/live/1613/master.m3u8",
+          "https://fta.ektv.in/live/178/master.m3u8",
+          "https://mumt01.tangotv.in/O5aw8Zn39XTASHAN/index.m3u8",
+          "https://streams.tangotv.in/9XTASHAN/ORIGIN/index.m3u8",
+          "https://tvsen6.aynaott.com/sMqhLN6n/index.m3u8",
+          "https://yupplivegcp2.yuppcdn.net/28072023/smil:9xtashan.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b"
+        ]
+      },
+      {
+        name: "9XM",
+        group: "India",
+        urls: [
+          "https://wiselp.wiseplayout.com/9XM/master.m3u8",
+          "https://cc-706183qeo55ez.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-706183qeo55ez/DIYC/PMSL/9X/9XMusic_IN/9XMusic_IN.m3u8",
+          "https://fta.ektv.in/live/155/master.m3u8",
+          "https://streams.tangotv.in/9XM/ORIGIN/index.m3u8"
+        ]
+      }
     ];
 
-    const groups = ["All", "Favorites", "Pakistan", "India", "Burkina Faso", "Bulgaria", "Saudi Arabia"];
-    let activeGroup = "All";
     let favorites = JSON.parse(localStorage.getItem("iptv_favs") || "[]");
     let hls = null;
-
-    function renderTabs() {
-      const container = document.getElementById("countryTabs");
-      container.innerHTML = groups.map(g => `
-        <div class="tab ${activeGroup === g ? 'active' : ''}" onclick="setGroup('${g}')">${g}</div>
-      `).join("");
-    }
-
-    function setGroup(group) {
-      activeGroup = group;
-      renderTabs();
-      renderChannels();
-    }
 
     function toggleFav(name, e) {
       e.stopPropagation();
@@ -106,12 +153,7 @@
     function renderChannels() {
       const query = document.getElementById("searchInput").value.toLowerCase();
       const list = document.getElementById("channelList");
-      const filtered = channels.filter(c => {
-        const matchSearch = c.name.toLowerCase().includes(query) || c.group.toLowerCase().includes(query);
-        if (activeGroup === "All") return matchSearch;
-        if (activeGroup === "Favorites") return favorites.includes(c.name) && matchSearch;
-        return c.group === activeGroup && matchSearch;
-      });
+      const filtered = channels.filter(c => c.name.toLowerCase().includes(query));
 
       list.innerHTML = filtered.map(c => `
         <div class="channel-item" onclick='playChannel(${JSON.stringify(c)})'>
@@ -147,7 +189,7 @@
     }
 
     function exportM3U() {
-      let content = "#EXTM3U\n";
+      let content = '#EXTM3U x-tvg-url="https://epg.kanya.io/guide.xml.gz"\n';
       channels.forEach(c => {
         c.urls.forEach(u => {
           content += `#EXTINF:-1 group-title="${c.group}",${c.name}\n${u}\n`;
@@ -156,12 +198,11 @@
       const blob = new Blob([content], { type: "audio/x-mpegurl" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "iptv_complete_playlist.m3u";
+      a.download = "india_iptv_playlist.m3u";
       a.click();
     }
 
     document.getElementById("searchInput").addEventListener("input", renderChannels);
-    renderTabs();
     renderChannels();
   </script>
 </body>
