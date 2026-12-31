@@ -77,16 +77,17 @@
     .ch-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .ch-name { width: 100%; font-size: 11px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+    /* HD Streamz-style Floating Player */
     .float-player {
       position: fixed; right: 10px; bottom: 12px;
-      width: min(260px, calc(100vw - 20px));
+      width: min(320px, calc(100vw - 20px));
       background: #000; color: #fff; border-radius: 8px; overflow: hidden;
-      box-shadow: 0 10px 26px rgba(0,0,0,0.75);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.8);
       z-index: 90; display: none; touch-action: none;
     }
     .float-player.show { display: block; }
     .float-player.land {
-      width: min(620px, 96vw); left: 50% !important; top: 50% !important;
+      width: min(680px, 96vw); left: 50% !important; top: 50% !important;
       transform: translate(-50%, -50%);
     }
 
@@ -98,41 +99,68 @@
 
     .fp-strip {
       position: absolute; left: 0; right: 0; top: 0; z-index: 4;
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 5px 8px; background: rgba(0,0,0,0.62); font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 8px; background: linear-gradient(to bottom, rgba(0,0,0,0.78), transparent);
+      font-size: 11px; font-weight: 800;
     }
     .fp-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fp-x { border: 0; background: transparent; color: #fff; font-size: 13px; font-weight: 900; cursor: pointer; padding: 0 4px; }
+    .fp-top-btn {
+      border: 0; background: transparent; color: #fff; font-size: 13px; font-weight: 900;
+      cursor: pointer; padding: 1px 5px;
+    }
 
     .fp-center {
       position: absolute; inset: 0; z-index: 3;
-      display: flex; align-items: center; justify-content: center; gap: 16px;
-      background: rgba(0,0,0,0.16);
+      display: flex; align-items: center; justify-content: center; gap: 18px;
+      background: rgba(0,0,0,0.18);
     }
     .c-btn {
-      border: 0; background: rgba(0,0,0,0.55); color: #fff; border-radius: 999px;
-      font-size: 10px; font-weight: 800; cursor: pointer; display: grid; place-items: center;
+      border: 1.5px solid rgba(255,255,255,0.75); background: rgba(0,0,0,0.58); color: #fff;
+      border-radius: 999px; font-size: 10px; font-weight: 800; cursor: pointer;
+      display: grid; place-items: center;
     }
-    .c-seek { width: 32px; height: 32px; }
-    .c-play { width: 38px; height: 38px; font-size: 13px; }
+    .c-seek { width: 34px; height: 34px; }
+    .c-play { width: 42px; height: 42px; font-size: 14px; }
+
+    .fp-bottom {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
+      background: linear-gradient(to top, rgba(0,0,0,0.88), rgba(0,0,0,0.35));
+      padding: 4px 8px 6px; display: grid; gap: 3px;
+    }
+    .fp-time-row {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 9px; font-variant-numeric: tabular-nums;
+    }
+    .fp-time-row input[type="range"] { flex: 1; accent-color: #fff; height: 3px; cursor: pointer; }
 
     .fp-bar {
-      position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
       display: flex; align-items: center; justify-content: space-between; gap: 4px;
-      padding: 4px 7px; background: rgba(0,0,0,0.72); font-size: 10px;
     }
-    .fp-bar input[type="range"] { flex: 1; accent-color: #fff; height: 3px; cursor: pointer; }
     .b-btn {
-      border: 0; background: transparent; color: #fff; font-size: 11px; font-weight: 800;
-      cursor: pointer; padding: 2px 4px; border-radius: 4px;
+      border: 0; background: transparent; color: #fff; font-size: 12px; font-weight: 800;
+      cursor: pointer; padding: 2px 5px; border-radius: 4px;
     }
     .b-btn.active { background: var(--active); }
 
+    .settings-pop {
+      position: fixed; right: 14px; bottom: 112px; z-index: 96;
+      background: #111827; color: #fff; border: 1px solid #374151;
+      border-radius: 8px; padding: 6px; display: none; flex-direction: column; gap: 3px;
+      min-width: 135px;
+    }
+    .settings-pop.open { display: flex; }
+    .settings-pop .pop-lbl { font-size: 10px; color: #9ca3af; padding: 2px 8px; font-weight: 800; }
+    .settings-pop button {
+      border: 0; background: transparent; color: #fff; text-align: left;
+      padding: 5px 8px; font-size: 11px; font-weight: 700; border-radius: 5px; cursor: pointer;
+    }
+    .settings-pop button.active { background: var(--active); }
+
     .float-player.locked .fp-hud { display: none; }
     .unlock-btn {
-      display: none; position: absolute; left: 6px; bottom: 6px; z-index: 5;
-      background: rgba(0,0,0,0.78); color: #fff; border: 1px solid #fff;
-      border-radius: 4px; padding: 2px 6px; font-size: 9px; cursor: pointer;
+      display: none; position: absolute; left: 8px; bottom: 8px; z-index: 5;
+      background: rgba(0,0,0,0.82); color: #fff; border: 1px solid #fff;
+      border-radius: 5px; padding: 3px 8px; font-size: 10px; font-weight: 700; cursor: pointer;
     }
     .float-player.locked .unlock-btn { display: block; }
 
@@ -157,13 +185,24 @@
   <main id="view" class="wrap"></main>
   <button id="dockPill" class="dock-pill" type="button">Resume</button>
 
+  <div id="settingsPop" class="settings-pop">
+    <div class="pop-lbl">SPEED</div>
+    <button data-speed="0.75">0.75x</button>
+    <button data-speed="1" class="active">1.0x</button>
+    <button data-speed="1.25">1.25x</button>
+    <button data-speed="1.5">1.5x</button>
+    <div class="pop-lbl">STREAMS</div>
+    <div id="popStreams" style="display:flex;flex-direction:column;gap:2px;"></div>
+  </div>
+
   <section id="floatPlayer" class="float-player hud-hidden">
     <div id="dragStage" class="fp-stage">
       <video id="video" playsinline autoplay></video>
 
       <div class="fp-hud fp-strip">
-        <span id="fpTitle" class="fp-title">WORLD TV</span>
-        <button id="fpClose" class="fp-x" type="button">✕</button>
+        <span id="fpTitle" class="fp-title">WORLD TV (1920x1080)</span>
+        <button id="fpExpand" class="fp-top-btn" type="button" title="Expand">⛶</button>
+        <button id="fpClose" class="fp-top-btn" type="button" title="Close">✕</button>
       </div>
 
       <div class="fp-hud fp-center">
@@ -172,15 +211,22 @@
         <button id="fwd10" class="c-btn c-seek" type="button">↻10</button>
       </div>
 
-      <div class="fp-hud fp-bar">
-        <button id="fpLock" class="b-btn" type="button" title="Lock">🔒</button>
-        <input id="seekBar" type="range" min="0" max="100" value="0" step="0.2" />
-        <button id="fpMute" class="b-btn" type="button" title="Mute">🔊</button>
-        <button id="fpRot" class="b-btn" type="button" title="Rotate">⟳</button>
-        <button id="fpFav" class="b-btn" type="button" title="Fav">♥</button>
+      <div class="fp-hud fp-bottom">
+        <div class="fp-time-row">
+          <span id="tCur">00.00.00</span>
+          <input id="seekBar" type="range" min="0" max="100" value="0" step="0.2" />
+          <span id="tDur">00.01.00</span>
+        </div>
+        <div class="fp-bar">
+          <button id="fpLock" class="b-btn" type="button" title="Lock">🔒</button>
+          <button id="fpMute" class="b-btn" type="button" title="Mute">🔊</button>
+          <button id="fpRot" class="b-btn" type="button" title="Rotate">⟳</button>
+          <button id="fpGear" class="b-btn" type="button" title="Settings">⚙</button>
+          <button id="fpFav" class="b-btn" type="button" title="Fav">♥</button>
+        </div>
       </div>
 
-      <button id="unlockBtn" class="unlock-btn" type="button">🔓</button>
+      <button id="unlockBtn" class="unlock-btn" type="button">🔓 Unlock</button>
     </div>
   </section>
 
@@ -203,8 +249,15 @@
     const view = document.getElementById('view');
     const floatPlayer = document.getElementById('floatPlayer');
     const dockPill = document.getElementById('dockPill');
+    const settingsPop = document.getElementById('settingsPop');
     const video = document.getElementById('video');
     const playPause = document.getElementById('playPause');
+
+    const fmt = (s) => {
+      if (!isFinite(s) || s < 0) return '00.00.00';
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = Math.floor(s % 60);
+      return `${String(h).padStart(2,'0')}.${String(m).padStart(2,'0')}.${String(sec).padStart(2,'0')}`;
+    };
 
     function syncLand() {
       const auto = innerWidth > innerHeight && innerHeight < 520;
@@ -213,16 +266,31 @@
     window.addEventListener('orientationchange', () => setTimeout(syncLand, 120));
     window.addEventListener('resize', syncLand);
 
+    function renderPopStreams() {
+      const wrap = document.getElementById('popStreams');
+      if (!curCh) return;
+      wrap.innerHTML = '';
+      curCh.urls.forEach((_, i) => {
+        const b = document.createElement('button');
+        b.textContent = `Server S${i + 1}`;
+        if (i === curIdx) b.classList.add('active');
+        b.onclick = () => { playChannel(curCh, i); settingsPop.classList.remove('open'); };
+        wrap.appendChild(b);
+      });
+    }
+
     function playChannel(ch, idx = 0) {
       curCh = ch;
       curIdx = idx % ch.urls.length;
       const url = ch.urls[curIdx];
       floatPlayer.classList.add('show', 'hud-hidden');
       dockPill.classList.remove('show');
+      settingsPop.classList.remove('open');
       syncLand();
 
-      document.getElementById('fpTitle').textContent = `${ch.name} · S${curIdx + 1}`;
+      document.getElementById('fpTitle').textContent = `${ch.name} (1920x1080)`;
       document.getElementById('fpFav').style.color = favs.includes(ch.id) ? '#ef4444' : '#fff';
+      renderPopStreams();
 
       if (hls) { hls.destroy(); hls = null; }
       if (window.Hls && Hls.isSupported() && url.includes('.m3u8')) {
@@ -291,7 +359,7 @@
       });
     }
 
-    // Drag without auto-showing HUD; tap toggles HUD and stays until tapped again
+    // Drag without auto-showing HUD; tap toggles HUD
     (() => {
       let dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
       const stage = document.getElementById('dragStage');
@@ -315,27 +383,43 @@
         floatPlayer.style.top = `${Math.max(0, Math.min(innerHeight - floatPlayer.offsetHeight, oy + dy))}px`;
       });
       stage.addEventListener('pointerup', () => {
-        if (!moved) floatPlayer.classList.toggle('hud-hidden');
+        if (!moved) { floatPlayer.classList.toggle('hud-hidden'); settingsPop.classList.remove('open'); }
         dragging = false;
       });
     })();
 
     const seek = document.getElementById('seekBar');
-    video.ontimeupdate = () => { if (isFinite(video.duration) && video.duration > 0) seek.value = (video.currentTime / video.duration) * 100; };
+    video.ontimeupdate = () => {
+      document.getElementById('tCur').textContent = fmt(video.currentTime);
+      if (isFinite(video.duration) && video.duration > 0) {
+        document.getElementById('tDur').textContent = fmt(video.duration);
+        seek.value = (video.currentTime / video.duration) * 100;
+      }
+    };
     seek.oninput = () => { if (isFinite(video.duration) && video.duration > 0) video.currentTime = (seek.value / 100) * video.duration; };
+
+    async function toggleLandscape() {
+      manualLand = !manualLand;
+      document.getElementById('fpRot').classList.toggle('active', manualLand);
+      syncLand();
+      try { if (screen.orientation?.lock) manualLand ? await screen.orientation.lock('landscape') : screen.orientation.unlock?.(); } catch {}
+    }
+    document.getElementById('fpExpand').onclick = toggleLandscape;
+    document.getElementById('fpRot').onclick = toggleLandscape;
 
     document.getElementById('rew10').onclick = () => { video.currentTime = Math.max(0, (video.currentTime || 0) - 10); };
     document.getElementById('fwd10').onclick = () => { video.currentTime = (video.currentTime || 0) + 10; };
     playPause.onclick = () => { if (video.paused) { video.play().catch(() => {}); playPause.textContent = '❚❚'; } else { video.pause(); playPause.textContent = '▶'; } };
     document.getElementById('fpMute').onclick = (e) => { video.muted = !video.muted; e.target.textContent = video.muted ? '🔇' : '🔊'; };
-    document.getElementById('fpLock').onclick = () => { floatPlayer.classList.remove('hud-hidden'); floatPlayer.classList.add('locked'); };
+    document.getElementById('fpLock').onclick = () => { settingsPop.classList.remove('open'); floatPlayer.classList.remove('hud-hidden'); floatPlayer.classList.add('locked'); };
     document.getElementById('unlockBtn').onclick = () => { floatPlayer.classList.remove('locked', 'hud-hidden'); };
-    document.getElementById('fpRot').onclick = async (e) => {
-      manualLand = !manualLand;
-      e.target.classList.toggle('active', manualLand);
-      syncLand();
-      try { if (screen.orientation?.lock) manualLand ? await screen.orientation.lock('landscape') : screen.orientation.unlock?.(); } catch {}
-    };
+    document.getElementById('fpGear').onclick = () => { settingsPop.classList.toggle('open'); };
+    settingsPop.querySelectorAll('button[data-speed]').forEach(b => b.onclick = () => {
+      settingsPop.querySelectorAll('button[data-speed]').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      video.playbackRate = Number(b.dataset.speed);
+      settingsPop.classList.remove('open');
+    });
     document.getElementById('fpFav').onclick = () => {
       if (!curCh) return;
       favs = favs.includes(curCh.id) ? favs.filter(x => x !== curCh.id) : [...favs, curCh.id];
@@ -343,7 +427,7 @@
       document.getElementById('fpFav').style.color = favs.includes(curCh.id) ? '#ef4444' : '#fff';
     };
     document.getElementById('fpClose').onclick = () => {
-      video.pause(); manualLand = false;
+      video.pause(); manualLand = false; settingsPop.classList.remove('open');
       floatPlayer.classList.remove('show', 'land', 'locked');
       floatPlayer.classList.add('hud-hidden');
       if (curCh) dockPill.classList.add('show');
