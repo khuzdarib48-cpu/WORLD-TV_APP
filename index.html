@@ -77,7 +77,6 @@
     .ch-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .ch-name { width: 100%; font-size: 11px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Compact Floating Player with HD Streamz-style plain strip & tap-to-toggle HUD */
     .float-player {
       position: fixed; right: 10px; bottom: 12px;
       width: min(260px, calc(100vw - 20px));
@@ -94,10 +93,9 @@
     .fp-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; cursor: grab; }
     video { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
 
-    .fp-hud { transition: opacity 0.18s ease; }
+    .fp-hud { transition: opacity 0.16s ease; }
     .float-player.hud-hidden .fp-hud { opacity: 0; pointer-events: none; }
 
-    /* Plain top strip */
     .fp-strip {
       position: absolute; left: 0; right: 0; top: 0; z-index: 4;
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
@@ -106,7 +104,6 @@
     .fp-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .fp-x { border: 0; background: transparent; color: #fff; font-size: 13px; font-weight: 900; cursor: pointer; padding: 0 4px; }
 
-    /* Center controls */
     .fp-center {
       position: absolute; inset: 0; z-index: 3;
       display: flex; align-items: center; justify-content: center; gap: 16px;
@@ -119,7 +116,6 @@
     .c-seek { width: 32px; height: 32px; }
     .c-play { width: 38px; height: 38px; font-size: 13px; }
 
-    /* Plain bottom bar with quick-settings style Rotate icon */
     .fp-bar {
       position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
       display: flex; align-items: center; justify-content: space-between; gap: 4px;
@@ -161,7 +157,7 @@
   <main id="view" class="wrap"></main>
   <button id="dockPill" class="dock-pill" type="button">Resume</button>
 
-  <section id="floatPlayer" class="float-player">
+  <section id="floatPlayer" class="float-player hud-hidden">
     <div id="dragStage" class="fp-stage">
       <video id="video" playsinline autoplay></video>
 
@@ -180,7 +176,6 @@
         <button id="fpLock" class="b-btn" type="button" title="Lock">🔒</button>
         <input id="seekBar" type="range" min="0" max="100" value="0" step="0.2" />
         <button id="fpMute" class="b-btn" type="button" title="Mute">🔊</button>
-        <!-- Quick-settings style Auto-Rotate / Landscape toggle -->
         <button id="fpRot" class="b-btn" type="button" title="Rotate">⟳</button>
         <button id="fpFav" class="b-btn" type="button" title="Fav">♥</button>
       </div>
@@ -203,21 +198,13 @@
 
     let tab = 'tv', cat = 'All (Category)', country = 'ALL', seeAll = null;
     let favs = JSON.parse(localStorage.getItem('world_tv_favs') || '[]');
-    let curCh = null, curIdx = 0, hls = null, hideTimer = null, manualLand = false;
+    let curCh = null, curIdx = 0, hls = null, manualLand = false;
 
     const view = document.getElementById('view');
     const floatPlayer = document.getElementById('floatPlayer');
     const dockPill = document.getElementById('dockPill');
     const video = document.getElementById('video');
     const playPause = document.getElementById('playPause');
-
-    function scheduleHide() {
-      clearTimeout(hideTimer);
-      floatPlayer.classList.remove('hud-hidden');
-      if (floatPlayer.classList.contains('show') && !floatPlayer.classList.contains('locked')) {
-        hideTimer = setTimeout(() => floatPlayer.classList.add('hud-hidden'), 2800);
-      }
-    }
 
     function syncLand() {
       const auto = innerWidth > innerHeight && innerHeight < 520;
@@ -230,10 +217,9 @@
       curCh = ch;
       curIdx = idx % ch.urls.length;
       const url = ch.urls[curIdx];
-      floatPlayer.classList.add('show');
+      floatPlayer.classList.add('show', 'hud-hidden');
       dockPill.classList.remove('show');
       syncLand();
-      scheduleHide();
 
       document.getElementById('fpTitle').textContent = `${ch.name} · S${curIdx + 1}`;
       document.getElementById('fpFav').style.color = favs.includes(ch.id) ? '#ef4444' : '#fff';
@@ -305,17 +291,13 @@
       });
     }
 
-    // Tap to toggle HUD + Drag when HUD is visible
+    // Drag without auto-showing HUD; tap toggles HUD and stays until tapped again
     (() => {
       let dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
       const stage = document.getElementById('dragStage');
       stage.addEventListener('pointerdown', (e) => {
         if (e.target.closest('button,input')) return;
         if (floatPlayer.classList.contains('locked')) return;
-        if (floatPlayer.classList.contains('hud-hidden')) {
-          scheduleHide();
-          return;
-        }
         moved = false;
         if (!manualLand) {
           dragging = true;
@@ -328,31 +310,30 @@
       stage.addEventListener('pointermove', (e) => {
         if (!dragging) return;
         const dx = e.clientX - sx, dy = e.clientY - sy;
-        if (Math.hypot(dx, dy) > 6) moved = true;
+        if (Math.hypot(dx, dy) > 8) moved = true;
         floatPlayer.style.left = `${Math.max(0, Math.min(innerWidth - floatPlayer.offsetWidth, ox + dx))}px`;
         floatPlayer.style.top = `${Math.max(0, Math.min(innerHeight - floatPlayer.offsetHeight, oy + dy))}px`;
       });
       stage.addEventListener('pointerup', () => {
-        if (!moved && !dragging) floatPlayer.classList.toggle('hud-hidden');
+        if (!moved) floatPlayer.classList.toggle('hud-hidden');
         dragging = false;
       });
     })();
 
     const seek = document.getElementById('seekBar');
     video.ontimeupdate = () => { if (isFinite(video.duration) && video.duration > 0) seek.value = (video.currentTime / video.duration) * 100; };
-    seek.oninput = () => { scheduleHide(); if (isFinite(video.duration) && video.duration > 0) video.currentTime = (seek.value / 100) * video.duration; };
+    seek.oninput = () => { if (isFinite(video.duration) && video.duration > 0) video.currentTime = (seek.value / 100) * video.duration; };
 
-    document.getElementById('rew10').onclick = () => { video.currentTime = Math.max(0, (video.currentTime || 0) - 10); scheduleHide(); };
-    document.getElementById('fwd10').onclick = () => { video.currentTime = (video.currentTime || 0) + 10; scheduleHide(); };
-    playPause.onclick = () => { if (video.paused) { video.play().catch(() => {}); playPause.textContent = '❚❚'; } else { video.pause(); playPause.textContent = '▶'; } scheduleHide(); };
-    document.getElementById('fpMute').onclick = (e) => { video.muted = !video.muted; e.target.textContent = video.muted ? '🔇' : '🔊'; scheduleHide(); };
-    document.getElementById('fpLock').onclick = () => { clearTimeout(hideTimer); floatPlayer.classList.remove('hud-hidden'); floatPlayer.classList.add('locked'); };
-    document.getElementById('unlockBtn').onclick = () => { floatPlayer.classList.remove('locked'); scheduleHide(); };
+    document.getElementById('rew10').onclick = () => { video.currentTime = Math.max(0, (video.currentTime || 0) - 10); };
+    document.getElementById('fwd10').onclick = () => { video.currentTime = (video.currentTime || 0) + 10; };
+    playPause.onclick = () => { if (video.paused) { video.play().catch(() => {}); playPause.textContent = '❚❚'; } else { video.pause(); playPause.textContent = '▶'; } };
+    document.getElementById('fpMute').onclick = (e) => { video.muted = !video.muted; e.target.textContent = video.muted ? '🔇' : '🔊'; };
+    document.getElementById('fpLock').onclick = () => { floatPlayer.classList.remove('hud-hidden'); floatPlayer.classList.add('locked'); };
+    document.getElementById('unlockBtn').onclick = () => { floatPlayer.classList.remove('locked', 'hud-hidden'); };
     document.getElementById('fpRot').onclick = async (e) => {
       manualLand = !manualLand;
       e.target.classList.toggle('active', manualLand);
       syncLand();
-      scheduleHide();
       try { if (screen.orientation?.lock) manualLand ? await screen.orientation.lock('landscape') : screen.orientation.unlock?.(); } catch {}
     };
     document.getElementById('fpFav').onclick = () => {
@@ -360,14 +341,14 @@
       favs = favs.includes(curCh.id) ? favs.filter(x => x !== curCh.id) : [...favs, curCh.id];
       localStorage.setItem('world_tv_favs', JSON.stringify(favs));
       document.getElementById('fpFav').style.color = favs.includes(curCh.id) ? '#ef4444' : '#fff';
-      scheduleHide();
     };
     document.getElementById('fpClose').onclick = () => {
-      clearTimeout(hideTimer); video.pause(); manualLand = false;
-      floatPlayer.classList.remove('show', 'land', 'locked', 'hud-hidden');
+      video.pause(); manualLand = false;
+      floatPlayer.classList.remove('show', 'land', 'locked');
+      floatPlayer.classList.add('hud-hidden');
       if (curCh) dockPill.classList.add('show');
     };
-    dockPill.onclick = () => { if (!curCh) return; floatPlayer.classList.add('show'); dockPill.classList.remove('show'); syncLand(); scheduleHide(); video.play().catch(() => {}); };
+    dockPill.onclick = () => { if (!curCh) return; floatPlayer.classList.add('show', 'hud-hidden'); dockPill.classList.remove('show'); syncLand(); video.play().catch(() => {}); };
 
     document.querySelectorAll('.nav-tab').forEach(b => b.onclick = () => {
       document.querySelectorAll('.nav-tab').forEach(x => x.classList.remove('active'));
