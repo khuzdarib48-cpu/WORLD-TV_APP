@@ -12,8 +12,8 @@
       --ink: #111827;
       --muted: #4b5563;
       --line: #d1d5db;
-      --accent: #1d4ed8;
-      --ribbon: #2e3192;
+      --accent: #2e3192;
+      --active: #1d4ed8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--ink); font-size: 15px; padding-bottom: 140px; }
@@ -45,7 +45,7 @@
       cursor: pointer; border-bottom: 3px solid transparent;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
     }
-    .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .nav-tab.active { color: var(--active); border-bottom-color: var(--active); }
 
     .notice {
       max-width: 1120px; margin: 10px auto 0; padding: 9px 14px;
@@ -61,8 +61,8 @@
     }
     .sec-title { font-size: 18px; font-weight: 900; }
     .see-all {
-      border: 0; background: transparent; color: var(--accent);
-      font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      border: 0; background: transparent; color: var(--muted);
+      font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
 
     .cat-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
@@ -71,81 +71,100 @@
       border-radius: 999px; padding: 7px 15px; font-size: 13px; font-weight: 800;
       cursor: pointer; white-space: nowrap;
     }
-    .cat-pill.active { border-color: var(--accent); background: #eff6ff; color: var(--accent); }
+    .cat-pill.active { border-color: var(--active); background: #eff6ff; color: var(--active); }
 
     .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     select.f-sel {
-      width: 100%; border: 2px solid var(--ribbon); border-radius: 999px;
+      width: 100%; border: 2px solid var(--accent); border-radius: 999px;
       background: var(--card); padding: 9px 14px; font-size: 14px; font-weight: 800; color: var(--ink);
     }
 
-    /* Logo-only channel cards (no name text, no artificial colors) */
+    /* HD Streamz-like cards (logo box + clean label) */
     .h-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; width: 100%; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; width: 100%; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; width: 100%; }
     .ch-card {
-      min-width: 88px; flex: 0 0 88px; height: 74px;
-      background: #ffffff;
-      border: 1px solid var(--line); border-radius: 10px; padding: 6px;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
+      min-width: 104px; flex: 0 0 104px; background: var(--card);
+      border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 8px 6px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px;
     }
     .grid-3 .ch-card { min-width: 0; flex: initial; width: 100%; }
-    .ch-card:hover { border-color: var(--accent); }
-    .ch-card img {
-      width: 100%; height: 100%; object-fit: contain; display: block;
+    .ch-card:hover { border-color: var(--active); }
+    .ch-logo {
+      width: 100%; height: 56px; border-radius: 8px; background: #f8fafc;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      font-weight: 900; font-size: 15px; color: var(--accent);
+    }
+    .ch-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .ch-name {
+      width: 100%; font-size: 11px; font-weight: 700; color: var(--ink);
+      text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* Compact Floating Draggable Player */
+    /* Floating Draggable Player with Round Center Controls + Seek + Footer */
     .float-player {
       position: fixed; right: 10px; bottom: 12px;
-      width: min(240px, 72vw);
-      background: #0b0f19; color: #fff;
-      border-radius: 12px; overflow: hidden;
-      border: 1.5px solid rgba(255,255,255,0.25);
-      box-shadow: 0 14px 36px rgba(0,0,0,0.7);
-      z-index: 90; display: none;
-      touch-action: none;
+      width: min(300px, 86vw);
+      background: #05070c; color: #fff;
+      border-radius: 10px; overflow: hidden;
+      border: 1.5px solid rgba(255,255,255,0.28);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.75);
+      z-index: 90; display: none; touch-action: none;
     }
     .float-player.show { display: block; }
     .float-player.full { inset: 0 !important; width: 100vw !important; height: 100vh !important; border-radius: 0; }
     .fp-top {
-      display: flex; align-items: center; gap: 6px; padding: 5px 8px;
-      background: #111827; font-size: 11px; font-weight: 800; cursor: grab;
+      display: flex; align-items: center; gap: 6px; padding: 6px 9px;
+      background: rgba(15,23,42,0.92); font-size: 12px; font-weight: 800; cursor: grab;
     }
     .fp-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .fp-btn {
       border: 0; background: rgba(255,255,255,0.14); color: #fff;
-      border-radius: 6px; padding: 2px 6px; font-size: 10px; font-weight: 800; cursor: pointer;
+      border-radius: 6px; padding: 3px 7px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
-    .fp-btn.active { background: var(--accent); }
+    .fp-btn.active { background: var(--active); }
     .fp-stage {
       position: relative; width: 100%; aspect-ratio: 16 / 9;
       background: #000; cursor: grab;
     }
-    .float-player.full .fp-stage { height: calc(100vh - 82px); aspect-ratio: auto; }
+    .float-player.full .fp-stage { height: calc(100vh - 114px); aspect-ratio: auto; }
     video { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
     .fp-center {
       position: absolute; inset: 0;
-      display: flex; align-items: center; justify-content: center; gap: 14px;
-      background: rgba(0,0,0,0.22);
+      display: flex; align-items: center; justify-content: center; gap: 18px;
+      background: rgba(0,0,0,0.2);
     }
     .round-btn {
-      width: 34px; height: 34px; border-radius: 999px;
-      border: 1.5px solid rgba(255,255,255,0.8);
-      background: rgba(15,23,42,0.75); color: #fff;
-      font-size: 10px; font-weight: 900; cursor: pointer;
+      width: 38px; height: 38px; border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,0.85);
+      background: rgba(0,0,0,0.65); color: #fff;
+      font-size: 11px; font-weight: 900; cursor: pointer;
       display: grid; place-items: center;
     }
     .round-play {
-      width: 44px; height: 44px; border-radius: 999px;
+      width: 50px; height: 50px; border-radius: 999px;
       border: 2px solid #fff; background: rgba(29,78,216,0.92);
-      color: #fff; font-size: 15px; font-weight: 900; cursor: pointer;
+      color: #fff; font-size: 16px; font-weight: 900; cursor: pointer;
       display: grid; place-items: center;
     }
+    .fp-seek {
+      display: flex; align-items: center; gap: 6px; padding: 3px 9px;
+      background: #090c12; font-size: 10px; font-variant-numeric: tabular-nums;
+    }
+    .fp-seek input[type="range"] { flex: 1; accent-color: #fff; cursor: pointer; }
     .fp-foot {
       display: flex; align-items: center; justify-content: space-between; gap: 4px;
-      padding: 4px 7px; background: #090c12; font-size: 10px; overflow-x: auto;
+      padding: 5px 8px; background: #090c12; font-size: 10px; overflow-x: auto;
     }
+    .float-player.locked .fp-top,
+    .float-player.locked .fp-center,
+    .float-player.locked .fp-seek,
+    .float-player.locked .fp-foot { display: none; }
+    .unlock-btn {
+      display: none; position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+      background: rgba(0,0,0,0.85); color: #fff; border: 1px solid #fff;
+      border-radius: 999px; padding: 4px 12px; font-size: 11px; cursor: pointer;
+    }
+    .float-player.locked .unlock-btn { display: block; }
 
     .dock-pill {
       position: fixed; left: 10px; bottom: 12px; z-index: 85;
@@ -193,12 +212,11 @@
   </div>
 
   <main id="view" class="wrap"></main>
-
   <button id="dockPill" class="dock-pill" type="button">▶ Open Player</button>
 
   <div id="drawerBg" class="drawer-bg"></div>
   <aside id="drawer" class="drawer">
-    <div style="font-weight:900;font-size:21px;color:var(--ribbon);">WORLD TV</div>
+    <div style="font-weight:900;font-size:21px;color:var(--accent);">WORLD TV</div>
     <button class="d-item" data-go="tv">📺 Live TV (All Countries)</button>
     <label class="d-item" style="cursor:pointer;">📁 Import Big M3U (2,000–3,000+) <input id="m3uFile" type="file" accept=".m3u,.m3u8,.txt" hidden /></label>
     <button class="d-item" data-go="seed3000">⚡ Load 2,500 Demo Channels</button>
@@ -218,11 +236,19 @@
         <button id="playPause" class="round-play" type="button" title="Play/Pause">❚❚</button>
         <button id="fwd10" class="round-btn" type="button" title="+10s">↻10</button>
       </div>
+      <button id="unlockBtn" class="unlock-btn" type="button">🔓 Unlock</button>
+    </div>
+    <div class="fp-seek">
+      <span id="tCur">00:00</span>
+      <input id="seekBar" type="range" min="0" max="100" value="0" step="0.2" />
+      <span id="tDur">00:00</span>
     </div>
     <div class="fp-foot">
-      <div id="fpStreams" style="display:flex;gap:4px;"></div>
+      <button id="fpLock" class="fp-btn" type="button" title="Lock">🔒</button>
+      <button id="fpMute" class="fp-btn" type="button" title="Mute">🔊</button>
+      <button id="fpPip" class="fp-btn" type="button" title="PiP">⧉</button>
+      <div id="fpStreams" style="display:flex;gap:3px;"></div>
       <button id="fpFav" class="fp-btn" type="button">☆</button>
-      <button id="fpMute" class="fp-btn" type="button">🔊</button>
       <span id="fpStatus">LIVE</span>
     </div>
   </section>
@@ -250,7 +276,7 @@
       { id: 'sa-1', name: 'Al Saudiya TV', country: 'Saudi Arabia', cat: 'News', logo: '', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] }
     ];
 
-    const DB_NAME = 'world_tv_db_v2';
+    const DB_NAME = 'world_tv_db_v3';
     const STORE = 'channels';
     let db = null;
 
@@ -297,6 +323,12 @@
     const dockPill = document.getElementById('dockPill');
     const video = document.getElementById('video');
     const playPause = document.getElementById('playPause');
+
+    const fmt = (s) => {
+      if (!isFinite(s) || s < 0) return '00:00';
+      const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+      return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+    };
 
     function detectCat(name, group) {
       const s = `${name} ${group}`.toLowerCase();
@@ -359,20 +391,25 @@
       }
     }
 
-    // Logo-only card: NO name text, NO colored background/initials
     function makeCard(ch) {
       const el = document.createElement('div');
       el.className = 'ch-card';
-      el.title = ch.name;
-      el.setAttribute('aria-label', ch.name);
+      const logoBox = document.createElement('div');
+      logoBox.className = 'ch-logo';
+      const fallback = ch.name.replace(/\(.*?\)/g, '').trim().slice(0, 3).toUpperCase() || 'TV';
+      logoBox.textContent = fallback;
       if (ch.logo) {
         const img = document.createElement('img');
         img.src = ch.logo;
-        img.alt = '';
+        img.alt = ch.name;
         img.loading = 'lazy';
-        img.onerror = () => { img.style.visibility = 'hidden'; };
-        el.appendChild(img);
+        img.onload = () => { logoBox.textContent = ''; logoBox.appendChild(img); };
+        img.onerror = () => {};
       }
+      const nameEl = document.createElement('div');
+      nameEl.className = 'ch-name';
+      nameEl.textContent = ch.name;
+      el.append(logoBox, nameEl);
       el.onclick = () => playChannel(ch, 0);
       return el;
     }
@@ -444,7 +481,7 @@
     (() => {
       let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
       const start = (e) => {
-        if (floatPlayer.classList.contains('full') || e.target.closest('button')) return;
+        if (floatPlayer.classList.contains('locked') || floatPlayer.classList.contains('full') || e.target.closest('button,input')) return;
         dragging = true;
         const r = floatPlayer.getBoundingClientRect();
         sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
@@ -462,17 +499,27 @@
       floatPlayer.addEventListener('pointerup', () => { dragging = false; });
     })();
 
+    const seekBar = document.getElementById('seekBar');
+    video.ontimeupdate = () => {
+      document.getElementById('tCur').textContent = fmt(video.currentTime);
+      document.getElementById('tDur').textContent = fmt(video.duration);
+      if (video.duration) seekBar.value = (video.currentTime / video.duration) * 100;
+    };
+    seekBar.oninput = () => { if (video.duration) video.currentTime = (seekBar.value / 100) * video.duration; };
     document.getElementById('rew10').onclick = () => { video.currentTime = Math.max(0, (video.currentTime || 0) - 10); };
     document.getElementById('fwd10').onclick = () => { video.currentTime = (video.currentTime || 0) + 10; };
     playPause.onclick = () => {
       if (video.paused) { video.play().catch(() => {}); playPause.textContent = '❚❚'; }
       else { video.pause(); playPause.textContent = '▶'; }
     };
+    document.getElementById('fpLock').onclick = () => floatPlayer.classList.add('locked');
+    document.getElementById('unlockBtn').onclick = () => floatPlayer.classList.remove('locked');
     document.getElementById('fpMute').onclick = (e) => { video.muted = !video.muted; e.target.textContent = video.muted ? '🔇' : '🔊'; };
+    document.getElementById('fpPip').onclick = async () => { try { document.pictureInPictureElement ? await document.exitPictureInPicture() : await video.requestPictureInPicture(); } catch {} };
     document.getElementById('fpFull').onclick = () => floatPlayer.classList.toggle('full');
     document.getElementById('fpClose').onclick = () => {
       video.pause();
-      floatPlayer.classList.remove('show', 'full');
+      floatPlayer.classList.remove('show', 'full', 'locked');
       if (curCh) dockPill.classList.add('show');
     };
     dockPill.onclick = () => {
