@@ -3,49 +3,174 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IPTV پلیئر (غیر جیو بلاک چینلز)</title>
+  <title>عالمی IPTV پلیئر — World TV App</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.7.11/shaka-player.compiled.min.js"></script>
   <style>
-    :root { --bg:#0f172a; --panel:#1e293b; --card:#0b1220; --text:#f8fafc; --muted:#94a3b8; --accent:#22c55e; --border:#334155; }
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --warn: #f59e0b;
+      --border: #334155;
+    }
     * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, "Noto Nastaliq Urdu", sans-serif; background:var(--bg); color:var(--text); }
-    header { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; padding:12px 16px; background:var(--panel); border-bottom:1px solid var(--border); }
-    header h1 { margin:0; font-size:17px; }
-    .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    select, input[type="text"], button, label.btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:7px 10px; border-radius:8px; font-size:13px; cursor:pointer; }
-    button.primary { background:var(--accent); color:#052e16; font-weight:700; border:none; }
-    .layout { display:grid; grid-template-columns:340px 1fr; height:calc(100vh - 64px); }
-    @media (max-width:900px) { .layout { grid-template-columns:1fr; height:auto; } .sidebar { max-height:45vh; } }
-    .sidebar { background:var(--panel); border-left:1px solid var(--border); display:flex; flex-direction:column; overflow:hidden; }
-    .stats { padding:8px 12px; font-size:12px; color:var(--muted); border-bottom:1px solid var(--border); display:flex; justify-content:space-between; }
-    .channel-list { overflow-y:auto; flex:1; }
-    .channel { padding:10px 12px; border-bottom:1px solid rgba(148,163,184,0.12); cursor:pointer; }
-    .channel:hover, .channel.active { background:rgba(34,197,94,0.14); }
-    .channel-title { font-size:14px; font-weight:600; }
-    .channel-meta { font-size:12px; color:var(--muted); display:flex; gap:8px; flex-wrap:wrap; margin-top:3px; }
-    .player-area { display:flex; flex-direction:column; padding:14px; gap:12px; overflow-y:auto; }
-    video { width:100%; max-height:66vh; background:#000; border-radius:12px; border:1px solid var(--border); }
-    .now-playing { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center; }
-    .modal { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
-    .modal.open { display:flex; }
-    .modal-box { background:var(--panel); border:1px solid var(--border); border-radius:12px; width:100%; max-width:720px; padding:16px; display:flex; flex-direction:column; gap:10px; }
-    textarea { width:100%; height:240px; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px; direction:ltr; font-family:monospace; }
-    .note { font-size:13px; color:var(--muted); line-height:1.6; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Nastaliq Urdu", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 { margin: 0; font-size: 17px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input[type="text"], button, label.btn, a.btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button.primary { background: var(--accent); color: #052e16; font-weight: 700; border: none; }
+    .layout {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      height: calc(100vh - 64px);
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; height: auto; }
+      .sidebar { max-height: 46vh; }
+    }
+    .sidebar {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .stats {
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+    }
+    .channel-list { overflow-y: auto; flex: 1; }
+    .channel {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(148,163,184,0.12);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .channel:hover, .channel.active { background: rgba(34,197,94,0.14); }
+    .channel-title { font-size: 14px; font-weight: 600; }
+    .channel-meta { font-size: 12px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; margin-top: 3px; }
+    .fav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 16px;
+      padding: 0 4px;
+      cursor: pointer;
+    }
+    .fav-btn.active { color: var(--warn); }
+    .player-area {
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    video {
+      width: 100%;
+      max-height: 64vh;
+      background: #000;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .now-playing {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 720px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    textarea {
+      width: 100%;
+      height: 240px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      direction: ltr;
+      font-family: monospace;
+    }
+    .note { font-size: 13px; color: var(--muted); line-height: 1.6; }
   </style>
 </head>
 <body>
   <header>
-    <h1>IPTV پلیئر</h1>
+    <h1>عالمی IPTV پلیئر</h1>
     <div class="controls">
       <select id="countryFilter"><option value="ALL">تمام ممالک</option></select>
       <input id="searchInput" type="text" placeholder="چینل تلاش کریں..." />
       <label style="font-size:12px; color:var(--muted);">
-        <input type="checkbox" id="skipGeo" checked /> Geo-blocked خارج رکھیں
+        <input type="checkbox" id="favOnly" /> پسندیدہ
       </label>
       <label style="font-size:12px; color:var(--muted);">
-        <input type="checkbox" id="browserOnly" /> صرف براؤزر قابلِ عمل (HLS/MPD)
+        <input type="checkbox" id="skipGeo" /> Geo-blocked چھپائیں
       </label>
+      <label style="font-size:12px; color:var(--muted);">
+        <input type="checkbox" id="autoProxy" checked /> Auto Proxy Fallback
+      </label>
+      <input id="proxyInput" type="text" value="http://localhost:3000/stream" style="width:190px; direction:ltr;" title="Proxy URL" />
       <label class="btn">M3U فائل <input id="fileInput" type="file" accept=".m3u,.m3u8,.txt" hidden /></label>
       <button id="openPasteBtn">M3U پیسٹ کریں</button>
     </div>
@@ -53,20 +178,26 @@
 
   <div class="layout">
     <aside class="sidebar">
-      <div class="stats"><span id="channelCount">0 چینلز</span><span id="countryCount">0 ممالک</span></div>
+      <div class="stats">
+        <span id="channelCount">0 چینلز</span>
+        <span id="countryCount">0 ممالک</span>
+      </div>
       <div class="channel-list" id="channelList"></div>
     </aside>
+
     <main class="player-area">
       <video id="video" controls autoplay playsinline></video>
       <div class="now-playing">
         <div>
           <div id="nowTitle" style="font-weight:700;">کوئی چینل منتخب نہیں</div>
           <div id="nowUrl" class="note" style="direction:ltr; text-align:left;"></div>
-          <div id="statusMsg" class="note"></div>
+          <div id="statusMsg" class="note">M3U فائل لوڈ کریں یا پیسٹ کریں۔</div>
         </div>
-        <div style="display:flex; gap:8px;">
+        <div class="actions">
+          <button id="retryProxyBtn">پراکسی سے دوبارہ چلائیں</button>
           <button id="copyUrlBtn">لنک کاپی کریں</button>
-          <a id="externalLink" class="btn" href="#" target="_blank" rel="noopener" style="text-decoration:none;">اصل لنک</a>
+          <a id="vlcLink" class="btn" href="#">VLC میں کھولیں</a>
+          <a id="externalLink" class="btn" href="#" target="_blank" rel="noopener">نیا ٹیب</a>
         </div>
       </div>
     </main>
@@ -74,49 +205,81 @@
 
   <div class="modal" id="pasteModal">
     <div class="modal-box">
-      <strong>اپنا M3U ڈیٹا پیسٹ کریں</strong>
-      <textarea id="m3uTextarea"></textarea>
+      <strong>اپنا M3U ڈیٹا یہاں پیسٹ کریں</strong>
+      <textarea id="m3uTextarea" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-id=&quot;GeoNews.pk&quot;,Geo News&#10;https://example.com/stream.m3u8"></textarea>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button id="closePasteBtn">بند کریں</button>
-        <button class="primary" id="applyPasteBtn">لوڈ کریں</button>
+        <button class="primary" id="applyPasteBtn">چینلز لوڈ کریں</button>
       </div>
     </div>
   </div>
 
   <script>
-    const COUNTRY_NAMES = { PK:"پاکستان", SA:"سعودی عرب", IN:"بھارت", US:"امریکہ", AF:"افغانستان", IR:"ایران", IQ:"عراق", OM:"عمان", AU:"آسٹریلیا", NZ:"نیوزی لینڈ", AZ:"آذربائیجان", MX:"میکسیکو", SK:"سلوواکیہ", XK:"کوسووو" };
-    let channels = [], activeChannel = null, hlsInstance = null, shakaPlayer = null;
+    const COUNTRY_NAMES = {
+      PK: "پاکستان", SA: "سعودی عرب", IN: "بھارت", US: "امریکہ",
+      AF: "افغانستان", IR: "ایران", IQ: "عراق", OM: "عمان",
+      AU: "آسٹریلیا", NZ: "نیوزی لینڈ", AZ: "آذربائیجان", MX: "میکسیکو",
+      SK: "سلوواکیہ", XK: "کوسووو"
+    };
+
+    const FAV_KEY = "world_tv_favs_v1";
+    let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
+    let channels = [];
+    let activeChannel = null;
+    let hlsInstance = null;
+    let shakaPlayer = null;
+
     const videoEl = document.getElementById("video");
     const countryFilter = document.getElementById("countryFilter");
     const searchInput = document.getElementById("searchInput");
+    const favOnly = document.getElementById("favOnly");
     const skipGeo = document.getElementById("skipGeo");
-    const browserOnly = document.getElementById("browserOnly");
+    const autoProxy = document.getElementById("autoProxy");
+    const proxyInput = document.getElementById("proxyInput");
     const channelListEl = document.getElementById("channelList");
     const statusMsg = document.getElementById("statusMsg");
 
-    function extractCountry(tvgId, name) {
-      const m = (tvgId || "").match(/\.([A-Za-z]{2,3})$/);
-      return m ? m[1].toUpperCase() : "OTHER";
+    function saveFavs() {
+      localStorage.setItem(FAV_KEY, JSON.stringify([...favorites]));
     }
 
-    function isBrowserPlayableUrl(url) {
-      return /\.(m3u8|mpd|mp4|webm|ogg)(\?|$)/i.test(url);
+    function extractCountry(tvgId, name) {
+      const m = (tvgId || "").match(/\.([A-Za-z]{2,3})$/);
+      if (m) return m[1].toUpperCase();
+      const tag = (name || "").match(/\(([A-Z]{2})\)/);
+      return tag ? tag[1].toUpperCase() : "OTHER";
     }
 
     function parseM3U(text) {
       const lines = text.split(/\r?\n/);
       const parsed = [];
-      let current = null;
+      let current = null, pendingRef = "", pendingUa = "";
+
       for (const raw of lines) {
         const line = raw.trim();
         if (!line) continue;
-        if (line.startsWith("#EXTINF:")) {
+
+        if (line.startsWith("#EXTVLCOPT:")) {
+          const ref = line.match(/http-referrer=(.+)/i);
+          const ua = line.match(/http-user-agent=(.+)/i);
+          if (ref) pendingRef = ref[1].trim();
+          if (ua) pendingUa = ua[1].trim();
+        } else if (line.startsWith("#EXTINF:")) {
           const tvg = (line.match(/tvg-id="([^"]*)"/i) || [])[1] || "";
-          const name = line.split(",").slice(1).join(",").trim() || "Unknown";
-          current = { name, tvgId: tvg, country: extractCountry(tvg, name), geoBlocked: /geo-blocked/i.test(name), url: "" };
+          const name = line.split(",").slice(1).join(",").trim() || "Unknown Channel";
+          current = {
+            name,
+            tvgId: tvg,
+            country: extractCountry(tvg, name),
+            geoBlocked: /geo-blocked/i.test(name),
+            url: "",
+            ref: pendingRef,
+            ua: pendingUa
+          };
+          pendingRef = "";
+          pendingUa = "";
         } else if (!line.startsWith("#") && current) {
           current.url = line;
-          current.playable = isBrowserPlayableUrl(line);
           parsed.push(current);
           current = null;
         }
@@ -124,12 +287,22 @@
       return parsed;
     }
 
+    function buildProxyUrl(ch) {
+      const base = proxyInput.value.trim();
+      if (!base || /^rtmp:\/\//i.test(ch.url)) return ch.url;
+      const sep = base.includes("?") ? "&" : "?";
+      const q = new URLSearchParams({ url: ch.url });
+      if (ch.ref) q.set("ref", ch.ref);
+      if (ch.ua) q.set("ua", ch.ua);
+      return `${base}${sep}${q.toString()}`;
+    }
+
     function getFilteredChannels() {
       const c = countryFilter.value;
       const q = searchInput.value.trim().toLowerCase();
       return channels.filter(ch => {
         if (skipGeo.checked && ch.geoBlocked) return false;
-        if (browserOnly.checked && !ch.playable) return false;
+        if (favOnly.checked && !favorites.has(ch.url)) return false;
         if (c !== "ALL" && ch.country !== c) return false;
         if (q && !ch.name.toLowerCase().includes(q) && !ch.country.toLowerCase().includes(q)) return false;
         return true;
@@ -137,12 +310,12 @@
     }
 
     function populateCountries() {
-      const baseList = channels.filter(ch => !(skipGeo.checked && ch.geoBlocked));
+      const base = channels.filter(ch => !(skipGeo.checked && ch.geoBlocked));
       const counts = {};
-      baseList.forEach(c => counts[c.country] = (counts[c.country] || 0) + 1);
+      base.forEach(ch => counts[ch.country] = (counts[ch.country] || 0) + 1);
       const codes = Object.keys(counts).sort();
       const prev = countryFilter.value;
-      countryFilter.innerHTML = `<option value="ALL">تمام ممالک (${baseList.length})</option>`;
+      countryFilter.innerHTML = `<option value="ALL">تمام ممالک (${base.length})</option>`;
       codes.forEach(code => {
         const opt = document.createElement("option");
         opt.value = code;
@@ -157,65 +330,154 @@
       const list = getFilteredChannels();
       document.getElementById("channelCount").textContent = `${list.length} چینلز`;
       channelListEl.innerHTML = "";
+
       list.forEach(ch => {
         const div = document.createElement("div");
         div.className = "channel" + (activeChannel === ch ? " active" : "");
-        div.innerHTML = `<div class="channel-title">${esc(ch.name)}</div><div class="channel-meta"><span>${esc(COUNTRY_NAMES[ch.country] || ch.country)}</span><span>${ch.playable ? "• HLS/MPD" : "• Other"}</span></div>`;
-        div.onclick = () => playChannel(ch, div);
+
+        const info = document.createElement("div");
+        info.style.flex = "1";
+        info.innerHTML = `
+          <div class="channel-title">${esc(ch.name)}</div>
+          <div class="channel-meta">
+            <span>${esc(COUNTRY_NAMES[ch.country] || ch.country)}</span>
+            ${ch.geoBlocked ? "<span>• Geo-blocked</span>" : ""}
+            ${ch.ref ? "<span>• Headers</span>" : ""}
+          </div>
+        `;
+        info.onclick = () => playChannel(ch, div, false);
+
+        const fav = document.createElement("button");
+        fav.className = "fav-btn" + (favorites.has(ch.url) ? " active" : "");
+        fav.textContent = favorites.has(ch.url) ? "★" : "☆";
+        fav.title = "پسندیدہ";
+        fav.onclick = (e) => {
+          e.stopPropagation();
+          if (favorites.has(ch.url)) favorites.delete(ch.url);
+          else favorites.add(ch.url);
+          saveFavs();
+          renderChannels();
+        };
+
+        div.appendChild(info);
+        div.appendChild(fav);
         channelListEl.appendChild(div);
       });
     }
 
-    async function playChannel(ch, rowEl) {
-      activeChannel = ch;
-      document.querySelectorAll(".channel").forEach(e => e.classList.remove("active"));
-      if (rowEl) rowEl.classList.add("active");
-      document.getElementById("nowTitle").textContent = ch.name;
-      document.getElementById("nowUrl").textContent = ch.url;
-      document.getElementById("externalLink").href = ch.url;
-      statusMsg.textContent = "لوڈ ہو رہا ہے...";
-
+    async function destroyPlayers() {
       if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
       if (shakaPlayer) { try { await shakaPlayer.unload(); } catch {} }
+    }
+
+    async function tryPlayUrl(ch, targetUrl, usedProxy, allowFallback) {
+      await destroyPlayers();
+      statusMsg.textContent = usedProxy ? "پراکسی کے ذریعے لوڈ ہو رہا ہے..." : "براہِ راست لوڈ ہو رہا ہے...";
+
+      if (/^rtmp:\/\//i.test(ch.url)) {
+        statusMsg.textContent = "یہ RTMP لنک ہے؛ براؤزر میں نہیں چلے گا، VLC میں کھولیں۔";
+        return;
+      }
 
       if (/\.mpd(\?|$)/i.test(ch.url) && window.shaka && shaka.Player.isBrowserSupported()) {
         shakaPlayer = shakaPlayer || new shaka.Player(videoEl);
-        try { await shakaPlayer.load(ch.url); await videoEl.play(); statusMsg.textContent = "چل رہا ہے"; return; }
-        catch { statusMsg.textContent = "یہ DASH لنک براؤزر میں نہیں چل سکا۔"; return; }
+        try {
+          await shakaPlayer.load(targetUrl);
+          await videoEl.play().catch(() => {});
+          statusMsg.textContent = usedProxy ? "چل رہا ہے (Proxy)" : "چل رہا ہے (Direct)";
+          return;
+        } catch {
+          if (!usedProxy && allowFallback && autoProxy.checked) {
+            return tryPlayUrl(ch, buildProxyUrl(ch), true, false);
+          }
+          statusMsg.textContent = "DASH اسٹریم نہیں چل سکی؛ VLC یا نیا ٹیب آزمائیں۔";
+          return;
+        }
       }
 
-      if (window.Hls && Hls.isSupported() && /\.m3u8(\?|$)/i.test(ch.url)) {
+      if (window.Hls && Hls.isSupported() && !/\.(mp4|webm|ogg)(\?|$)/i.test(ch.url)) {
+        let switched = false;
         hlsInstance = new Hls({ enableWorker: true });
-        hlsInstance.loadSource(ch.url);
+        hlsInstance.loadSource(targetUrl);
         hlsInstance.attachMedia(videoEl);
-        hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => { videoEl.play().catch(() => {}); statusMsg.textContent = "چل رہا ہے"; });
-        hlsInstance.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) statusMsg.textContent = "یہ لنک آف لائن یا CORS کی وجہ سے بلاک ہے۔"; });
-      } else {
-        videoEl.src = ch.url;
-        videoEl.play().catch(() => { statusMsg.textContent = "براؤزر اس فارمیٹ کو براہِ راست سپورٹ نہیں کرتا۔"; });
+        hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+          videoEl.play().catch(() => {});
+          statusMsg.textContent = usedProxy ? "چل رہا ہے (Proxy)" : "چل رہا ہے (Direct)";
+        });
+        hlsInstance.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal && !switched && !usedProxy && allowFallback && autoProxy.checked) {
+            switched = true;
+            tryPlayUrl(ch, buildProxyUrl(ch), true, false);
+          } else if (data.fatal) {
+            statusMsg.textContent = "یہ لنک بلاک، Geo-blocked، یا آف لائن ہے۔";
+          }
+        });
+        return;
       }
+
+      videoEl.src = targetUrl;
+      videoEl.onerror = () => {
+        if (!usedProxy && allowFallback && autoProxy.checked) {
+          tryPlayUrl(ch, buildProxyUrl(ch), true, false);
+        } else {
+          statusMsg.textContent = "براؤزر اس لنک کو نہیں چلا سکا؛ VLC میں کھولیں۔";
+        }
+      };
+      videoEl.play().catch(() => {});
     }
 
-    function esc(s) { return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
-    function loadM3UText(t) {
-      channels = parseM3U(t);
+    async function playChannel(ch, rowEl, forceProxy) {
+      activeChannel = ch;
+      document.querySelectorAll(".channel").forEach(e => e.classList.remove("active"));
+      if (rowEl) rowEl.classList.add("active");
+
+      document.getElementById("nowTitle").textContent = ch.name;
+      document.getElementById("nowUrl").textContent = ch.url;
+      document.getElementById("externalLink").href = ch.url;
+      document.getElementById("vlcLink").href = "vlc://" + ch.url;
+
+      const startUrl = forceProxy ? buildProxyUrl(ch) : ch.url;
+      await tryPlayUrl(ch, startUrl, forceProxy, !forceProxy);
+    }
+
+    function esc(s) {
+      return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function loadM3UText(text) {
+      channels = parseM3U(text);
       populateCountries();
       renderChannels();
       const first = getFilteredChannels()[0];
-      if (first) playChannel(first, channelListEl.querySelector(".channel"));
+      if (first) playChannel(first, channelListEl.querySelector(".channel"), false);
     }
 
     countryFilter.onchange = renderChannels;
     searchInput.oninput = renderChannels;
+    favOnly.onchange = renderChannels;
     skipGeo.onchange = () => { populateCountries(); renderChannels(); };
-    browserOnly.onchange = renderChannels;
 
-    document.getElementById("fileInput").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => loadM3UText(r.result); r.readAsText(f); };
+    document.getElementById("retryProxyBtn").onclick = () => {
+      if (activeChannel) playChannel(activeChannel, null, true);
+    };
+    document.getElementById("copyUrlBtn").onclick = () => {
+      if (activeChannel?.url) navigator.clipboard?.writeText(activeChannel.url);
+    };
+    document.getElementById("fileInput").onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => loadM3UText(r.result);
+      r.readAsText(f);
+    };
+
     const modal = document.getElementById("pasteModal");
     document.getElementById("openPasteBtn").onclick = () => modal.classList.add("open");
     document.getElementById("closePasteBtn").onclick = () => modal.classList.remove("open");
-    document.getElementById("applyPasteBtn").onclick = () => { loadM3UText(document.getElementById("m3uTextarea").value); modal.classList.remove("open"); };
-    document.getElementById("copyUrlBtn").onclick = () => { if (activeChannel?.url) navigator.clipboard?.writeText(activeChannel.url); };
+    document.getElementById("applyPasteBtn").onclick = () => {
+      loadM3UText(document.getElementById("m3uTextarea").value);
+      modal.classList.remove("open");
+    };
   </script>
 </body>
 </html>
