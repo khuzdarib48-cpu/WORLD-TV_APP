@@ -6,107 +6,194 @@
 <title>WORLD TV</title>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <style>
-:root{--bg:#f4f5f7;--card:#ffffff;--ink:#111827;--muted:#4b5563;--line:#cbd5e1;--accent:#2e3192;--live:#16a34a;}
+:root{--bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#475569;--line:#cbd5e1;--accent:#1d4ed8;--live:#16a34a;}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
 html,body{width:100%;max-width:100vw;overflow-x:hidden;background:var(--bg);color:var(--ink);}
-.topbar{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.brand{font-weight:900;font-size:19px;letter-spacing:0.5px;color:var(--accent);}
-.meta{font-size:12px;font-weight:800;color:var(--muted);}
-.wrap{max-width:1180px;margin:0 auto;padding:12px;}
-.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
-.search{flex:1;min-width:190px;padding:9px 14px;border:1.5px solid #94a3b8;border-radius:999px;background:var(--card);color:var(--ink);font-size:14px;outline:none;}
-.search:focus{border-color:var(--accent);}
-.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:thin;}
-.pill{flex:0 0 auto;padding:6px 12px;border-radius:999px;border:1.5px solid var(--accent);background:var(--card);color:var(--accent);font-weight:800;font-size:12px;cursor:pointer;}
-.pill.active{background:var(--accent);color:#ffffff;}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px;}
-.ch-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:transform 0.12s ease,border-color 0.12s ease;}
-.ch-card:hover{transform:translateY(-1px);border-color:var(--accent);}
-.thumb{width:100%;height:94px;border-radius:8px;background:#0b1220;overflow:hidden;position:relative;}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block;}
-.badge{position:absolute;bottom:6px;right:6px;color:#ffffff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:999px;background:#475569;}
-.badge.live{background:var(--live);}
-.ch-title{font-size:11px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;background:#0f172a;color:#ffffff;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity 0.2s ease;}
+.topbar{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.brand{font-weight:900;font-size:20px;letter-spacing:0.6px;color:#0f172a;}
+.refresh-btn{border:1.5px solid var(--accent);background:var(--card);color:var(--accent);font-weight:800;font-size:13px;padding:7px 16px;border-radius:999px;cursor:pointer;}
+.nav-tabs{position:sticky;top:54px;z-index:25;background:var(--card);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);}
+.nav-tab{border:0;background:transparent;padding:12px 4px;font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;text-transform:uppercase;}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.wrap{max-width:1180px;margin:0 auto;padding:12px;padding-bottom:240px;}
+.search-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.search-input{flex:1;padding:11px 14px;border:1.5px solid #94a3b8;border-radius:14px;background:var(--card);font-size:15px;color:var(--ink);outline:none;}
+.ch-count{font-size:14px;font-weight:800;color:var(--ink);white-space:nowrap;}
+.event-banner{background:#eef2ff;border:1px solid #c7d2fe;color:#1e3a8a;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.country-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none;}
+.country-chip{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1.5px solid var(--accent);background:var(--card);color:var(--accent);font-weight:800;font-size:13px;cursor:pointer;}
+.country-chip.active{background:var(--accent);color:#ffffff;}
+.chip-code{width:24px;height:24px;border-radius:999px;background:var(--accent);color:#ffffff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+.country-chip.active .chip-code{background:#ffffff;color:var(--accent);}
+.cat-select{width:100%;padding:12px 14px;border:2px solid var(--accent);border-radius:14px;background:var(--card);font-size:15px;font-weight:700;color:var(--ink);margin-bottom:14px;outline:none;}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px;}
+.section-title{font-size:18px;font-weight:900;color:#0f172a;}
+.section-link{border:0;background:transparent;color:var(--accent);font-weight:800;font-size:14px;cursor:pointer;}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.ch-card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:6px;position:relative;}
+.ch-card.fav-active{border-color:var(--accent);}
+.art-box{position:relative;width:100%;aspect-ratio:1/1.08;border-radius:11px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 6px;color:#ffffff;}
+.art-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:4px;}
+.art-code{background:rgba(15,23,42,0.82);color:#ffffff;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;}
+.fav-btn{border:0;background:rgba(15,23,42,0.55);color:#ffffff;font-size:12px;line-height:1;padding:3px 6px;border-radius:999px;cursor:pointer;}
+.fav-btn.on{background:#f59e0b;color:#0f172a;}
+.art-badge-box{background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.32);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:900;letter-spacing:0.6px;}
+.art-meta{width:100%;text-align:center;line-height:1.25;}
+.art-name{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.art-cat{font-size:9px;opacity:0.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.status-pill{align-self:flex-end;font-size:9px;font-weight:900;padding:2px 7px;border-radius:999px;color:#ffffff;background:#334155;}
+.status-pill.live{background:var(--live);}
+.ch-label{font-size:12px;font-weight:800;text-align:center;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.empty-box{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px 16px;text-align:center;color:var(--muted);font-weight:700;}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;background:#0f172a;color:#ffffff;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:opacity 0.2s ease;}
 .toast.show{opacity:1;}
-.float-player{position:fixed;right:12px;bottom:14px;width:min(340px,calc(100vw - 24px));background:#0b1220;color:#ffffff;border:2px solid #475569;border-radius:14px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,0.55);display:none;z-index:60;cursor:grab;touch-action:none;user-select:none;}
+.float-player{position:fixed;right:8px;bottom:10px;width:min(356px,calc(100vw - 16px));background:#090d16;color:#ffffff;border:2px solid #334155;border-radius:14px;overflow:hidden;box-shadow:0 16px 38px rgba(0,0,0,0.55);display:none;z-index:70;cursor:grab;touch-action:none;user-select:none;}
 .float-player.show{display:block;}
-.float-player.dragging{cursor:grabbing;border-color:#60a5fa;}
-.fp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#111827;}
-.fp-title{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.fp-close{border:0;background:#ef4444;color:#ffffff;font-weight:800;font-size:11px;padding:4px 9px;border-radius:6px;cursor:pointer;}
-.fp-body{display:grid;grid-template-columns:16px 1fr 16px;align-items:stretch;background:#0b1220;}
-.fp-side{background:#111827;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;}
-.fp-side::after{content:"";width:4px;height:36px;border-radius:999px;background:#475569;}
-.fp-center{display:flex;flex-direction:column;gap:6px;padding:8px 6px;background:#000000;}
-.fp-stage{position:relative;width:100%;aspect-ratio:16/9;background:#000000;border-radius:6px;overflow:hidden;}
+.float-player.dragging{cursor:grabbing;border-color:#38bdf8;}
+.fp-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#111827;font-size:11px;font-weight:800;}
+.fp-close{border:0;background:#ef4444;color:#ffffff;font-weight:900;font-size:11px;padding:3px 9px;border-radius:6px;cursor:pointer;}
+.fp-shell{display:grid;grid-template-columns:14px 1fr 14px;align-items:stretch;background:#090d16;}
+.fp-edge{background:#111827;cursor:grab;touch-action:none;}
+.fp-stage{position:relative;width:100%;aspect-ratio:16/9;background:#000000;}
 video{width:100%;height:100%;object-fit:contain;display:block;background:#000000;}
-.fp-grip{height:24px;border-radius:999px;background:#1e293b;border:1px solid #475569;color:#e2e8f0;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;}
-.fp-grip:active,.fp-side:active{cursor:grabbing;}
-.fp-foot{padding:5px 10px 8px;font-size:10px;color:#94a3b8;text-align:center;background:#0b1220;cursor:grab;touch-action:none;}
+.fp-handle{padding:5px 10px;font-size:10px;color:#cbd5e1;background:#0f172a;text-align:center;cursor:grab;touch-action:none;}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand">WORLD TV</div>
-  <div id="statusCount" class="meta">710 / 710</div>
+  <button id="refreshBtn" class="refresh-btn" type="button">Refresh</button>
 </header>
+<nav class="nav-tabs" aria-label="Sections">
+  <button class="nav-tab" data-tab="EVENTS" type="button">EVENTS</button>
+  <button class="nav-tab active" data-tab="LIVE TV" type="button">LIVE TV</button>
+  <button class="nav-tab" data-tab="LIVE RADIO" type="button">LIVE RADIO</button>
+  <button class="nav-tab" data-tab="FAVOURITES" type="button">FAVOURITES</button>
+</nav>
 <main id="view" class="wrap"></main>
 <div id="toast" class="toast"></div>
-<section id="floatPlayer" class="float-player" aria-label="Floating Player">
-  <div id="dragHandle" class="fp-head">
-    <div id="fpTitle" class="fp-title">Player</div>
+<section id="floatPlayer" class="float-player" aria-label="Floating Video Player">
+  <div id="fpBar" class="fp-bar">
+    <span id="fpTitle">WORLD TV Player</span>
     <button id="fpClose" class="fp-close" type="button">Close</button>
   </div>
-  <div class="fp-body">
-    <div class="fp-side drag-zone" aria-hidden="true"></div>
-    <div class="fp-center">
-      <div class="fp-stage">
-        <video id="video" controls playsinline></video>
-      </div>
-      <div id="dragGrip" class="fp-grip">⋮⋮ یہاں انگلی رکھ کر گھمائیں ⋮⋮</div>
+  <div class="fp-shell">
+    <div class="fp-edge" aria-hidden="true"></div>
+    <div class="fp-stage">
+      <video id="video" controls playsinline></video>
     </div>
-    <div class="fp-side drag-zone" aria-hidden="true"></div>
+    <div class="fp-edge" aria-hidden="true"></div>
   </div>
-  <div class="fp-foot drag-zone">بیچ، سائیڈ یا ہیڈر پر ہاتھ رکھ کر گھمائیں</div>
+  <div class="fp-handle">سائیڈ، بیچ یا ہیڈر پر ہاتھ رکھ کر پوری اسکرین میں گھمائیں</div>
 </section>
 <script>
-const COUNTRIES_14 = [
-  ['Pakistan','PK'],['India','IN'],['Iran','IR'],['Saudi Arabia','SA'],
-  ['Mexico','MX'],['USA','US'],['UK','UK'],['Qatar','QA'],
-  ['Oman','OM'],['UAE','AE'],['Russia','RU'],['Turkey','TR'],
-  ['Spain','ES'],['Bangladesh','BD']
+const COUNTRIES = [
+  ['Pakistan','PK'],['India','IN'],['Afghanistan','AF'],['Qatar','QA'],
+  ['Oman','OM'],['Iran','IR'],['Saudi Arabia','SA'],['Mexico','MX'],
+  ['USA','US'],['UK','UK'],['UAE','AE'],['Russia','RU'],
+  ['Turkey','TR'],['Spain','ES'],['Bangladesh','BD']
 ];
 const COUNTRY_TARGETS = {
-  Pakistan:100,India:250,Iran:30,'Saudi Arabia':30,
-  Mexico:30,USA:30,UK:30,Qatar:30,
-  Oman:30,UAE:30,Russia:30,Turkey:30,
-  Spain:30,Bangladesh:30
+  Pakistan:100,India:250,Afghanistan:30,Qatar:30,Oman:30,
+  Iran:30,'Saudi Arabia':30,Mexico:30,USA:30,UK:30,
+  UAE:30,Russia:30,Turkey:30,Spain:30,Bangladesh:30
 };
-function buildAllCatalog(){
-  const out=[];
+const PK_REAL_36 = [
+  ['ARY Digital (720p)','Entertainment'],['Discover Pakistan (720p)','Entertainment'],
+  ['A-Plus TV','Entertainment'],['Aaj Entertainment','Entertainment'],
+  ['Bol Entertainment HD','Entertainment'],['BSTV (576p)','Entertainment'],
+  ['PTV News','News'],['Geo News','News'],['ARY News','News'],
+  ['Samaa TV','News'],['Express News','News'],['Dunya News','News'],
+  ['Bol News','News'],['92 News HD','News'],['Hum News','News'],
+  ['Geo Entertainment','Entertainment'],['Hum TV','Entertainment'],['Geo Tez','Entertainment'],
+  ['ARY Zindagi','Entertainment'],['Hum Sitaray','Entertainment'],['Urdu 1','Entertainment'],
+  ['LTN Family','Entertainment'],['TV One Pakistan','Entertainment'],['Play Entertainment','Entertainment'],
+  ['PTV Home','Entertainment'],['PTV Sports','Sports'],['Geo Super','Sports'],
+  ['A Sports HD','Sports'],['Madani Channel','Religious'],['QTV','Religious'],
+  ['Khyber TV','Regional'],['Kashmir Beats','Music'],['Rohi TV','Regional'],
+  ['Sindh TV','Regional'],['GNN','News'],['Dawn News','News']
+];
+const SPECIAL_NAMES = {
+  Afghanistan:[['Tolo TV','Entertainment'],['RTA National','Entertainment'],['Lemar TV','Entertainment']],
+  Qatar:[['Qatar TV','Entertainment']],
+  Oman:[['Oman TV','Entertainment']]
+};
+const GRADIENTS = [
+  'linear-gradient(145deg,#0f766e,#115e59)',
+  'linear-gradient(145deg,#6d28d9,#4c1d95)',
+  'linear-gradient(145deg,#b91c1c,#7f1d1d)',
+  'linear-gradient(145deg,#1d4ed8,#1e3a8a)',
+  'linear-gradient(145deg,#a16207,#713f12)',
+  'linear-gradient(145deg,#be185d,#831843)'
+];
+const EVENTS_FEED_URL = '';
+function makeAbbr(name){
+  const parts=String(name||'TV').replace(/[^A-Za-z0-9 ]/g,' ').trim().split(/\s+/).filter(Boolean);
+  if(parts.length>=2)return (parts[0][0]+parts[1][0]+(parts[2]?parts[2][0]:'')).toUpperCase();
+  return String(name||'TV').replace(/[^A-Za-z0-9]/g,'').slice(0,3).toUpperCase()||'TV';
+}
+function getScheduledEvents(nowMs){
+  const h=new Date(nowMs).getUTCHours();
+  const slots=[
+    {id:'evt-cricket',name:'Live Cricket Match',abbr:'CRK',country:'Pakistan',code:'PK',category:'Cricket',startH:0,endH:24,urls:[]},
+    {id:'evt-football',name:'Football Live Feed',abbr:'FTB',country:'Spain',code:'ES',category:'Football',startH:12,endH:23,urls:[]},
+    {id:'evt-sports-desk',name:'Global Sports Desk',abbr:'SPT',country:'UK',code:'UK',category:'Sports',startH:6,endH:20,urls:[]}
+  ];
+  return slots
+    .filter(s=>h>=s.startH&&h<s.endH)
+    .map(s=>({...s,type:'EVENT',isLiveNow:true}));
+}
+function buildCatalog(externalEvents=[]){
+  const list=[];
   const cats=['News','Entertainment','Sports','Movies'];
   for(const [country,target] of Object.entries(COUNTRY_TARGETS)){
-    const hit=COUNTRIES_14.find(([n])=>n===country);
+    const hit=COUNTRIES.find(([n])=>n===country);
     const code=hit?hit[1]:country.slice(0,2).toUpperCase();
+    const presets=country==='Pakistan'?PK_REAL_36:(SPECIAL_NAMES[country]||[]);
     for(let i=1;i<=target;i++){
-      const cat=cats[(i-1)%cats.length];
-      out.push({
-        id:`${code}-${i}`.toLowerCase(),
-        name:`${code} ${cat} ${i}`,
-        country,
-        code,
-        category:cat,
-        logo:'',
-        urls:[]
+      const p=presets[i-1];
+      const name=p?p[0]:`${code} ${cats[(i-1)%cats.length]} ${i}`;
+      const category=p?p[1]:cats[(i-1)%cats.length];
+      list.push({
+        id:`${code}-${i}`.toLowerCase().replace(/[^a-z0-9-]/g,''),
+        name,abbr:makeAbbr(name),country,code,category,type:'TV',urls:[]
       });
     }
   }
-  return out;
+  const radios=[
+    ['Radio Pakistan FM 101','Pakistan','PK','Radio'],['FM 100 Islamabad','Pakistan','PK','Radio'],
+    ['AIR Vividh Bharati','India','IN','Radio'],['BBC World Service','UK','UK','Radio'],
+    ['TRT World Radio','Turkey','TR','Radio'],['Radio Quran','Saudi Arabia','SA','Radio']
+  ].map(([name,country,code,category],idx)=>({
+    id:`radio-${idx+1}`,name,abbr:makeAbbr(name),country,code,category,type:'RADIO',urls:[]
+  }));
+  const now=Date.now();
+  const autoEvents=externalEvents.length?externalEvents:getScheduledEvents(now);
+  const validEvents=autoEvents.filter(ev=>{
+    const notExpired=!ev.endTime||now<Number(ev.endTime);
+    const notStartedYet=!ev.startTime||now>=Number(ev.startTime);
+    return notExpired&&notStartedYet;
+  }).map((ev,i)=>({
+    id:ev.id||`evt-${i+1}`,
+    name:ev.name||'Live Event',
+    abbr:ev.abbr||makeAbbr(ev.name||'EVT'),
+    country:ev.country||'Global',
+    code:ev.code||'EV',
+    category:ev.category||'Sports',
+    type:'EVENT',
+    isLiveNow:true,
+    urls:Array.isArray(ev.urls)?ev.urls.filter(Boolean):[]
+  }));
+  return [...list,...radios,...validEvents];
 }
-let CHANNELS=buildAllCatalog();
+let CATALOG=buildCatalog();
+let lastEventsSyncText='Auto-schedule active';
+let activeTab='LIVE TV';
 let selectedCountry='ALL';
-let searchText='';
+let selectedCategory='ALL';
+let searchQuery='';
+let expandedCountry=null;
+let favIds=new Set(JSON.parse(localStorage.getItem('wtv_favs')||'[]'));
 let toastTimer=null;
 function showToast(msg){
   const el=document.getElementById('toast');
@@ -116,110 +203,202 @@ function showToast(msg){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>el.classList.remove('show'),2000);
 }
-function channelArtwork(ch){
-  const code=String(ch.code||'TV').replace(/[<>&"]/g,'').slice(0,3);
-  const cat=String(ch.category||'TV').replace(/[<>&"]/g,'').slice(0,14);
-  const title=String(ch.name||'Channel').replace(/[<>&"]/g,'').slice(0,18);
-  const hue=((ch.name||'').split('').reduce((a,c)=>a+c.charCodeAt(0),0))%360;
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="190" viewBox="0 0 320 190">
-    <defs>
-      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="hsl(${hue},70%,18%)"/>
-        <stop offset="100%" stop-color="hsl(${(hue+45)%360},65%,10%)"/>
-      </linearGradient>
-    </defs>
-    <rect width="320" height="190" rx="14" fill="#1e293b"/>
-    <rect x="12" y="12" width="296" height="142" rx="10" fill="url(#g)" stroke="#64748b" stroke-width="2"/>
-    <circle cx="34" cy="32" r="5" fill="#22c55e"/>
-    <text x="50" y="36" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="12" font-weight="800">${code} • ${cat}</text>
-    <text x="160" y="92" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="30" font-weight="900">${code}</text>
-    <text x="160" y="126" text-anchor="middle" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="15" font-weight="700">${title}</text>
-    <rect x="115" y="162" width="90" height="8" rx="4" fill="#475569"/>
-  </svg>`;
-  return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
+async function syncEvents(showNotice=false){
+  if(!EVENTS_FEED_URL){
+    CATALOG=buildCatalog();
+    lastEventsSyncText='Auto time-check active';
+    if(activeTab==='EVENTS')render();
+    if(showNotice)showToast('Events updated');
+    return;
+  }
+  try{
+    const res=await fetch(EVENTS_FEED_URL,{cache:'no-store'});
+    if(!res.ok)throw new Error('Feed error');
+    const data=await res.json();
+    const list=Array.isArray(data)?data:(data.events||[]);
+    CATALOG=buildCatalog(list);
+    lastEventsSyncText='Live feed synced';
+    if(activeTab==='EVENTS')render();
+    if(showNotice)showToast('Live events synced');
+  }catch{
+    CATALOG=buildCatalog();
+    lastEventsSyncText='Fallback schedule active';
+    if(activeTab==='EVENTS')render();
+    if(showNotice)showToast('Feed offline, using schedule');
+  }
 }
-function makeCard(ch){
+function toggleFav(id,e){
+  if(e)e.stopPropagation();
+  if(favIds.has(id)){favIds.delete(id);showToast('Removed from Favourites');}
+  else{favIds.add(id);showToast('Added to Favourites');}
+  localStorage.setItem('wtv_favs',JSON.stringify([...favIds]));
+  render();
+}
+function createCard(ch,idx){
   const card=document.createElement('div');
-  card.className='ch-card';
-  const thumb=document.createElement('div');
-  thumb.className='thumb';
-  const img=document.createElement('img');
-  const art=channelArtwork(ch);
-  img.src=ch.logo||art;
-  img.alt=ch.name;
-  img.loading='lazy';
-  img.onerror=()=>{if(img.src!==art)img.src=art;};
-  const badge=document.createElement('span');
+  const isFav=favIds.has(ch.id);
+  card.className=isFav?'ch-card fav-active':'ch-card';
+  const box=document.createElement('div');
+  box.className='art-box';
+  box.style.background=GRADIENTS[idx%GRADIENTS.length];
+  const top=document.createElement('div');
+  top.className='art-top';
+  const code=document.createElement('span');
+  code.className='art-code';
+  code.textContent=ch.code;
+  const fav=document.createElement('button');
+  fav.type='button';
+  fav.className=isFav?'fav-btn on':'fav-btn';
+  fav.textContent=isFav?'★':'☆';
+  fav.onclick=e=>toggleFav(ch.id,e);
+  top.append(code,fav);
+  const abbr=document.createElement('div');
+  abbr.className='art-badge-box';
+  abbr.textContent=ch.abbr;
+  const meta=document.createElement('div');
+  meta.className='art-meta';
+  const name=document.createElement('div');
+  name.className='art-name';
+  name.textContent=ch.name;
+  const cat=document.createElement('div');
+  cat.className='art-cat';
+  cat.textContent=`${ch.code} • ${ch.category}`;
+  meta.append(name,cat);
+  const status=document.createElement('span');
   const hasLink=Array.isArray(ch.urls)&&ch.urls.length>0;
-  badge.className=hasLink?'badge live':'badge';
-  badge.textContent=hasLink?'LIVE':'NO LINK';
-  thumb.append(img,badge);
-  const title=document.createElement('div');
-  title.className='ch-title';
-  title.textContent=ch.name;
-  card.append(thumb,title);
+  status.className=(hasLink||ch.isLiveNow)?'status-pill live':'status-pill';
+  status.textContent=hasLink?`LIVE (${ch.urls.length})`:(ch.isLiveNow?'AUTO LIVE':'NO LINK');
+  box.append(top,abbr,meta,status);
+  const label=document.createElement('div');
+  label.className='ch-label';
+  label.textContent=ch.name;
+  card.append(box,label);
   card.onclick=()=>playChannelSmart(ch);
   return card;
 }
 function render(){
-  const viewEl=document.getElementById('view');
-  const statusEl=document.getElementById('statusCount');
-  if(!viewEl)return;
-  viewEl.innerHTML='';
-  const q=searchText.trim().toLowerCase();
-  const controls=document.createElement('div');
-  controls.className='controls';
+  const view=document.getElementById('view');
+  if(!view)return;
+  view.innerHTML='';
+  const q=searchQuery.trim().toLowerCase();
+  const base=CATALOG.filter(ch=>{
+    if(activeTab==='LIVE TV')return ch.type==='TV';
+    if(activeTab==='LIVE RADIO')return ch.type==='RADIO';
+    if(activeTab==='EVENTS')return ch.type==='EVENT'&&ch.isLiveNow!==false;
+    return favIds.has(ch.id);
+  });
+  const filtered=base.filter(ch=>{
+    const okCountry=selectedCountry==='ALL'||ch.country===selectedCountry;
+    const okCat=selectedCategory==='ALL'||ch.category===selectedCategory;
+    const okQuery=!q||ch.name.toLowerCase().includes(q)||ch.country.toLowerCase().includes(q)||ch.code.toLowerCase().includes(q);
+    return okCountry&&okCat&&okQuery;
+  });
+  if(activeTab==='EVENTS'){
+    const banner=document.createElement('div');
+    banner.className='event-banner';
+    banner.innerHTML=`<span>صرف ابھی لائیو ایونٹس نظر آ رہے ہیں (${lastEventsSyncText})</span><span>ختم ہوتے ہی خودکار ہٹ جائیں گے</span>`;
+    view.appendChild(banner);
+  }
+  const searchRow=document.createElement('div');
+  searchRow.className='search-row';
   const input=document.createElement('input');
-  input.className='search';
-  input.value=searchText;
-  input.placeholder='چینل یا ملک تلاش کریں...';
-  input.oninput=e=>{searchText=e.target.value;render();};
-  controls.appendChild(input);
-  viewEl.appendChild(controls);
-  const pills=document.createElement('div');
-  pills.className='pills';
-  const allBtn=document.createElement('button');
-  allBtn.type='button';
-  allBtn.className=selectedCountry==='ALL'?'pill active':'pill';
-  allBtn.textContent='ALL';
-  allBtn.onclick=()=>{selectedCountry='ALL';render();};
-  pills.appendChild(allBtn);
-  COUNTRIES_14.forEach(([name,code])=>{
-    const btn=document.createElement('button');
-    btn.type='button';
-    btn.className=selectedCountry===name?'pill active':'pill';
-    btn.textContent=code;
-    btn.onclick=()=>{selectedCountry=selectedCountry===name?'ALL':name;render();};
-    pills.appendChild(btn);
-  });
-  viewEl.appendChild(pills);
-  const filtered=CHANNELS.filter(ch=>{
-    const okC=selectedCountry==='ALL'||ch.country===selectedCountry;
-    const okQ=!q||ch.name.toLowerCase().includes(q)||ch.country.toLowerCase().includes(q);
-    return okC&&okQ;
-  });
-  if(statusEl)statusEl.textContent=`${filtered.length} / ${CHANNELS.length}`;
-  const grid=document.createElement('div');
-  grid.className='grid';
-  filtered.slice(0,240).forEach(ch=>grid.appendChild(makeCard(ch)));
-  viewEl.appendChild(grid);
+  input.className='search-input';
+  input.value=searchQuery;
+  input.placeholder='Search channel or country...';
+  input.oninput=e=>{searchQuery=e.target.value;render();};
+  const count=document.createElement('div');
+  count.className='ch-count';
+  count.textContent=`${filtered.length} ch`;
+  searchRow.append(input,count);
+  view.appendChild(searchRow);
+  if(activeTab==='LIVE TV'){
+    const strip=document.createElement('div');
+    strip.className='country-strip';
+    COUNTRIES.forEach(([country,code])=>{
+      const chip=document.createElement('button');
+      chip.type='button';
+      chip.className=selectedCountry===country?'country-chip active':'country-chip';
+      const badge=document.createElement('span');
+      badge.className='chip-code';
+      badge.textContent=code;
+      const txt=document.createElement('span');
+      txt.textContent=country.toUpperCase();
+      chip.append(badge,txt);
+      chip.onclick=()=>{
+        selectedCountry=selectedCountry===country?'ALL':country;
+        expandedCountry=null;
+        render();
+      };
+      strip.appendChild(chip);
+    });
+    view.appendChild(strip);
+    const select=document.createElement('select');
+    select.className='cat-select';
+    ['ALL','News','Entertainment','Sports','Movies','Religious','Regional'].forEach(cat=>{
+      const opt=document.createElement('option');
+      opt.value=cat;
+      opt.textContent=cat==='ALL'?'All (Category)':cat;
+      if(selectedCategory===cat)opt.selected=true;
+      select.appendChild(opt);
+    });
+    select.onchange=e=>{selectedCategory=e.target.value;render();};
+    view.appendChild(select);
+  }
+  if(!filtered.length){
+    const empty=document.createElement('div');
+    empty.className='empty-box';
+    empty.textContent=activeTab==='EVENTS'?'اس وقت کوئی لائیو ایونٹ نہیں چل رہا۔':'No channels found for this filter.';
+    view.appendChild(empty);
+    return;
+  }
+  if(activeTab==='LIVE TV'&&selectedCountry==='ALL'&&!q&&selectedCategory==='ALL'){
+    const countriesToShow=expandedCountry?[expandedCountry]:COUNTRIES.map(([c])=>c);
+    countriesToShow.forEach(country=>{
+      const items=filtered.filter(ch=>ch.country===country);
+      if(!items.length)return;
+      const head=document.createElement('div');
+      head.className='section-head';
+      const title=document.createElement('div');
+      title.className='section-title';
+      title.textContent=`${country} (${items.length})`;
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='section-link';
+      btn.textContent=expandedCountry===country?'← Back':'See All >';
+      btn.onclick=()=>{expandedCountry=expandedCountry===country?null:country;render();};
+      head.append(title,btn);
+      const grid=document.createElement('div');
+      grid.className='grid-3';
+      const slice=expandedCountry===country?items:items.slice(0,3);
+      slice.forEach((ch,i)=>grid.appendChild(createCard(ch,i)));
+      view.append(head,grid);
+    });
+  }else{
+    const grid=document.createElement('div');
+    grid.className='grid-3';
+    filtered.slice(0,240).forEach((ch,i)=>grid.appendChild(createCard(ch,i)));
+    view.appendChild(grid);
+  }
 }
+document.querySelectorAll('.nav-tab').forEach(tab=>{
+  tab.onclick=()=>{
+    activeTab=tab.dataset.tab;
+    expandedCountry=null;
+    document.querySelectorAll('.nav-tab').forEach(t=>t.classList.toggle('active',t===tab));
+    render();
+  };
+});
+document.getElementById('refreshBtn').onclick=()=>syncEvents(true);
 const floatPlayer=document.getElementById('floatPlayer');
 const fpTitle=document.getElementById('fpTitle');
 const fpClose=document.getElementById('fpClose');
 const video=document.getElementById('video');
-let hls=null,dragging=false,activePointerId=null,sx=0,sy=0,ol=0,ot=0;
-function shouldIgnoreDrag(target){
-  if(!target)return false;
-  if(target===fpClose||target.closest('#fpClose'))return true;
-  if(target===video)return true;
-  return false;
-}
+let hls=null,dragging=false,pointerId=null,sx=0,sy=0,ol=0,ot=0;
 floatPlayer.addEventListener('pointerdown',e=>{
-  if(shouldIgnoreDrag(e.target))return;
+  if(e.target===fpClose||e.target.closest('#fpClose')||e.target===video)return;
   const r=floatPlayer.getBoundingClientRect();
   dragging=true;
-  activePointerId=e.pointerId;
+  pointerId=e.pointerId;
   sx=e.clientX;
   sy=e.clientY;
   ol=r.left;
@@ -232,25 +411,23 @@ floatPlayer.addEventListener('pointerdown',e=>{
   floatPlayer.setPointerCapture(e.pointerId);
 });
 floatPlayer.addEventListener('pointermove',e=>{
-  if(!dragging||e.pointerId!==activePointerId)return;
+  if(!dragging||e.pointerId!==pointerId)return;
   const maxL=Math.max(0,window.innerWidth-floatPlayer.offsetWidth);
   const maxT=Math.max(0,window.innerHeight-floatPlayer.offsetHeight);
-  const nl=Math.min(maxL,Math.max(0,ol+(e.clientX-sx)));
-  const nt=Math.min(maxT,Math.max(0,ot+(e.clientY-sy)));
-  floatPlayer.style.left=`${nl}px`;
-  floatPlayer.style.top=`${nt}px`;
+  floatPlayer.style.left=`${Math.min(maxL,Math.max(0,ol+(e.clientX-sx)))}px`;
+  floatPlayer.style.top=`${Math.min(maxT,Math.max(0,ot+(e.clientY-sy)))}px`;
 });
-function stopDragging(e){
+function stopDrag(e){
   if(!dragging)return;
-  if(e&&activePointerId!==null&&floatPlayer.hasPointerCapture(activePointerId)){
-    floatPlayer.releasePointerCapture(activePointerId);
+  if(e&&pointerId!==null&&floatPlayer.hasPointerCapture(pointerId)){
+    floatPlayer.releasePointerCapture(pointerId);
   }
   dragging=false;
-  activePointerId=null;
+  pointerId=null;
   floatPlayer.classList.remove('dragging');
 }
-floatPlayer.addEventListener('pointerup',stopDragging);
-floatPlayer.addEventListener('pointercancel',stopDragging);
+floatPlayer.addEventListener('pointerup',stopDrag);
+floatPlayer.addEventListener('pointercancel',stopDrag);
 fpClose.addEventListener('click',()=>{
   if(hls){hls.destroy();hls=null;}
   video.pause();
@@ -259,17 +436,17 @@ fpClose.addEventListener('click',()=>{
   floatPlayer.classList.remove('show');
 });
 async function playChannelSmart(ch){
-  const list=(ch.urls||[]).filter(Boolean);
-  if(!list.length){
+  const urls=(ch.urls||[]).filter(Boolean);
+  if(!urls.length){
     showToast(`${ch.name}: NO LINK`);
     return;
   }
   fpTitle.textContent=ch.name;
   floatPlayer.classList.add('show');
-  for(const url of list){
+  for(const url of urls){
     try{
       if(hls){hls.destroy();hls=null;}
-      if(window.Hls&&Hls.isSupported()){
+      if(window.Hls&&Hls.isSupported()&&url.includes('.m3u8')){
         hls=new Hls({enableWorker:false});
         hls.loadSource(url);
         hls.attachMedia(video);
@@ -285,6 +462,7 @@ async function playChannelSmart(ch){
 }
 window.playChannel=playChannelSmart;
 render();
+setInterval(()=>syncEvents(false),30000);
 </script>
 </body>
 </html>
