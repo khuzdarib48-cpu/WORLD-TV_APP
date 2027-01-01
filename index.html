@@ -29,21 +29,27 @@ html,body{width:100%;max-width:100vw;overflow-x:hidden;background:var(--bg);colo
 .ch-title{font-size:11px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;background:#0f172a;color:#ffffff;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity 0.2s ease;}
 .toast.show{opacity:1;}
-.float-player{position:fixed;right:12px;bottom:14px;width:min(340px,calc(100vw - 24px));background:#0b1220;color:#ffffff;border:1.5px solid #475569;border-radius:12px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,0.5);display:none;z-index:60;cursor:grab;touch-action:none;user-select:none;}
+.float-player{position:fixed;right:12px;bottom:14px;width:min(340px,calc(100vw - 24px));background:#0b1220;color:#ffffff;border:2px solid #475569;border-radius:14px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,0.55);display:none;z-index:60;cursor:grab;touch-action:none;user-select:none;}
 .float-player.show{display:block;}
 .float-player.dragging{cursor:grabbing;border-color:#60a5fa;}
 .fp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#111827;}
 .fp-title{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .fp-close{border:0;background:#ef4444;color:#ffffff;font-weight:800;font-size:11px;padding:4px 9px;border-radius:6px;cursor:pointer;}
-.fp-stage{position:relative;width:100%;aspect-ratio:16/9;background:#000000;padding:8px;}
-video{width:100%;height:100%;object-fit:contain;display:block;background:#000000;border-radius:6px;}
-.fp-foot{padding:5px 10px 8px;font-size:10px;color:#94a3b8;text-align:center;background:#0b1220;}
+.fp-body{display:grid;grid-template-columns:16px 1fr 16px;align-items:stretch;background:#0b1220;}
+.fp-side{background:#111827;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;}
+.fp-side::after{content:"";width:4px;height:36px;border-radius:999px;background:#475569;}
+.fp-center{display:flex;flex-direction:column;gap:6px;padding:8px 6px;background:#000000;}
+.fp-stage{position:relative;width:100%;aspect-ratio:16/9;background:#000000;border-radius:6px;overflow:hidden;}
+video{width:100%;height:100%;object-fit:contain;display:block;background:#000000;}
+.fp-grip{height:24px;border-radius:999px;background:#1e293b;border:1px solid #475569;color:#e2e8f0;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;}
+.fp-grip:active,.fp-side:active{cursor:grabbing;}
+.fp-foot{padding:5px 10px 8px;font-size:10px;color:#94a3b8;text-align:center;background:#0b1220;cursor:grab;touch-action:none;}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand">WORLD TV</div>
-  <div id="statusCount" class="meta">830 CHANNELS</div>
+  <div id="statusCount" class="meta">710 / 710</div>
 </header>
 <main id="view" class="wrap"></main>
 <div id="toast" class="toast"></div>
@@ -52,10 +58,17 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000000
     <div id="fpTitle" class="fp-title">Player</div>
     <button id="fpClose" class="fp-close" type="button">Close</button>
   </div>
-  <div id="dragStage" class="fp-stage">
-    <video id="video" controls playsinline></video>
+  <div class="fp-body">
+    <div class="fp-side drag-zone" aria-hidden="true"></div>
+    <div class="fp-center">
+      <div class="fp-stage">
+        <video id="video" controls playsinline></video>
+      </div>
+      <div id="dragGrip" class="fp-grip">⋮⋮ یہاں انگلی رکھ کر گھمائیں ⋮⋮</div>
+    </div>
+    <div class="fp-side drag-zone" aria-hidden="true"></div>
   </div>
-  <div class="fp-foot">بیچ، سائیڈ یا ہیڈر پر ہاتھ رکھ کر گھمائیں</div>
+  <div class="fp-foot drag-zone">بیچ، سائیڈ یا ہیڈر پر ہاتھ رکھ کر گھمائیں</div>
 </section>
 <script>
 const COUNTRIES_14 = [
@@ -65,12 +78,12 @@ const COUNTRIES_14 = [
   ['Spain','ES'],['Bangladesh','BD']
 ];
 const COUNTRY_TARGETS = {
-  Pakistan:100,India:250,Iran:40,'Saudi Arabia':40,
-  Mexico:40,USA:40,UK:40,Qatar:40,
-  Oman:40,UAE:40,Russia:40,Turkey:40,
-  Spain:40,Bangladesh:40
+  Pakistan:100,India:250,Iran:30,'Saudi Arabia':30,
+  Mexico:30,USA:30,UK:30,Qatar:30,
+  Oman:30,UAE:30,Russia:30,Turkey:30,
+  Spain:30,Bangladesh:30
 };
-function buildAll830Catalog(){
+function buildAllCatalog(){
   const out=[];
   const cats=['News','Entertainment','Sports','Movies'];
   for(const [country,target] of Object.entries(COUNTRY_TARGETS)){
@@ -91,7 +104,7 @@ function buildAll830Catalog(){
   }
   return out;
 }
-let CHANNELS=buildAll830Catalog();
+let CHANNELS=buildAllCatalog();
 let selectedCountry='ALL';
 let searchText='';
 let toastTimer=null;
