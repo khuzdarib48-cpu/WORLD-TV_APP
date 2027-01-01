@@ -215,7 +215,7 @@
     <div id="notifList">
       <div class="notif-card">
         <div class="notif-tag">WORLD TV</div>
-        <div class="notif-title">Star Sports, Sports &amp; Zee Cinema pack included</div>
+        <div class="notif-title">Star Sports, SonyLIV, Star Gold &amp; Zee Cinema included</div>
       </div>
     </div>
   </aside>
@@ -337,6 +337,14 @@
         { name: "Sony Sports Ten 3", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
         { name: "Sony Sports Ten 5", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
         { name: "DD Sports", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "SonyLIV", category: "Entertainment", links: [{ label: "LINK 1", url: "" }] },
+        { name: "SonyLIV Sports", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Star Gold", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Star Gold HD", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Star Gold 2", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Star Gold Select", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Star Gold Romance", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Star Utsav Movies", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
         { name: "Zee Cinema", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
         { name: "Zee Cinema HD", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
         { name: "Zee Cinema Bollywood", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
@@ -357,8 +365,8 @@
       ]
     };
 
-    const FAV_KEY = "world_tv_favs_v24";
-    const CH_CACHE_KEY = "world_tv_channels_by_country_v24";
+    const FAV_KEY = "world_tv_favs_v25";
+    const CH_CACHE_KEY = "world_tv_channels_by_country_v25";
 
     let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
     let channelsByCountry = {};
@@ -391,12 +399,12 @@
     function inferCategory(name, group, url) {
       const t = `${name} ${group} ${url}`.toLowerCase();
       if (/radio|fm|am\b/.test(t)) return "Radio";
-      if (/sport|cricket|football|soccer|ten|bein|willow|eurosport|btn|a sports|ptv sports|star sports|khel/.test(t)) return "Sports";
+      if (/sport|cricket|football|soccer|ten|bein|willow|eurosport|btn|a sports|ptv sports|star sports|khel|sonyliv sports/.test(t)) return "Sports";
       if (/music|mtv|9xm|jalwa/.test(t)) return "Music";
       if (/news|geo|ary|samaa|bbc|cnn|aaj tak/.test(t)) return "News";
       if (/kids|cartoon|nick|disney/.test(t)) return "Kids";
-      if (/movie|cinema|film|zee cinema|zee classic|zee action|zee talkies/.test(t)) return "Movies";
-      if (/drama|tv|entertainment/.test(t)) return "Entertainment";
+      if (/movie|cinema|film|star gold|zee cinema|zee classic|zee action|zee talkies/.test(t)) return "Movies";
+      if (/drama|tv|entertainment|sonyliv/.test(t)) return "Entertainment";
       return "General";
     }
 
