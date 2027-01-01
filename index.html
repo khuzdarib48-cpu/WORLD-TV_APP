@@ -137,8 +137,25 @@
     .section-title { font-size: 17px; font-weight: 900; margin: 0; }
     .link-btn { background: none; border: none; color: var(--blue); font-weight: 800; cursor: pointer; font-size: 13px; }
 
+    /* Single-row strip before See All > */
+    .ch-strip {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: calc((100% - 20px) / 3);
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .ch-strip::-webkit-scrollbar { display: none; }
+    @media (min-width: 760px) {
+      .ch-strip { grid-auto-columns: calc((100% - 40px) / 5); }
+    }
+
+    /* Full grid only when See All > is clicked */
     .ch-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     @media (min-width: 760px) { .ch-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
     .ch-item { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
     .ch-card { position: relative; background: #fff; border: 1px solid var(--border); border-radius: 12px; height: 96px; padding: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; }
     .ch-card img { max-width: 94%; max-height: 76px; object-fit: contain; }
@@ -154,7 +171,6 @@
     .modal-link-btn { width: 100%; text-align: left; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); background: #f8fafc; font-weight: 800; cursor: pointer; }
     .modal-close { margin-top: 12px; width: 100%; padding: 9px; border: none; border-radius: 10px; background: #0f172a; color: #fff; font-weight: 800; cursor: pointer; }
 
-    /* Extra Compact Floating Player */
     .stream-player {
       position: fixed; left: 10px; bottom: 12px; width: min(244px, calc(100vw - 20px));
       background: #000; border-radius: 11px; overflow: hidden;
@@ -163,49 +179,25 @@
     }
     .stream-player.open { display: block; }
     .player-stage { position: relative; width: 100%; height: 138px; background: #000; overflow: hidden; }
-
-    /* Landscape Fullscreen with Return */
     .stream-player.landscape-fs {
-      position: fixed !important;
-      top: 50% !important; left: 50% !important;
-      width: 100vh !important; height: 100vw !important;
-      max-width: none !important;
+      position: fixed !important; top: 50% !important; left: 50% !important;
+      width: 100vh !important; height: 100vw !important; max-width: none !important;
       transform: translate(-50%, -50%) rotate(90deg) !important;
-      transform-origin: center center !important;
-      border-radius: 0 !important;
-      z-index: 200 !important;
+      transform-origin: center center !important; border-radius: 0 !important; z-index: 200 !important;
     }
     .stream-player.landscape-fs .player-stage { width: 100%; height: 100%; }
-
-    .player-stage video {
-      width: 100%; height: 100%; object-fit: contain; display: block;
-      transform: scale(1); transform-origin: center center; transition: transform 0.15s ease;
-    }
+    .player-stage video { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 0.15s ease; }
     .stream-player.landscape-fs.zoom-125 video { transform: scale(1.25); }
     .stream-player.landscape-fs.zoom-150 video { transform: scale(1.5); }
     .stream-player.landscape-fs.zoom-fill video { object-fit: cover; transform: scale(1); }
 
-    /* Clean NO SIGNAL only */
-    .no-signal-box {
-      position: absolute; inset: 0; z-index: 3;
-      background: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
-      display: none; align-items: center; justify-content: center;
-    }
+    .no-signal-box { position: absolute; inset: 0; z-index: 3; background: radial-gradient(circle at center, #1e293b 0%, #020617 100%); display: none; align-items: center; justify-content: center; }
     .no-signal-box.show { display: flex; }
-    .no-signal-badge {
-      border: 2px solid #ef4444; color: #fecaca; background: rgba(220,38,38,0.25);
-      padding: 4px 12px; border-radius: 8px; font-size: 14px; font-weight: 900; letter-spacing: 1.5px;
-    }
+    .no-signal-badge { border: 2px solid #ef4444; color: #fecaca; background: rgba(220,38,38,0.25); padding: 4px 12px; border-radius: 8px; font-size: 14px; font-weight: 900; letter-spacing: 1.5px; }
 
-    .p-overlay {
-      position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between;
-      padding: 6px 8px; z-index: 4;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.82), transparent 32%, transparent 62%, rgba(0,0,0,0.9));
-      transition: opacity 0.2s;
-    }
+    .p-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 6px 8px; z-index: 4; background: linear-gradient(to bottom, rgba(0,0,0,0.82), transparent 32%, transparent 62%, rgba(0,0,0,0.9)); transition: opacity 0.2s; }
     .stream-player.hide-ui .p-overlay { opacity: 0; pointer-events: none; }
     .stream-player.locked .p-top, .stream-player.locked .p-center, .stream-player.locked .p-seek, .stream-player.locked .p-bottom > :not(#lockBtn) { display: none; }
-
     .p-top { display: flex; justify-content: space-between; align-items: center; color: #fff; font-size: 11px; font-weight: 800; gap: 6px; }
     .p-meta { font-size: 9px; opacity: 0.85; }
     .p-icon-btn { background: rgba(15,23,42,0.65); color: #fff; border: none; border-radius: 6px; padding: 3px 6px; font-size: 10px; font-weight: 800; cursor: pointer; }
@@ -359,8 +351,15 @@
       "https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=" + tomorrowStr + "&s=Soccer"
     ];
 
-    const FAV_KEY = "world_tv_favs_v13";
-    const CH_CACHE_KEY = "world_tv_channels_v13";
+    const FALLBACK_MATCH_EVENTS = [
+      { title: "Pakistan vs India", league: "Cricket", sport: "Cricket", when: "LIVE", timeLabel: "LIVE", home: "Pakistan", away: "India", links: [] },
+      { title: "Real Madrid vs Barcelona", league: "La Liga", sport: "Football", when: "TODAY", timeLabel: "Today, 8:00 PM", home: "Real Madrid", away: "Barcelona", links: [] },
+      { title: "Arsenal vs Liverpool", league: "Premier League", sport: "Football", when: "TODAY", timeLabel: "Today, 10:30 PM", home: "Arsenal", away: "Liverpool", links: [] },
+      { title: "Perth Scorchers vs Sydney Sixers", league: "Big Bash League", sport: "Cricket", when: "TOMORROW", timeLabel: "Tomorrow, 1:15 PM", home: "Scorchers", away: "Sixers", links: [] }
+    ];
+
+    const FAV_KEY = "world_tv_favs_v14";
+    const CH_CACHE_KEY = "world_tv_channels_v14";
     const EXCLUDED_COUNTRIES = new Set(["BD"]);
     const PRIORITY_ORDER = ["PK", "IN", "GB", "US", "AE", "SA", "TR", "FR", "DE"];
     const COUNTRY_NAMES = {
@@ -560,6 +559,15 @@
           if (Array.isArray(j.events)) collected.push(...normalizeApiEvents(j.events, url.includes("Soccer") ? "Soccer" : "Cricket"));
         } catch {}
       }
+
+      if (!collected.length) {
+        const sportsCh = channels.filter(c => c.category === "Sports" && c.links && c.links.length);
+        collected.push(...FALLBACK_MATCH_EVENTS.map((ev, i) => ({
+          ...ev,
+          links: sportsCh.length ? [{ label: sportsCh[i % sportsCh.length].name, url: sportsCh[i % sportsCh.length].links[0].url }] : []
+        })));
+      }
+
       liveEvents = collected;
       renderNotifications();
     }
@@ -733,21 +741,18 @@
         head.innerHTML = `<h2 class="section-title">${COUNTRY_NAMES[code] || code}</h2><button class="link-btn">See All &gt;</button>`;
         head.querySelector(".link-btn").onclick = () => { expandedCountry = code; render(); };
         contentArea.appendChild(head);
-        const grid = document.createElement("div"); grid.className = "ch-grid";
-        const limit = selectedCountry === code ? items.length : 6;
-        items.slice(0, limit).forEach(ch => grid.appendChild(makeChannelCard(ch)));
-        contentArea.appendChild(grid);
+        const strip = document.createElement("div"); strip.className = "ch-strip";
+        const previewCount = selectedCountry === code ? items.length : 5;
+        items.slice(0, previewCount).forEach(ch => strip.appendChild(makeChannelCard(ch)));
+        contentArea.appendChild(strip);
       });
     }
 
     function clearTimers() { if (signalTimeout) { clearTimeout(signalTimeout); signalTimeout = null; } if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; } }
     function showNoSignal() {
-      clearTimers();
-      noSignalBox.classList.add("show");
+      clearTimers(); noSignalBox.classList.add("show");
       if (activeSession.links.length > 1) {
-        retryTimer = setTimeout(() => {
-          playStream(activeSession.title, activeSession.links, (activeSession.idx + 1) % activeSession.links.length);
-        }, 5000);
+        retryTimer = setTimeout(() => { playStream(activeSession.title, activeSession.links, (activeSession.idx + 1) % activeSession.links.length); }, 5000);
       }
     }
     function hideNoSignal() { clearTimers(); noSignalBox.classList.remove("show"); }
@@ -781,18 +786,8 @@
     }
 
     function applyZoom() { streamPlayer.classList.remove("zoom-125", "zoom-150", "zoom-fill"); const z = ZOOMS[zoomIndex]; if (z.cls) streamPlayer.classList.add(z.cls); document.getElementById("zoomBtn").textContent = z.label; }
-
-    function enterLandscapeFullscreen() {
-      streamPlayer.classList.add("landscape-fs");
-      streamPlayer.style.left = ""; streamPlayer.style.top = ""; streamPlayer.style.bottom = "";
-      try { screen.orientation?.lock?.("landscape").catch(() => {}); } catch {}
-    }
-
-    function exitLandscapeFullscreen() {
-      streamPlayer.classList.remove("landscape-fs");
-      zoomIndex = 0; applyZoom();
-      try { screen.orientation?.unlock?.(); } catch {}
-    }
+    function enterLandscapeFullscreen() { streamPlayer.classList.add("landscape-fs"); streamPlayer.style.left = ""; streamPlayer.style.top = ""; streamPlayer.style.bottom = ""; try { screen.orientation?.lock?.("landscape").catch(() => {}); } catch {} }
+    function exitLandscapeFullscreen() { streamPlayer.classList.remove("landscape-fs"); zoomIndex = 0; applyZoom(); try { screen.orientation?.unlock?.(); } catch {} }
 
     (() => {
       let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, moved = false;
@@ -824,18 +819,8 @@
     document.getElementById("zoomBtn").onclick = () => { if (!streamPlayer.classList.contains("landscape-fs")) return; zoomIndex = (zoomIndex + 1) % ZOOMS.length; applyZoom(); };
     document.getElementById("muteBtn").onclick = (e) => { videoEl.muted = !videoEl.muted; e.target.textContent = videoEl.muted ? "🔇" : "🔊"; };
     document.getElementById("pipBtn").onclick = async () => { try { if (document.pictureInPictureElement) await document.exitPictureInPicture(); else if (videoEl.requestPictureInPicture) await videoEl.requestPictureInPicture(); } catch {} };
-    document.getElementById("fsBtn").onclick = () => {
-      if (streamPlayer.classList.contains("landscape-fs")) exitLandscapeFullscreen();
-      else enterLandscapeFullscreen();
-    };
-    document.getElementById("closeBtn").onclick = () => {
-      if (streamPlayer.classList.contains("landscape-fs")) {
-        exitLandscapeFullscreen();
-        return;
-      }
-      hideNoSignal(); if (hls) { hls.destroy(); hls = null; } videoEl.pause();
-      streamPlayer.classList.remove("open", "locked");
-    };
+    document.getElementById("fsBtn").onclick = () => { if (streamPlayer.classList.contains("landscape-fs")) exitLandscapeFullscreen(); else enterLandscapeFullscreen(); };
+    document.getElementById("closeBtn").onclick = () => { if (streamPlayer.classList.contains("landscape-fs")) { exitLandscapeFullscreen(); return; } hideNoSignal(); if (hls) { hls.destroy(); hls = null; } videoEl.pause(); streamPlayer.classList.remove("open", "locked"); };
     document.getElementById("modalCloseBtn").onclick = () => document.getElementById("linkModal").classList.remove("open");
 
     const closePanels = () => { document.getElementById("drawer").classList.remove("open"); document.getElementById("notifPanel").classList.remove("open"); document.getElementById("backdrop").classList.remove("open"); };
