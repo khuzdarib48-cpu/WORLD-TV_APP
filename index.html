@@ -192,7 +192,7 @@
   <aside class="drawer" id="drawer">
     <div class="drawer-head">
       <div class="drawer-title">WORLD TV</div>
-      <div class="drawer-sub">14 Separate Country Playlists • Strict Lock</div>
+      <div class="drawer-sub">Local M3U + Auto Country Fallback</div>
     </div>
     <button class="drawer-item" id="netStreamBtn">📡 Network Stream</button>
     <button class="drawer-item" id="reloadPlaylistsBtn">📂 Reload Country Playlists</button>
@@ -209,7 +209,7 @@
     <div id="notifList">
       <div class="notif-card">
         <div class="notif-tag">WORLD TV</div>
-        <div class="notif-title">Each country See All shows only its own channels</div>
+        <div class="notif-title">Each country has its own page (?c=PK, IN, QA, IQ, MX...)</div>
       </div>
     </div>
   </aside>
@@ -296,35 +296,13 @@
   </div>
 
   <script>
-    const COUNTRY_PLAYLISTS = {
-      PK: "./playlists/PK.m3u",
-      IN: "./playlists/IN.m3u",
-      GB: "./playlists/GB.m3u",
-      US: "./playlists/US.m3u",
-      AE: "./playlists/AE.m3u",
-      SA: "./playlists/SA.m3u",
-      TR: "./playlists/TR.m3u",
-      FR: "./playlists/FR.m3u",
-      DE: "./playlists/DE.m3u",
-      QA: "./playlists/QA.m3u",
-      CA: "./playlists/CA.m3u",
-      AU: "./playlists/AU.m3u",
-      CN: "./playlists/CN.m3u",
-      EG: "./playlists/EG.m3u"
-    };
-
-    const LOGOS_API = "https://iptv-org.github.io/api/logos.json";
-    const CHANNELS_API = "https://iptv-org.github.io/api/channels.json";
-
-    const FAV_KEY = "world_tv_favs_v20";
-    const CH_CACHE_KEY = "world_tv_channels_by_country_v20";
+    const COUNTRY_CODES = ["PK", "IN", "GB", "US", "AE", "SA", "QA", "IQ", "MX", "TR", "FR", "DE", "CA", "AU", "CN", "EG"];
     const EXCLUDED_COUNTRIES = new Set(["BD"]);
-    const PRIORITY_ORDER = ["PK", "IN", "GB", "US", "AE", "SA", "TR", "FR", "DE", "QA", "CA", "AU", "CN", "EG"];
     const COUNTRY_NAMES = {
       PK: "Pakistan", IN: "India", GB: "UK", US: "USA",
-      AE: "UAE", SA: "Saudi Arabia", TR: "Turkey", FR: "France",
-      DE: "Germany", QA: "Qatar", CA: "Canada", AU: "Australia",
-      CN: "China", EG: "Egypt"
+      AE: "UAE", SA: "Saudi Arabia", QA: "Qatar", IQ: "Iraq",
+      MX: "Mexico", TR: "Turkey", FR: "France", DE: "Germany",
+      CA: "Canada", AU: "Australia", CN: "China", EG: "Egypt"
     };
     const EXPLORE_CATS = [
       { key: "ALL", label: "All", icon: "📺" },
@@ -336,15 +314,25 @@
       { key: "Kids", label: "Kids", icon: "🧸" }
     ];
 
+    const LOGOS_API = "https://iptv-org.github.io/api/logos.json";
+    const CHANNELS_API = "https://iptv-org.github.io/api/channels.json";
+
+    const FAV_KEY = "world_tv_favs_v22";
+    const CH_CACHE_KEY = "world_tv_channels_by_country_v22";
+
     let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
     let channelsByCountry = {};
     let logoByChannelId = new Map();
     let channelIdByName = new Map();
     let currentTab = "LIVE";
-    let selectedCountry = "ALL";
-    let expandedCountry = null;
-    let preferHD = true;
 
+    const urlCountry = new URLSearchParams(location.search).get("c");
+    let selectedCountry = "ALL";
+    let expandedCountry = (urlCountry && COUNTRY_CODES.includes(urlCountry.toUpperCase()) && !EXCLUDED_COUNTRIES.has(urlCountry.toUpperCase()))
+      ? urlCountry.toUpperCase()
+      : null;
+
+    let preferHD = true;
     let zoomScale = 1, panX = 0, panY = 0, zoomHideTimer = null;
     let uiHideTimer = null;
     let hls = null, shakaPlayer = null, signalTimeout = null, retryTimer = null;
@@ -428,8 +416,39 @@
       return [...map.values()].map(ch => ({ ...ch, country: countryCode }));
     }
 
+    async function fetchCountryText(code) {
+      const candidates = [
+        `./playlists/${code}.m3u`,
+        `./playlists/${code.toLowerCase()}.m3u`,
+        `./${code}.m3u`,
+        `./${code.toLowerCase()}.m3u`,
+        `https://iptv-org.github.io/iptv/countries/${code.toLowerCase()}.m3u`
+      ];
+      for (const src of candidates) {
+        try {
+          const sep = src.includes("?") ? "&" : "?";
+          const r = await fetch(`${src}${sep}t=${Date.now()}`);
+          if (!r.ok) continue;
+          const txt = await r.text();
+          if (txt.includes("#EXTINF")) return txt;
+        } catch {}
+      }
+      return "";
+    }
+
+    function setCountryPage(code) {
+      expandedCountry = code;
+      selectedCountry = code || "ALL";
+      const url = new URL(location.href);
+      if (code) url.searchParams.set("c", code);
+      else url.searchParams.delete("c");
+      history.replaceState(null, "", url.toString());
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     function getOrderedCountryCodes() {
-      return PRIORITY_ORDER.filter(code => !EXCLUDED_COUNTRIES.has(code) && Array.isArray(channelsByCountry[code]) && channelsByCountry[code].length > 0);
+      return COUNTRY_CODES.filter(code => !EXCLUDED_COUNTRIES.has(code) && Array.isArray(channelsByCountry[code]) && channelsByCountry[code].length > 0);
     }
 
     function renderExploreCats() {
@@ -451,9 +470,8 @@
         const btn = document.createElement("button"); btn.className = "chip " + (active ? "active" : "");
         btn.innerHTML = `<span class="chip-code">${code}</span>${(COUNTRY_NAMES[code] || code).toUpperCase()}`;
         btn.onclick = () => {
-          expandedCountry = null;
-          selectedCountry = selectedCountry === code ? "ALL" : code;
-          render();
+          if (expandedCountry === code) setCountryPage(null);
+          else setCountryPage(code);
         };
         el.appendChild(btn);
       });
@@ -505,8 +523,8 @@
         const sub = filterCountryList(expandedCountry);
         document.getElementById("totalCount").textContent = `${sub.length} ch`;
         const head = document.createElement("div"); head.className = "section-head";
-        head.innerHTML = `<h2 class="section-title">${COUNTRY_NAMES[expandedCountry] || expandedCountry} (${sub.length})</h2><button class="link-btn" id="backAllBtn">All Countries</button>`;
-        head.querySelector("#backAllBtn").onclick = () => { expandedCountry = null; selectedCountry = "ALL"; render(); };
+        head.innerHTML = `<h2 class="section-title">${COUNTRY_NAMES[expandedCountry] || expandedCountry} Page (${sub.length})</h2><button class="link-btn" id="backAllBtn">All Countries</button>`;
+        head.querySelector("#backAllBtn").onclick = () => setCountryPage(null);
         contentArea.appendChild(head);
         const grid = document.createElement("div"); grid.className = "ch-grid";
         sub.forEach(ch => grid.appendChild(makeChannelCard(ch, expandedCountry)));
@@ -523,7 +541,7 @@
         totalShown += items.length;
         const head = document.createElement("div"); head.className = "section-head";
         head.innerHTML = `<h2 class="section-title">${COUNTRY_NAMES[code] || code} (${items.length})</h2><button class="link-btn">See All &gt;</button>`;
-        head.querySelector(".link-btn").onclick = () => { expandedCountry = code; render(); };
+        head.querySelector(".link-btn").onclick = () => setCountryPage(code);
         contentArea.appendChild(head);
         const strip = document.createElement("div"); strip.className = "ch-strip";
         items.slice(0, selectedCountry === code ? items.length : 5).forEach(ch => strip.appendChild(makeChannelCard(ch, code)));
@@ -532,7 +550,7 @@
 
       document.getElementById("totalCount").textContent = `${totalShown} ch`;
       if (!totalShown) {
-        contentArea.innerHTML = `<div style="padding:28px;text-align:center;color:#64748b;font-weight:700;">No channels found in country playlists.</div>`;
+        contentArea.innerHTML = `<div style="padding:28px;text-align:center;color:#64748b;font-weight:700;">Loading country channels... Tap Refresh if needed.</div>`;
       }
     }
 
@@ -694,8 +712,8 @@
     document.getElementById("closeDrawerBtn").onclick = closePanels; document.getElementById("closeNotifBtn").onclick = closePanels; document.getElementById("backdrop").onclick = closePanels;
 
     document.getElementById("netStreamBtn").onclick = () => { closePanels(); const u = prompt("Enter stream URL:"); if (u && u.trim()) playStream("Network Stream", [{ label: "CUSTOM", url: u.trim() }], 0); };
-    document.getElementById("reloadPlaylistsBtn").onclick = async () => { closePanels(); await loadChannels(true); render(); };
-    document.getElementById("clearCacheBtn").onclick = async () => { closePanels(); localStorage.removeItem(CH_CACHE_KEY); await loadChannels(true); render(); };
+    document.getElementById("reloadPlaylistsBtn").onclick = async () => { closePanels(); await loadChannels(true); };
+    document.getElementById("clearCacheBtn").onclick = async () => { closePanels(); localStorage.removeItem(CH_CACHE_KEY); await loadChannels(true); };
     document.getElementById("shareAppBtn").onclick = () => { closePanels(); if (navigator.share) navigator.share({ title: "WORLD TV", url: location.href }).catch(() => {}); };
 
     async function loadChannels(force = false) {
@@ -715,16 +733,12 @@
       const mapByCountry = {};
 
       await Promise.all(
-        Object.entries(COUNTRY_PLAYLISTS).map(async ([code, src]) => {
+        COUNTRY_CODES.map(async (code) => {
           if (EXCLUDED_COUNTRIES.has(code)) return;
-          try {
-            const r = await fetch(`${src}?t=${Date.now()}`);
-            if (!r.ok) return;
-            const txt = await r.text();
-            if (txt.includes("#EXTINF")) {
-              mapByCountry[code] = parseCountryM3U(txt, code);
-            }
-          } catch {}
+          const txt = await fetchCountryText(code);
+          if (txt) {
+            mapByCountry[code] = parseCountryM3U(txt, code);
+          }
         })
       );
 
@@ -733,9 +747,17 @@
       render();
     }
 
-    document.querySelectorAll(".tab").forEach(btn => { btn.onclick = () => { document.querySelectorAll(".tab").forEach(b => b.classList.remove("active")); btn.classList.add("active"); currentTab = btn.dataset.tab; expandedCountry = null; render(); }; });
-    document.getElementById("searchInput").oninput = render; document.getElementById("categorySelect").onchange = render;
-    document.getElementById("refreshBtn").onclick = async () => { await loadChannels(true); render(); };
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        setCountryPage(null);
+      };
+    });
+    document.getElementById("searchInput").oninput = render;
+    document.getElementById("categorySelect").onchange = render;
+    document.getElementById("refreshBtn").onclick = () => loadChannels(true);
 
     (async () => { await loadChannels(false); render(); })();
   </script>
