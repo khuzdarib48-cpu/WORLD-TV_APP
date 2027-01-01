@@ -215,7 +215,7 @@
     <div id="notifList">
       <div class="notif-card">
         <div class="notif-tag">WORLD TV</div>
-        <div class="notif-title">Each country has its own page (?c=PK, IN, QA, IQ, MX...)</div>
+        <div class="notif-title">Star Sports, Sports &amp; Zee Cinema pack included</div>
       </div>
     </div>
   </aside>
@@ -320,8 +320,45 @@
       { key: "Kids", label: "Kids", icon: "🧸" }
     ];
 
-    const FAV_KEY = "world_tv_favs_v23";
-    const CH_CACHE_KEY = "world_tv_channels_by_country_v23";
+    const EXTRA_CHANNELS_BY_COUNTRY = {
+      IN: [
+        { name: "Star Sports 1", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Star Sports 1 Hindi", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Star Sports 1 Tamil", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Star Sports 1 Telugu", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Star Sports 2", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Star Sports 2 Hindi", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Star Sports 3", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Star Sports Select 1", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Star Sports Select 2", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Star Sports Khel", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Sony Sports Ten 1", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Sony Sports Ten 2", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Sony Sports Ten 3", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Sony Sports Ten 5", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "DD Sports", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Zee Cinema", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Zee Cinema HD", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Zee Cinema Bollywood", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Zee Cinema Flix", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Zee Classic", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Zee Anmol Cinema", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Zee Action", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Zee Talkies", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Zee Cinemalu", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Zee Thirai", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Zee Biskope", category: "Movies", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Zee Picture", category: "Movies", links: [{ label: "LINK 1", url: "" }] }
+      ],
+      PK: [
+        { name: "PTV Sports", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "A Sports", category: "Sports", links: [{ label: "LINK 1", url: "" }] },
+        { name: "Geo Super", category: "Sports", links: [{ label: "LINK 1", url: "" }] }
+      ]
+    };
+
+    const FAV_KEY = "world_tv_favs_v24";
+    const CH_CACHE_KEY = "world_tv_channels_by_country_v24";
 
     let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
     let channelsByCountry = {};
@@ -354,13 +391,36 @@
     function inferCategory(name, group, url) {
       const t = `${name} ${group} ${url}`.toLowerCase();
       if (/radio|fm|am\b/.test(t)) return "Radio";
-      if (/sport|cricket|football|soccer|ten|bein|willow|eurosport|btn|a sports|ptv sports/.test(t)) return "Sports";
+      if (/sport|cricket|football|soccer|ten|bein|willow|eurosport|btn|a sports|ptv sports|star sports|khel/.test(t)) return "Sports";
       if (/music|mtv|9xm|jalwa/.test(t)) return "Music";
       if (/news|geo|ary|samaa|bbc|cnn|aaj tak/.test(t)) return "News";
       if (/kids|cartoon|nick|disney/.test(t)) return "Kids";
-      if (/movie|cinema|film/.test(t)) return "Movies";
+      if (/movie|cinema|film|zee cinema|zee classic|zee action|zee talkies/.test(t)) return "Movies";
       if (/drama|tv|entertainment/.test(t)) return "Entertainment";
       return "General";
+    }
+
+    function mergeExtraChannels(mapByCountry) {
+      for (const [code, extras] of Object.entries(EXTRA_CHANNELS_BY_COUNTRY)) {
+        if (EXCLUDED_COUNTRIES.has(code)) continue;
+        const list = Array.isArray(mapByCountry[code]) ? mapByCountry[code] : [];
+        const existingNames = new Set(list.map(c => String(c.name || "").toLowerCase()));
+        for (const ex of extras) {
+          if (!existingNames.has(ex.name.toLowerCase())) {
+            list.push({
+              name: ex.name,
+              country: code,
+              tvgId: "",
+              logo: "",
+              category: ex.category,
+              links: ex.links || []
+            });
+            existingNames.add(ex.name.toLowerCase());
+          }
+        }
+        mapByCountry[code] = list;
+      }
+      return mapByCountry;
     }
 
     function parseCountryM3U(text, countryCode) {
@@ -721,7 +781,7 @@
         try {
           const cached = JSON.parse(localStorage.getItem(CH_CACHE_KEY) || "null");
           if (cached && typeof cached === "object" && Object.keys(cached).length) {
-            channelsByCountry = cached;
+            channelsByCountry = mergeExtraChannels(cached);
             render();
             return;
           }
@@ -739,7 +799,7 @@
         })
       );
 
-      channelsByCountry = mapByCountry;
+      channelsByCountry = mergeExtraChannels(mapByCountry);
       try { localStorage.setItem(CH_CACHE_KEY, JSON.stringify(channelsByCountry)); } catch {}
       render();
     }
@@ -756,11 +816,10 @@
     document.getElementById("categorySelect").onchange = render;
     document.getElementById("refreshBtn").onclick = () => loadChannels(true);
 
-    // Instant open from cache without blocking search
     try {
       const cached = JSON.parse(localStorage.getItem(CH_CACHE_KEY) || "null");
       if (cached && typeof cached === "object" && Object.keys(cached).length) {
-        channelsByCountry = cached;
+        channelsByCountry = mergeExtraChannels(cached);
         render();
       } else {
         loadChannels(true);
