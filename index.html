@@ -96,6 +96,12 @@
       border-radius: 12px; padding: 7px 8px; color: #fff; height: 106px;
       display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
     }
+    .grid.expanded-grid { grid-template-columns: 1fr; gap: 12px; }
+    .grid.expanded-grid .card { height: 158px; padding: 12px 14px; border-radius: 16px; }
+    .grid.expanded-grid .abbr-box { font-size: 20px; padding: 6px 14px; }
+    .grid.expanded-grid .card-name { font-size: 15px; }
+    .grid.expanded-grid .card-caption { font-size: 13px; }
+
     .card.t0 { background: linear-gradient(160deg, #0f766e, #064e3b); }
     .card.t1 { background: linear-gradient(160deg, #5b21b6, #3b0764); }
     .card.t2 { background: linear-gradient(160deg, #b91c1c, #7f1d1d); }
@@ -117,7 +123,7 @@
     }
     .card-caption { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Compact HD Streamz-style Draggable Player (No upside-down/side rotation) */
+    /* Compact HD Streamz-style Draggable Player */
     .stream-player {
       position: fixed; left: 10px; bottom: 10px;
       width: min(335px, calc(100vw - 20px));
@@ -130,9 +136,15 @@
       left: 0 !important; top: 0 !important; width: 100vw !important; height: 100vh !important;
       transform: none !important; border-radius: 0;
     }
-    .player-stage { position: relative; width: 100%; height: 192px; background: #000; }
+    .player-stage { position: relative; width: 100%; height: 192px; background: #000; overflow: hidden; }
     .stream-player.fullscreen .player-stage { width: 100%; height: 100%; }
-    .player-stage video { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .player-stage video {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+      transform-origin: center center; transition: transform 0.2s ease;
+    }
+    .stream-player.fullscreen.zoomed .player-stage video {
+      transform: scale(1.15); object-fit: cover;
+    }
 
     .p-overlay {
       position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between;
@@ -248,7 +260,7 @@
           <span id="pTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Playing</span>
           <div style="display:flex;gap:4px;">
             <button class="p-icon-btn" id="pSearchBtn" title="Search channel">🔍</button>
-            <button class="p-icon-btn" id="rotateBtn" title="Fullscreen View">↻</button>
+            <button class="p-icon-btn" id="rotateBtn" title="Fullscreen Zoom">↻</button>
             <button class="p-icon-btn" id="fsBtn" title="Fullscreen">⛶</button>
             <button class="p-icon-btn" id="closeBtn" title="Close">✕</button>
           </div>
@@ -296,7 +308,7 @@
     ];
     const EVENTS_SOURCE = "./events.json";
     const FAV_KEY = "world_tv_favs_v1";
-    const M3U_CACHE_KEY = "world_tv_m3u_v1";
+    const CHANNELS_CACHE_KEY = "world_tv_channels_stable_v1";
     const PRIORITY_ORDER = ["PK", "IN", "IR", "AF", "SA", "AE", "QA", "OM", "US", "GB"];
 
     const COUNTRY_NAMES = {
@@ -412,26 +424,6 @@
         }
       }
       return [...map.values()];
-    }
-
-    function ensureMinPerCountry(list, minCount = 4) {
-      const byCountry = new Map();
-      for (const ch of list) {
-        if (!byCountry.has(ch.country)) byCountry.set(ch.country, []);
-        byCountry.get(ch.country).push(ch);
-      }
-      const pool = list.filter(c => c.urls && c.urls.length);
-      if (!pool.length) return list;
-
-      for (const [code, items] of byCountry.entries()) {
-        let i = 0;
-        while (items.length < minCount && i < pool.length) {
-          const src = pool[i % pool.length];
-          items.push({ ...src, name: `${src.name} (${code})`, country: code });
-          i++;
-        }
-      }
-      return [...byCountry.values()].flat();
     }
 
     function buildEventsFromChannels() {
@@ -578,7 +570,7 @@
         head.innerHTML = `<h2 class="section-title">${COUNTRY_NAMES[expandedCountry] || expandedCountry} (${sub.length})</h2><button class="link-btn" id="backBtn">← Back</button>`;
         contentArea.appendChild(head);
         head.querySelector("#backBtn").onclick = () => { expandedCountry = null; render(); };
-        const grid = document.createElement("div"); grid.className = "grid";
+        const grid = document.createElement("div"); grid.className = "grid expanded-grid";
         sub.forEach((ch, i) => grid.appendChild(makeCard(ch, i)));
         contentArea.appendChild(grid);
         return;
@@ -671,9 +663,14 @@
       videoEl.play().catch(() => {});
     }
 
+    function setZoomState(zoomed) {
+      streamPlayer.classList.toggle("zoomed", Boolean(zoomed));
+    }
+
     async function toggleFullscreenView() {
       const entering = !streamPlayer.classList.contains("fullscreen");
       streamPlayer.classList.toggle("fullscreen", entering);
+      setZoomState(entering);
       try {
         if (entering) {
           if (videoEl.requestFullscreen) await videoEl.requestFullscreen().catch(() => {});
@@ -683,6 +680,12 @@
         }
       } catch {}
     }
+
+    document.addEventListener("fullscreenchange", () => {
+      const isFs = Boolean(document.fullscreenElement);
+      streamPlayer.classList.toggle("fullscreen", isFs);
+      setZoomState(isFs);
+    });
 
     const fmt = s => !isFinite(s) ? "00:00" : `${String(Math.floor(s/60)).padStart(2,"0")}:${String(Math.floor(s%60)).padStart(2,"0")}`;
     videoEl.addEventListener("timeupdate", () => {
@@ -725,13 +728,17 @@
       streamPlayer.classList.toggle("locked");
       e.target.textContent = streamPlayer.classList.contains("locked") ? "🔒" : "🔓";
     };
-    document.getElementById("rotateBtn").onclick = toggleFullscreenView;
+    document.getElementById("rotateBtn").onclick = () => {
+      if (!streamPlayer.classList.contains("fullscreen")) return toggleFullscreenView();
+      streamPlayer.classList.toggle("zoomed");
+    };
     document.getElementById("fsBtn").onclick = toggleFullscreenView;
     document.getElementById("closeBtn").onclick = async () => {
       clearStallTimer();
       if (hls) { hls.destroy(); hls = null; }
       videoEl.pause();
       pSearchDrawer.classList.remove("open");
+      setZoomState(false);
       streamPlayer.classList.remove("open", "fullscreen", "locked");
       try {
         if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen().catch(() => {});
@@ -764,7 +771,7 @@
       streamPlayer.addEventListener("pointercancel", stop);
     })();
 
-    async function loadFromRepo() {
+    async function loadFromRepo(forceRefresh = false) {
       try {
         const er = await fetch(EVENTS_SOURCE + "?t=" + Date.now());
         if (er.ok) {
@@ -773,6 +780,17 @@
         }
       } catch {}
 
+      if (!forceRefresh) {
+        try {
+          const cached = JSON.parse(localStorage.getItem(CHANNELS_CACHE_KEY) || "null");
+          if (Array.isArray(cached) && cached.length) {
+            channels = cached;
+            render();
+            return;
+          }
+        } catch {}
+      }
+
       let localChannels = [];
       for (const src of PLAYLIST_SOURCES) {
         try {
@@ -780,19 +798,11 @@
           if (!r.ok) continue;
           const text = await r.text();
           if (text.includes("#EXTINF")) {
-            try { localStorage.setItem(M3U_CACHE_KEY, text); } catch {}
             localChannels = parseM3U(text);
             break;
           }
         } catch {}
       }
-      if (!localChannels.length) {
-        const cached = localStorage.getItem(M3U_CACHE_KEY);
-        if (cached) localChannels = parseM3U(cached);
-      }
-
-      channels = ensureMinPerCountry(localChannels, 4);
-      render();
 
       let extraAll = [];
       for (const u of FALLBACK_PLAYLISTS) {
@@ -804,10 +814,10 @@
           extraAll = extraAll.concat(parseM3U(txt, code));
         } catch {}
       }
-      if (extraAll.length) {
-        channels = ensureMinPerCountry(mergeChannels(channels, extraAll), 4);
-        render();
-      }
+
+      channels = mergeChannels(localChannels, extraAll);
+      try { localStorage.setItem(CHANNELS_CACHE_KEY, JSON.stringify(channels)); } catch {}
+      render();
     }
 
     function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
@@ -831,9 +841,9 @@
     });
     document.getElementById("searchInput").oninput = render;
     document.getElementById("categorySelect").onchange = render;
-    document.getElementById("refreshBtn").onclick = loadFromRepo;
+    document.getElementById("refreshBtn").onclick = () => loadFromRepo(true);
 
-    loadFromRepo();
+    loadFromRepo(false);
   </script>
 </body>
 </html>
