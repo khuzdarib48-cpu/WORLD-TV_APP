@@ -20,7 +20,7 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 260px;
+      padding-bottom: 240px;
     }
     header {
       background: #fff;
@@ -117,26 +117,26 @@
     }
     .card-caption { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* HD Streamz-style Overlay Player */
+    /* Compact HD Streamz-style Draggable Player */
     .stream-player {
-      position: fixed; left: 12px; bottom: 12px;
-      width: min(390px, calc(100vw - 24px));
-      background: #000; border-radius: 8px; overflow: hidden;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.65); z-index: 60;
+      position: fixed; left: 10px; bottom: 10px;
+      width: min(325px, calc(100vw - 20px));
+      background: #000; border-radius: 10px; overflow: hidden;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.65); z-index: 60;
       display: none; touch-action: none; user-select: none;
     }
     .stream-player.open { display: block; }
     .stream-player.fullscreen {
       left: 0 !important; top: 0 !important; width: 100vw !important; height: 100vh !important; border-radius: 0;
     }
-    .player-stage { position: relative; width: 100%; height: 225px; background: #000; }
+    .player-stage { position: relative; width: 100%; height: 184px; background: #000; }
     .stream-player.fullscreen .player-stage { height: 100vh; }
     .player-stage video { width: 100%; height: 100%; object-fit: contain; display: block; }
 
     .p-overlay {
       position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between;
-      padding: 8px 10px;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent 32%, transparent 62%, rgba(0,0,0,0.85));
+      padding: 6px 8px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.72), transparent 32%, transparent 62%, rgba(0,0,0,0.86));
       transition: opacity 0.2s;
     }
     .stream-player.hide-ui .p-overlay { opacity: 0; pointer-events: none; }
@@ -145,20 +145,25 @@
     .stream-player.locked .p-seek,
     .stream-player.locked .p-bottom > :not(#lockBtn) { display: none; }
 
-    .p-top { display: flex; justify-content: space-between; align-items: center; color: #fff; font-size: 13px; font-weight: 700; gap: 8px; }
+    .p-top { display: flex; justify-content: space-between; align-items: center; color: #fff; font-size: 12px; font-weight: 700; gap: 6px; }
     .p-icon-btn {
       background: transparent; color: #fff; border: none; border-radius: 6px;
-      padding: 4px 7px; font-size: 16px; font-weight: 800; cursor: pointer;
+      padding: 3px 6px; font-size: 15px; font-weight: 800; cursor: pointer;
     }
-    .p-center { display: flex; justify-content: center; align-items: center; gap: 34px; }
-    .p-big-btn {
-      width: 56px; height: 56px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.9);
-      background: rgba(0,0,0,0.55); color: #fff; font-size: 20px; font-weight: 900; cursor: pointer;
+    .p-center { display: flex; justify-content: center; align-items: center; gap: 18px; }
+    .p-step-btn {
+      width: 40px; height: 40px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.8);
+      background: rgba(0,0,0,0.5); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
     }
-    .p-seek { display: flex; align-items: center; gap: 8px; color: #fff; font-size: 11px; font-weight: 700; }
+    .p-big-btn {
+      width: 48px; height: 48px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.92);
+      background: rgba(0,0,0,0.58); color: #fff; font-size: 17px; font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .p-seek { display: flex; align-items: center; gap: 6px; color: #fff; font-size: 10px; font-weight: 700; }
     .p-seek input { flex: 1; height: 4px; accent-color: #ef4444; cursor: pointer; }
-    .p-bottom { display: flex; justify-content: space-between; align-items: center; padding: 2px 18px 0; }
+    .p-bottom { display: flex; justify-content: space-between; align-items: center; padding: 1px 14px 0; }
 
     footer.app-footer {
       max-width: 1120px; margin: 36px auto 16px; padding: 14px 16px;
@@ -218,7 +223,7 @@
     <span>All Streams</span>
   </footer>
 
-  <!-- HD Streamz-style Draggable Player -->
+  <!-- Compact HD Streamz-style Draggable Player -->
   <div class="stream-player" id="streamPlayer">
     <div class="player-stage" id="playerStage">
       <video id="video" autoplay playsinline></video>
@@ -231,8 +236,9 @@
           </div>
         </div>
         <div class="p-center">
+          <button class="p-step-btn" id="rew10Btn" title="-10s">↺10</button>
           <button class="p-big-btn" id="playPauseBtn">❚❚</button>
-          <button class="p-big-btn" id="fwd10Btn" title="+10s">↻10</button>
+          <button class="p-step-btn" id="fwd10Btn" title="+10s">↻10</button>
         </div>
         <div>
           <div class="p-seek">
@@ -258,7 +264,12 @@
       "https://iptv-org.github.io/iptv/countries/in.m3u",
       "https://iptv-org.github.io/iptv/countries/ir.m3u",
       "https://iptv-org.github.io/iptv/countries/af.m3u",
-      "https://iptv-org.github.io/iptv/countries/sa.m3u"
+      "https://iptv-org.github.io/iptv/countries/sa.m3u",
+      "https://iptv-org.github.io/iptv/countries/ae.m3u",
+      "https://iptv-org.github.io/iptv/countries/qa.m3u",
+      "https://iptv-org.github.io/iptv/countries/om.m3u",
+      "https://iptv-org.github.io/iptv/countries/us.m3u",
+      "https://iptv-org.github.io/iptv/countries/gb.m3u"
     ];
     const EVENTS_SOURCE = "./events.json";
     const FAV_KEY = "world_tv_favs_v1";
@@ -369,6 +380,11 @@
       for (const ch of extra) {
         const k = `${ch.country}|${ch.name.toLowerCase()}`;
         if (!map.has(k)) map.set(k, ch);
+        else {
+          for (const u of ch.urls) {
+            if (!map.get(k).urls.includes(u)) map.get(k).urls.push(u);
+          }
+        }
       }
       return [...map.values()];
     }
@@ -577,6 +593,7 @@
     videoEl.addEventListener("pause", () => document.getElementById("playPauseBtn").textContent = "▶");
 
     document.getElementById("playPauseBtn").onclick = () => videoEl.paused ? videoEl.play() : videoEl.pause();
+    document.getElementById("rew10Btn").onclick = () => { if (isFinite(videoEl.currentTime)) videoEl.currentTime = Math.max(0, videoEl.currentTime - 10); };
     document.getElementById("fwd10Btn").onclick = () => { if (isFinite(videoEl.currentTime)) videoEl.currentTime += 10; };
     document.getElementById("seekBar").oninput = (e) => { if (isFinite(videoEl.duration)) videoEl.currentTime = (e.target.value / 100) * videoEl.duration; };
     document.getElementById("muteBtn").onclick = (e) => { videoEl.muted = !videoEl.muted; e.target.textContent = videoEl.muted ? "🔇" : "🔊"; };
@@ -658,22 +675,19 @@
       channels = localChannels;
       render();
 
-      // Background fallback playlists to expand country counts if local list is small
-      if (channels.length < 400) {
-        let extraAll = [];
-        for (const u of FALLBACK_PLAYLISTS) {
-          try {
-            const r = await fetch(u);
-            if (!r.ok) continue;
-            const txt = await r.text();
-            const code = (u.match(/\/([a-z]{2})\.m3u$/i) || [])[1]?.toUpperCase() || "";
-            extraAll = extraAll.concat(parseM3U(txt, code));
-          } catch {}
-        }
-        if (extraAll.length) {
-          channels = mergeChannels(channels, extraAll);
-          render();
-        }
+      let extraAll = [];
+      for (const u of FALLBACK_PLAYLISTS) {
+        try {
+          const r = await fetch(u);
+          if (!r.ok) continue;
+          const txt = await r.text();
+          const code = (u.match(/\/([a-z]{2})\.m3u$/i) || [])[1]?.toUpperCase() || "";
+          extraAll = extraAll.concat(parseM3U(txt, code));
+        } catch {}
+      }
+      if (extraAll.length) {
+        channels = mergeChannels(channels, extraAll);
+        render();
       }
     }
 
