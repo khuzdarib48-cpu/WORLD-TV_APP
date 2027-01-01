@@ -50,13 +50,19 @@ html,body{width:100%;max-width:100vw;overflow-x:hidden;background:var(--bg);colo
 .float-player{position:fixed;right:8px;bottom:10px;width:min(356px,calc(100vw - 16px));background:#090d16;color:#ffffff;border:2px solid #334155;border-radius:14px;overflow:hidden;box-shadow:0 16px 38px rgba(0,0,0,0.55);display:none;z-index:70;cursor:grab;touch-action:none;user-select:none;}
 .float-player.show{display:block;}
 .float-player.dragging{cursor:grabbing;border-color:#38bdf8;}
-.fp-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#111827;font-size:11px;font-weight:800;}
-.fp-close{border:0;background:#ef4444;color:#ffffff;font-weight:900;font-size:11px;padding:3px 9px;border-radius:6px;cursor:pointer;}
+.fp-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;background:#111827;font-size:11px;font-weight:800;}
+.fp-title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fp-actions{display:flex;align-items:center;gap:6px;}
+.fp-btn{border:0;background:#334155;color:#ffffff;font-weight:800;font-size:10px;padding:4px 8px;border-radius:6px;cursor:pointer;}
+.fp-btn.active{background:#2563eb;}
+.fp-cut{border:0;background:#ef4444;color:#ffffff;font-weight:900;font-size:14px;line-height:1;width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
 .fp-shell{display:grid;grid-template-columns:14px 1fr 14px;align-items:stretch;background:#090d16;}
 .fp-edge{background:#111827;cursor:grab;touch-action:none;}
-.fp-stage{position:relative;width:100%;aspect-ratio:16/9;background:#000000;}
+.fp-stage{position:relative;width:100%;aspect-ratio:16/9;background:#000000;overflow:hidden;}
 video{width:100%;height:100%;object-fit:contain;display:block;background:#000000;}
-.fp-signal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#050811;color:#f8fafc;font-size:15px;font-weight:900;letter-spacing:1px;pointer-events:none;}
+.fp-drag-overlay{position:absolute;inset:0;z-index:5;background:transparent;cursor:grab;touch-action:none;}
+.fp-drag-overlay.off{display:none;}
+.fp-signal{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:#050811;color:#f8fafc;font-size:15px;font-weight:900;letter-spacing:1px;pointer-events:none;}
 .fp-signal.show{display:flex;}
 .fp-handle{padding:5px 10px;font-size:10px;color:#cbd5e1;background:#0f172a;text-align:center;cursor:grab;touch-action:none;}
 </style>
@@ -76,18 +82,22 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000000
 <div id="toast" class="toast"></div>
 <section id="floatPlayer" class="float-player" aria-label="Floating Video Player">
   <div id="fpBar" class="fp-bar">
-    <span id="fpTitle">WORLD TV Player</span>
-    <button id="fpClose" class="fp-close" type="button">Close</button>
+    <span id="fpTitle" class="fp-title">WORLD TV Player</span>
+    <div class="fp-actions">
+      <button id="fpMode" class="fp-btn" type="button">Controls</button>
+      <button id="fpCut" class="fp-cut" type="button" aria-label="Cut">✕</button>
+    </div>
   </div>
   <div class="fp-shell">
     <div class="fp-edge" aria-hidden="true"></div>
     <div class="fp-stage">
       <video id="video" controls playsinline></video>
+      <div id="fpDragOverlay" class="fp-drag-overlay" title="ہاتھ رکھ کر گھمائیں"></div>
       <div id="fpSignal" class="fp-signal">NO SIGNAL</div>
     </div>
     <div class="fp-edge" aria-hidden="true"></div>
   </div>
-  <div class="fp-handle">سائیڈ، بیچ یا ہیڈر پر ہاتھ رکھ کر پوری اسکرین میں گھمائیں</div>
+  <div class="fp-handle">بیچ، سائیڈ یا ہیڈر پر ہاتھ رکھ کر پوری اسکرین میں گھمائیں</div>
 </section>
 <script>
 const COUNTRIES = [
@@ -152,13 +162,21 @@ function getScheduledEvents(nowMs){
     .map(s=>({...s,type:'EVENT',isLiveNow:true}));
 }
 function resolveStreamUrls(ch,streamMap={}){
-  const savedLocal=JSON.parse(localStorage.getItem('wtv_custom_streams')||'{}');
+  let savedLocal={};
+  try{savedLocal=JSON.parse(localStorage.getItem('wtv_custom_streams')||'{}');}catch{}
   const merged={...streamMap,...savedLocal,...CUSTOM_STREAMS};
   const keys=[ch.id,ch.name,normalizeKey(ch.id),normalizeKey(ch.name)];
   for(const k of keys){
     const hit=merged[k];
     if(Array.isArray(hit)&&hit.length)return hit.filter(Boolean);
     if(typeof hit==='string'&&hit.trim())return [hit.trim()];
+  }
+  const nName=normalizeKey(ch.name);
+  for(const [mk,mv] of Object.entries(merged)){
+    if(normalizeKey(mk)===nName){
+      if(Array.isArray(mv)&&mv.length)return mv.filter(Boolean);
+      if(typeof mv==='string'&&mv.trim())return [mv.trim()];
+    }
   }
   return Array.isArray(ch.urls)?ch.urls.filter(Boolean):[];
 }
@@ -448,12 +466,24 @@ document.querySelectorAll('.nav-tab').forEach(tab=>{
 document.getElementById('refreshBtn').onclick=()=>syncEvents(true);
 const floatPlayer=document.getElementById('floatPlayer');
 const fpTitle=document.getElementById('fpTitle');
-const fpClose=document.getElementById('fpClose');
+const fpCut=document.getElementById('fpCut');
+const fpMode=document.getElementById('fpMode');
+const fpDragOverlay=document.getElementById('fpDragOverlay');
 const fpSignal=document.getElementById('fpSignal');
 const video=document.getElementById('video');
-let hls=null,dragging=false,pointerId=null,sx=0,sy=0,ol=0,ot=0;
+let hls=null,dragging=false,pointerId=null,sx=0,sy=0,ol=0,ot=0,controlsMode=false;
+fpMode.addEventListener('click',e=>{
+  e.stopPropagation();
+  controlsMode=!controlsMode;
+  fpDragOverlay.classList.toggle('off',controlsMode);
+  fpMode.classList.toggle('active',controlsMode);
+  fpMode.textContent=controlsMode?'Drag Mode':'Controls';
+  showToast(controlsMode?'Controls active':'Drag anywhere active');
+});
 floatPlayer.addEventListener('pointerdown',e=>{
-  if(e.target===fpClose||e.target.closest('#fpClose')||e.target===video)return;
+  if(e.target===fpCut||e.target.closest('#fpCut'))return;
+  if(e.target===fpMode||e.target.closest('#fpMode'))return;
+  if(controlsMode&&e.target===video)return;
   const r=floatPlayer.getBoundingClientRect();
   dragging=true;
   pointerId=e.pointerId;
@@ -493,7 +523,7 @@ function showNoSignal(){
 function hideNoSignal(){
   fpSignal.classList.remove('show');
 }
-fpClose.addEventListener('click',()=>{
+fpCut.addEventListener('click',()=>{
   if(hls){hls.destroy();hls=null;}
   video.pause();
   video.removeAttribute('src');
@@ -504,6 +534,10 @@ fpClose.addEventListener('click',()=>{
 async function playChannelSmart(ch){
   const urls=resolveStreamUrls(ch,latestStreamMap);
   fpTitle.textContent=ch.name;
+  controlsMode=false;
+  fpDragOverlay.classList.remove('off');
+  fpMode.classList.remove('active');
+  fpMode.textContent='Controls';
   floatPlayer.classList.add('show');
   if(!urls.length){
     if(hls){hls.destroy();hls=null;}
