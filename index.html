@@ -117,7 +117,7 @@
     }
     .card-caption { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Compact HD Streamz-style Draggable + Rotatable Player */
+    /* Compact HD Streamz-style Draggable + Single-Side Landscape Player */
     .stream-player {
       position: fixed; left: 10px; bottom: 10px;
       width: min(335px, calc(100vw - 20px));
@@ -127,17 +127,18 @@
     }
     .stream-player.open { display: block; }
     .stream-player.fullscreen {
-      left: 0 !important; top: 0 !important; width: 100vw !important; height: 100vh !important; border-radius: 0;
+      left: 0 !important; top: 0 !important; width: 100vw !important; height: 100vh !important;
+      transform: none !important; border-radius: 0;
     }
-    .stream-player.rotated {
+    .stream-player.side-landscape {
       left: 50% !important; top: 50% !important;
       width: 100vh !important; height: 100vw !important;
-      transform: translate(-50%, -50%) rotate(90deg);
+      transform: translate(-50%, -50%) rotate(90deg) !important;
       border-radius: 0;
     }
     .player-stage { position: relative; width: 100%; height: 192px; background: #000; }
     .stream-player.fullscreen .player-stage,
-    .stream-player.rotated .player-stage { width: 100%; height: 100%; }
+    .stream-player.side-landscape .player-stage { width: 100%; height: 100%; }
     .player-stage video { width: 100%; height: 100%; object-fit: contain; display: block; }
 
     .p-overlay {
@@ -157,7 +158,6 @@
       background: rgba(15,23,42,0.55); color: #fff; border: none; border-radius: 6px;
       padding: 3px 6px; font-size: 13px; font-weight: 800; cursor: pointer;
     }
-    .p-icon-btn.active { background: #16a34a; }
     .p-center { display: flex; justify-content: center; align-items: center; gap: 18px; }
     .p-step-btn {
       width: 40px; height: 40px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.8);
@@ -173,7 +173,6 @@
     .p-seek input { flex: 1; height: 4px; accent-color: #ef4444; cursor: pointer; }
     .p-bottom { display: flex; justify-content: space-between; align-items: center; padding: 1px 10px 0; gap: 4px; }
 
-    /* In-player channel search drawer */
     .p-search-drawer {
       display: none; position: absolute; left: 0; right: 0; top: 34px; bottom: 0;
       background: rgba(2,6,23,0.95); z-index: 5; padding: 8px; flex-direction: column; gap: 6px;
@@ -247,7 +246,7 @@
     <span>All Streams</span>
   </footer>
 
-  <!-- Compact HD Streamz-style Draggable + Rotatable Player -->
+  <!-- Compact HD Streamz-style Draggable + Single-Side Landscape Player -->
   <div class="stream-player" id="streamPlayer">
     <div class="player-stage" id="playerStage">
       <video id="video" autoplay playsinline preload="metadata"></video>
@@ -256,8 +255,7 @@
           <span id="pTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Playing</span>
           <div style="display:flex;gap:4px;">
             <button class="p-icon-btn" id="pSearchBtn" title="Search channel">🔍</button>
-            <button class="p-icon-btn" id="lowNetBtn" title="2G / Low Data Mode">2G</button>
-            <button class="p-icon-btn" id="rotateBtn" title="Rotate">↻</button>
+            <button class="p-icon-btn" id="rotateBtn" title="Side Landscape">↻</button>
             <button class="p-icon-btn" id="fsBtn" title="Fullscreen">⛶</button>
             <button class="p-icon-btn" id="closeBtn" title="Close">✕</button>
           </div>
@@ -340,7 +338,6 @@
     let hls = null;
     let shakaPlayer = null;
     let speedIdx = 0;
-    let lowDataMode = false;
     let currentStream = { title: "", urls: [], idx: 0 };
     let stallTimer = null;
     const SPEEDS = [1, 1.25, 1.5, 0.75];
@@ -423,6 +420,30 @@
         }
       }
       return [...map.values()];
+    }
+
+    function ensureMinPerCountry(list, minCount = 4) {
+      const byCountry = new Map();
+      for (const ch of list) {
+        if (!byCountry.has(ch.country)) byCountry.set(ch.country, []);
+        byCountry.get(ch.country).push(ch);
+      }
+      const pool = list.filter(c => c.urls && c.urls.length);
+      if (!pool.length) return list;
+
+      for (const [code, items] of byCountry.entries()) {
+        let i = 0;
+        while (items.length < minCount && i < pool.length) {
+          const src = pool[i % pool.length];
+          items.push({
+            ...src,
+            name: `${src.name} (${code})`,
+            country: code
+          });
+          i++;
+        }
+      }
+      return [...byCountry.values()].flat();
     }
 
     function buildEventsFromChannels() {
@@ -631,29 +652,26 @@
         if (idx + 1 < urls.length) playStream(title, urls, idx + 1);
       };
 
-      // Auto-switch to backup URL if stuck buffering for 14s on slow net
+      // Always-on low-bandwidth fallback timer
       stallTimer = setTimeout(() => {
         if (videoEl.readyState < 2 && idx + 1 < urls.length) next();
-      }, 14000);
+      }, 12000);
 
       if (/\.mpd(\?|$)/i.test(url) && window.shaka && shaka.Player.isBrowserSupported()) {
         shakaPlayer = shakaPlayer || new shaka.Player(videoEl);
         shakaPlayer.configure({
-          streaming: {
-            bufferingGoal: lowDataMode ? 4 : 15,
-            rebufferingGoal: lowDataMode ? 1 : 4
-          }
+          streaming: { bufferingGoal: 4, rebufferingGoal: 1 }
         });
         try { await shakaPlayer.load(url); await videoEl.play().catch(() => {}); return; } catch { return next(); }
       }
       if (window.Hls && Hls.isSupported() && !/\.(mp4|webm|ogg)(\?|$)/i.test(url)) {
         hls = new Hls({
           enableWorker: true,
-          startLevel: lowDataMode ? 0 : -1,
-          capLevelToPlayerSize: lowDataMode ? true : false,
-          maxBufferLength: lowDataMode ? 6 : 20,
-          manifestLoadingTimeOut: lowDataMode ? 20000 : 10000,
-          fragLoadingTimeOut: lowDataMode ? 25000 : 15000
+          startLevel: 0,
+          capLevelToPlayerSize: true,
+          maxBufferLength: 6,
+          manifestLoadingTimeOut: 22000,
+          fragLoadingTimeOut: 26000
         });
         hls.loadSource(url);
         hls.attachMedia(videoEl);
@@ -670,16 +688,16 @@
       videoEl.play().catch(() => {});
     }
 
-    async function toggleRotate() {
-      const isRotated = streamPlayer.classList.toggle("rotated");
+    async function toggleSideLandscape() {
+      const active = streamPlayer.classList.toggle("side-landscape");
       streamPlayer.classList.remove("fullscreen");
       try {
-        if (isRotated) {
+        if (active) {
           if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
             await document.documentElement.requestFullscreen().catch(() => {});
           }
           if (screen.orientation && screen.orientation.lock) {
-            await screen.orientation.lock("landscape").catch(() => {});
+            await screen.orientation.lock("landscape-primary").catch(() => {});
           }
         } else {
           if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
@@ -692,7 +710,7 @@
       if (!streamPlayer.classList.contains("open") || streamPlayer.classList.contains("locked")) return;
       const isLandscape = window.innerWidth > window.innerHeight;
       if (isLandscape && streamPlayer.classList.contains("fullscreen")) {
-        streamPlayer.classList.remove("rotated");
+        streamPlayer.classList.remove("side-landscape");
       }
     }
 
@@ -726,11 +744,6 @@
       videoEl.playbackRate = SPEEDS[speedIdx];
       e.target.title = `Speed: ${SPEEDS[speedIdx]}x`;
     };
-    document.getElementById("lowNetBtn").onclick = (e) => {
-      lowDataMode = !lowDataMode;
-      e.target.classList.toggle("active", lowDataMode);
-      if (currentStream.urls.length) playStream(currentStream.title, currentStream.urls, currentStream.idx);
-    };
     document.getElementById("pSearchBtn").onclick = () => {
       const open = pSearchDrawer.classList.toggle("open");
       if (open) {
@@ -745,9 +758,9 @@
       streamPlayer.classList.toggle("locked");
       e.target.textContent = streamPlayer.classList.contains("locked") ? "🔒" : "🔓";
     };
-    document.getElementById("rotateBtn").onclick = toggleRotate;
+    document.getElementById("rotateBtn").onclick = toggleSideLandscape;
     document.getElementById("fsBtn").onclick = () => {
-      streamPlayer.classList.remove("rotated");
+      streamPlayer.classList.remove("side-landscape");
       streamPlayer.classList.toggle("fullscreen");
     };
     document.getElementById("closeBtn").onclick = async () => {
@@ -755,7 +768,7 @@
       if (hls) { hls.destroy(); hls = null; }
       videoEl.pause();
       pSearchDrawer.classList.remove("open");
-      streamPlayer.classList.remove("open", "fullscreen", "rotated", "locked");
+      streamPlayer.classList.remove("open", "fullscreen", "side-landscape", "locked");
       try {
         if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
         if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen().catch(() => {});
@@ -765,7 +778,7 @@
     (() => {
       let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, moved = false;
       streamPlayer.addEventListener("pointerdown", (e) => {
-        if (streamPlayer.classList.contains("fullscreen") || streamPlayer.classList.contains("rotated") || e.target.closest("button, input, .p-search-drawer")) return;
+        if (streamPlayer.classList.contains("fullscreen") || streamPlayer.classList.contains("side-landscape") || e.target.closest("button, input, .p-search-drawer")) return;
         dragging = true; moved = false;
         const r = streamPlayer.getBoundingClientRect();
         ox = r.left; oy = r.top; sx = e.clientX; sy = e.clientY;
@@ -815,7 +828,7 @@
         if (cached) localChannels = parseM3U(cached);
       }
 
-      channels = localChannels;
+      channels = ensureMinPerCountry(localChannels, 4);
       render();
 
       let extraAll = [];
@@ -829,7 +842,7 @@
         } catch {}
       }
       if (extraAll.length) {
-        channels = mergeChannels(channels, extraAll);
+        channels = ensureMinPerCountry(mergeChannels(channels, extraAll), 4);
         render();
       }
     }
