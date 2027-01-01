@@ -135,14 +135,6 @@
     .ch-star { position: absolute; top: 4px; right: 5px; border: none; background: rgba(255,255,255,0.92); border-radius: 999px; font-size: 13px; cursor: pointer; color: #f59e0b; padding: 1px 4px; z-index: 2; }
     .ch-name { font-size: 11px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
-    .modal-backdrop.open { display: flex; }
-    .modal-card { width: min(380px, 100%); background: #fff; border-radius: 16px; padding: 16px; max-height: 82vh; overflow-y: auto; }
-    .modal-title { font-size: 16px; font-weight: 900; margin-bottom: 10px; }
-    .modal-list { display: flex; flex-direction: column; gap: 8px; }
-    .modal-link-btn { width: 100%; text-align: left; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); background: #f8fafc; font-weight: 800; cursor: pointer; }
-    .modal-close { margin-top: 12px; width: 100%; padding: 9px; border: none; border-radius: 10px; background: #0f172a; color: #fff; font-weight: 800; cursor: pointer; }
-
     .stream-player {
       position: fixed; left: 10px; bottom: 12px; width: min(244px, calc(100vw - 20px));
       background: #000; border-radius: 11px; overflow: hidden;
@@ -200,7 +192,7 @@
   <aside class="drawer" id="drawer">
     <div class="drawer-head">
       <div class="drawer-title">WORLD TV</div>
-      <div class="drawer-sub">14 Separate Country Playlists • BD Excluded</div>
+      <div class="drawer-sub">14 Separate Country Playlists • Strict Lock</div>
     </div>
     <button class="drawer-item" id="netStreamBtn">📡 Network Stream</button>
     <button class="drawer-item" id="reloadPlaylistsBtn">📂 Reload Country Playlists</button>
@@ -217,7 +209,7 @@
     <div id="notifList">
       <div class="notif-card">
         <div class="notif-tag">WORLD TV</div>
-        <div class="notif-title">14 countries separated into own M3U files</div>
+        <div class="notif-title">Each country See All shows only its own channels</div>
       </div>
     </div>
   </aside>
@@ -263,14 +255,6 @@
     <div id="contentArea"></div>
   </main>
 
-  <div class="modal-backdrop" id="linkModal">
-    <div class="modal-card">
-      <div class="modal-title" id="modalTitle">Multiple Link Available</div>
-      <div class="modal-list" id="modalList"></div>
-      <button class="modal-close" id="modalCloseBtn">Close</button>
-    </div>
-  </div>
-
   <div class="stream-player" id="streamPlayer">
     <div class="player-stage" id="playerStage">
       <video id="video" autoplay playsinline preload="none"></video>
@@ -312,7 +296,6 @@
   </div>
 
   <script>
-    // 14 separate country playlists (BD excluded)
     const COUNTRY_PLAYLISTS = {
       PK: "./playlists/PK.m3u",
       IN: "./playlists/IN.m3u",
@@ -333,8 +316,8 @@
     const LOGOS_API = "https://iptv-org.github.io/api/logos.json";
     const CHANNELS_API = "https://iptv-org.github.io/api/channels.json";
 
-    const FAV_KEY = "world_tv_favs_v18";
-    const CH_CACHE_KEY = "world_tv_channels_by_country_v18";
+    const FAV_KEY = "world_tv_favs_v20";
+    const CH_CACHE_KEY = "world_tv_channels_by_country_v20";
     const EXCLUDED_COUNTRIES = new Set(["BD"]);
     const PRIORITY_ORDER = ["PK", "IN", "GB", "US", "AE", "SA", "TR", "FR", "DE", "QA", "CA", "AU", "CN", "EG"];
     const COUNTRY_NAMES = {
@@ -354,7 +337,6 @@
     ];
 
     let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
-    // Strict map: countryCode -> array of channels belonging ONLY to that country file
     let channelsByCountry = {};
     let logoByChannelId = new Map();
     let channelIdByName = new Map();
@@ -416,7 +398,6 @@
       return "";
     }
 
-    // Locks every channel strictly to the country code of its own M3U file
     function parseCountryM3U(text, countryCode) {
       const lines = text.split(/\r?\n/);
       const map = new Map();
@@ -429,14 +410,7 @@
           const logo = (line.match(/tvg-logo="([^"]*)"/i) || [])[1] || "";
           const grp = (line.match(/group-title="([^"]*)"/i) || [])[1] || "";
           const rawName = line.split(",").slice(1).join(",").trim() || "Channel";
-          cur = {
-            name: shortName(rawName),
-            country: countryCode,
-            tvgId,
-            logo,
-            category: inferCategory(rawName, grp, ""),
-            links: []
-          };
+          cur = { name: shortName(rawName), country: countryCode, tvgId, logo, category: inferCategory(rawName, grp, ""), links: [] };
         } else if (!line.startsWith("#") && cur) {
           const key = cur.name.toLowerCase();
           const linkObj = { label: `LINK ${cur.links.length + 1}`, url: line };
@@ -451,21 +425,7 @@
           cur = null;
         }
       }
-      return [...map.values()];
-    }
-
-    function openLinkModal(title, links) {
-      const valid = (links || []).filter(l => l && l.url);
-      if (!valid.length) return playStream(title, [], 0);
-      if (valid.length === 1) return playStream(title, valid, 0);
-      document.getElementById("modalTitle").textContent = `Multiple Link Available — ${title}`;
-      const list = document.getElementById("modalList"); list.innerHTML = "";
-      valid.forEach((l, idx) => {
-        const btn = document.createElement("button"); btn.className = "modal-link-btn"; btn.textContent = l.label || `LINK ${idx + 1}`;
-        btn.onclick = () => { document.getElementById("linkModal").classList.remove("open"); playStream(title, valid, idx); };
-        list.appendChild(btn);
-      });
-      document.getElementById("linkModal").classList.add("open");
+      return [...map.values()].map(ch => ({ ...ch, country: countryCode }));
     }
 
     function getOrderedCountryCodes() {
@@ -490,15 +450,19 @@
         const active = (expandedCountry || selectedCountry) === code;
         const btn = document.createElement("button"); btn.className = "chip " + (active ? "active" : "");
         btn.innerHTML = `<span class="chip-code">${code}</span>${(COUNTRY_NAMES[code] || code).toUpperCase()}`;
-        btn.onclick = () => { expandedCountry = null; selectedCountry = selectedCountry === code ? "ALL" : code; render(); };
+        btn.onclick = () => {
+          expandedCountry = null;
+          selectedCountry = selectedCountry === code ? "ALL" : code;
+          render();
+        };
         el.appendChild(btn);
       });
     }
 
-    function makeChannelCard(ch) {
+    function makeChannelCard(ch, lockedCountry) {
       const wrap = document.createElement("div"); wrap.className = "ch-item";
       const card = document.createElement("div"); card.className = "ch-card";
-      const favKey = `${ch.country}|${(ch.links && ch.links[0] && ch.links[0].url) || ch.name}`;
+      const favKey = `${lockedCountry}|${(ch.links && ch.links[0] && ch.links[0].url) || ch.name}`;
       const isFav = favorites.has(favKey);
       const initials = ch.name.split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "TV";
       const logoUrl = resolveChannelLogo(ch);
@@ -512,17 +476,19 @@
         localStorage.setItem(FAV_KEY, JSON.stringify([...favorites]));
         render();
       };
-      card.onclick = () => openLinkModal(ch.name, ch.links || []);
+      card.onclick = () => playStream(ch.name, ch.links || [], 0);
       const label = document.createElement("div"); label.className = "ch-name"; label.textContent = ch.name;
       wrap.appendChild(card); wrap.appendChild(label);
       return wrap;
     }
 
     function filterCountryList(code) {
+      if (EXCLUDED_COUNTRIES.has(code)) return [];
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const cat = document.getElementById("categorySelect").value;
-      const list = channelsByCountry[code] || [];
+      const list = Array.isArray(channelsByCountry[code]) ? channelsByCountry[code] : [];
       return list.filter(ch => {
+        if (ch.country && ch.country !== code) return false;
         const favKey = `${code}|${(ch.links && ch.links[0] && ch.links[0].url) || ch.name}`;
         if (currentTab === "FAV" && !favorites.has(favKey)) return false;
         if (currentTab === "RADIO" && ch.category !== "Radio") return false;
@@ -543,7 +509,7 @@
         head.querySelector("#backAllBtn").onclick = () => { expandedCountry = null; selectedCountry = "ALL"; render(); };
         contentArea.appendChild(head);
         const grid = document.createElement("div"); grid.className = "ch-grid";
-        sub.forEach(ch => grid.appendChild(makeChannelCard(ch)));
+        sub.forEach(ch => grid.appendChild(makeChannelCard(ch, expandedCountry)));
         contentArea.appendChild(grid);
         return;
       }
@@ -560,7 +526,7 @@
         head.querySelector(".link-btn").onclick = () => { expandedCountry = code; render(); };
         contentArea.appendChild(head);
         const strip = document.createElement("div"); strip.className = "ch-strip";
-        items.slice(0, selectedCountry === code ? items.length : 5).forEach(ch => strip.appendChild(makeChannelCard(ch)));
+        items.slice(0, selectedCountry === code ? items.length : 5).forEach(ch => strip.appendChild(makeChannelCard(ch, code)));
         contentArea.appendChild(strip);
       });
 
@@ -721,7 +687,6 @@
     document.getElementById("pipBtn").onclick = async () => { try { if (document.pictureInPictureElement) await document.exitPictureInPicture(); else if (videoEl.requestPictureInPicture) await videoEl.requestPictureInPicture(); } catch {} };
     document.getElementById("fsBtn").onclick = () => { if (streamPlayer.classList.contains("landscape-fs")) exitLandscapeFullscreen(); else enterLandscapeFullscreen(); };
     document.getElementById("closeBtn").onclick = () => { if (streamPlayer.classList.contains("landscape-fs")) { exitLandscapeFullscreen(); return; } hideNoSignal(); resetZoom(); if (hls) { hls.destroy(); hls = null; } videoEl.pause(); streamPlayer.classList.remove("open", "locked"); };
-    document.getElementById("modalCloseBtn").onclick = () => document.getElementById("linkModal").classList.remove("open");
 
     const closePanels = () => { document.getElementById("drawer").classList.remove("open"); document.getElementById("notifPanel").classList.remove("open"); document.getElementById("backdrop").classList.remove("open"); };
     document.getElementById("menuBtn").onclick = () => { closePanels(); document.getElementById("drawer").classList.add("open"); document.getElementById("backdrop").classList.add("open"); };
