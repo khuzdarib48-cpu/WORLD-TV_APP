@@ -16,8 +16,6 @@
       --muted: #64748b;
       --blue: #1d4ed8;
       --border: #e2e8f0;
-      --live: #dc2626;
-      --soon: #d97706;
     }
     * { box-sizing: border-box; }
     body {
@@ -50,7 +48,7 @@
       border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 12px; cursor: pointer;
     }
 
-    .tabs { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; }
+    .tabs { display: flex; gap: 24px; overflow-x: auto; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
     .tab {
       border: none; background: none; padding: 10px 2px; font-weight: 800;
@@ -85,18 +83,17 @@
     }
     .notif-panel.open { transform: translateX(0); }
     .notif-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 10px; }
-    .notif-card { border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; cursor: pointer; }
+    .notif-card { border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
     .notif-tag { font-size: 11px; font-weight: 900; color: var(--blue); }
     .notif-title { font-size: 13px; font-weight: 800; margin: 3px 0; }
-    .notif-date { font-size: 11px; color: var(--muted); }
 
     .container { max-width: 1140px; margin: 0 auto; padding: 12px 14px; }
     .search-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
     .search-input { flex: 1; padding: 10px 13px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 14px; background: #fff; }
     .count-badge { font-weight: 800; font-size: 12px; color: var(--muted); white-space: nowrap; }
 
-    .cat-strip, .chips, .ev-filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
-    .cat-strip::-webkit-scrollbar, .chips::-webkit-scrollbar, .ev-filters::-webkit-scrollbar { display: none; }
+    .cat-strip, .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
+    .cat-strip::-webkit-scrollbar, .chips::-webkit-scrollbar { display: none; }
     .cat-pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
       border-radius: 999px; border: 1px solid var(--border); background: #fff;
@@ -116,36 +113,6 @@
     .chip.active .chip-code { background: #fff; color: var(--blue); }
 
     select { width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #fff; font-size: 14px; font-weight: 700; margin-bottom: 12px; }
-    .ev-chip { border: 1.5px solid #cbd5e1; background: #fff; color: var(--text); border-radius: 10px; padding: 7px 13px; font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap; }
-    .ev-chip.active { background: #dbeafe; border-color: var(--blue); color: var(--blue); }
-
-    .auto-banner {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
-      border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 800; margin-bottom: 10px;
-    }
-    .auto-pill {
-      background: #1d4ed8; color: #fff; border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 900; white-space: nowrap;
-    }
-
-    .league-title { font-size: 17px; font-weight: 900; margin: 16px 0 1px; }
-    .league-sub { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
-    .ev-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 290px); gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
-    .ev-row::-webkit-scrollbar { display: none; }
-    .ev-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; }
-    .ev-card.is-live { border-color: #fca5a5; box-shadow: 0 4px 14px rgba(220,38,38,0.08); }
-    .ev-card.is-soon { border-color: #fcd34d; }
-    .ev-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px; font-size: 11px; font-weight: 800; }
-    .live-dot { display: inline-flex; align-items: center; gap: 4px; background: #fef2f2; color: var(--live); border: 1px solid #fecaca; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 900; }
-    .live-dot::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--live); }
-    .soon-badge { display: inline-flex; align-items: center; background: #fffbeb; color: var(--soon); border: 1px solid #fde68a; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 900; }
-    .ev-body { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .ev-team { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
-    .team-badge { width: 46px; height: 46px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; overflow: hidden; }
-    .team-badge img { width: 100%; height: 100%; object-fit: contain; }
-    .ev-team-name { font-size: 11px; font-weight: 800; }
-    .ev-vs { font-size: 11px; font-weight: 800; color: var(--muted); }
-    .ev-ch-hint { font-size: 10px; color: var(--blue); font-weight: 800; text-align: center; background: #f8fafc; border-radius: 8px; padding: 4px 6px; }
 
     .section-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px; }
     .section-title { font-size: 17px; font-weight: 900; margin: 0; }
@@ -171,15 +138,9 @@
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .modal-card { width: min(380px, 100%); background: #fff; border-radius: 16px; padding: 16px; max-height: 82vh; overflow-y: auto; }
-    .modal-title { font-size: 16px; font-weight: 900; margin-bottom: 4px; }
-    .modal-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; font-weight: 700; }
+    .modal-title { font-size: 16px; font-weight: 900; margin-bottom: 10px; }
     .modal-list { display: flex; flex-direction: column; gap: 8px; }
-    .modal-link-btn {
-      display: flex; justify-content: space-between; align-items: center;
-      width: 100%; text-align: left; padding: 11px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: #f8fafc; font-weight: 800; cursor: pointer;
-    }
-    .modal-link-tag { font-size: 10px; color: var(--blue); background: #eff6ff; padding: 2px 7px; border-radius: 999px; }
+    .modal-link-btn { width: 100%; text-align: left; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); background: #f8fafc; font-weight: 800; cursor: pointer; }
     .modal-close { margin-top: 12px; width: 100%; padding: 9px; border: none; border-radius: 10px; background: #0f172a; color: #fff; font-weight: 800; cursor: pointer; }
 
     .stream-player {
@@ -204,7 +165,6 @@
       will-change: transform;
     }
 
-    /* Center Zoom Percentage Indicator (auto-hides when zooming stops) */
     .zoom-indicator {
       position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
       z-index: 6; pointer-events: none;
@@ -215,14 +175,6 @@
       opacity: 0; transition: opacity 0.18s ease;
     }
     .zoom-indicator.show { opacity: 1; }
-
-    /* Custom Zoom Slider (only in landscape fullscreen) */
-    .zoom-slider-wrap {
-      display: none; align-items: center; gap: 6px;
-      background: rgba(15, 23, 42, 0.72); padding: 3px 8px; border-radius: 999px;
-    }
-    .stream-player.landscape-fs .zoom-slider-wrap { display: inline-flex; }
-    .zoom-slider-wrap input { width: 88px; height: 4px; accent-color: #38bdf8; cursor: pointer; }
 
     .no-signal-box { position: absolute; inset: 0; z-index: 3; background: radial-gradient(circle at center, #1e293b 0%, #020617 100%); display: none; align-items: center; justify-content: center; }
     .no-signal-box.show { display: flex; }
@@ -239,7 +191,7 @@
     .p-big-btn { width: 38px; height: 38px; border-radius: 999px; border: 2px solid #fff; background: rgba(0,0,0,0.65); color: #fff; font-size: 13px; font-weight: 900; cursor: pointer; }
     .p-seek { display: flex; align-items: center; gap: 5px; color: #fff; font-size: 9px; font-weight: 700; }
     .p-seek input { flex: 1; height: 3px; accent-color: #ef4444; cursor: pointer; }
-    .p-bottom { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-top: 2px; flex-wrap: wrap; }
+    .p-bottom { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -248,7 +200,7 @@
   <aside class="drawer" id="drawer">
     <div class="drawer-head">
       <div class="drawer-title">WORLD TV</div>
-      <div class="drawer-sub">Local Playlists • BD Excluded</div>
+      <div class="drawer-sub">Verified Country Channels • BD Excluded</div>
     </div>
     <button class="drawer-item" id="netStreamBtn">📡 Network Stream</button>
     <button class="drawer-item" id="reloadPlaylistsBtn">📂 Reload Local Playlists</button>
@@ -262,7 +214,12 @@
       <strong>Notifications</strong>
       <button class="icon-btn" id="closeNotifBtn">✕</button>
     </div>
-    <div id="notifList"></div>
+    <div id="notifList">
+      <div class="notif-card">
+        <div class="notif-tag">WORLD TV</div>
+        <div class="notif-title">Country-verified channels active</div>
+      </div>
+    </div>
   </aside>
 
   <header>
@@ -277,8 +234,7 @@
       </div>
     </div>
     <div class="tabs">
-      <button class="tab active" data-tab="EVENTS">EVENTS</button>
-      <button class="tab" data-tab="LIVE">LIVE TV</button>
+      <button class="tab active" data-tab="LIVE">LIVE TV</button>
       <button class="tab" data-tab="RADIO">LIVE RADIO</button>
       <button class="tab" data-tab="FAV">FAVOURITES</button>
     </div>
@@ -286,43 +242,30 @@
 
   <main class="container">
     <div class="search-row">
-      <input id="searchInput" class="search-input" type="text" placeholder="Search cricket, football, channel or country..." />
-      <div id="totalCount" class="count-badge">0</div>
+      <input id="searchInput" class="search-input" type="text" placeholder="Search channel or country..." />
+      <div id="totalCount" class="count-badge">0 ch</div>
     </div>
 
-    <div id="eventFilters">
-      <div class="ev-filters">
-        <button class="ev-chip active" data-ev="ALL">✓ All</button>
-        <button class="ev-chip" data-ev="LIVE">LIVE NOW</button>
-        <button class="ev-chip" data-ev="SOON">STARTING SOON</button>
-        <button class="ev-chip" data-ev="TODAY">TODAY'S</button>
-        <button class="ev-chip" data-ev="TOMORROW">TOMORROW</button>
-      </div>
-    </div>
-
-    <div id="tvFilters" style="display:none;">
-      <div class="cat-strip" id="exploreCats"></div>
-      <div class="chips" id="countryChips"></div>
-      <select id="categorySelect">
-        <option value="ALL">All (Category)</option>
-        <option value="Sports">Sports</option>
-        <option value="News">News</option>
-        <option value="Entertainment">Entertainment</option>
-        <option value="Music">Music</option>
-        <option value="Movies">Movies</option>
-        <option value="Kids">Kids</option>
-        <option value="Radio">Radio</option>
-        <option value="General">General</option>
-      </select>
-    </div>
+    <div class="cat-strip" id="exploreCats"></div>
+    <div class="chips" id="countryChips"></div>
+    <select id="categorySelect">
+      <option value="ALL">All (Category)</option>
+      <option value="Sports">Sports</option>
+      <option value="News">News</option>
+      <option value="Entertainment">Entertainment</option>
+      <option value="Music">Music</option>
+      <option value="Movies">Movies</option>
+      <option value="Kids">Kids</option>
+      <option value="Radio">Radio</option>
+      <option value="General">General</option>
+    </select>
 
     <div id="contentArea"></div>
   </main>
 
   <div class="modal-backdrop" id="linkModal">
     <div class="modal-card">
-      <div class="modal-title" id="modalTitle">Select Broadcast Channel</div>
-      <div class="modal-sub" id="modalSub">Tap a channel below to start streaming</div>
+      <div class="modal-title" id="modalTitle">Multiple Link Available</div>
       <div class="modal-list" id="modalList"></div>
       <button class="modal-close" id="modalCloseBtn">Close</button>
     </div>
@@ -360,11 +303,6 @@
           <div class="p-bottom">
             <button class="p-icon-btn" id="lockBtn" title="Lock">🔓</button>
             <button class="p-icon-btn" id="qualityBtn" title="Quality">HD</button>
-            <div class="zoom-slider-wrap">
-              <span style="color:#fff;font-size:9px;font-weight:800;">🔍</span>
-              <input type="range" id="zoomSlider" min="100" max="300" step="5" value="100" />
-              <button class="p-icon-btn" id="resetZoomBtn" title="Reset Zoom">1x</button>
-            </div>
             <button class="p-icon-btn" id="muteBtn" title="Mute">🔊</button>
             <button class="p-icon-btn" id="pipBtn" title="PiP">⧉</button>
           </div>
@@ -376,28 +314,11 @@
   <script>
     const CONNECTED_PLAYLISTS = ["./playlist.m3u", "./channels.m3u"];
     const CONNECTED_STREAMS_JSON = "./streams.json";
-    const EVENTS_SOURCE = "./events.json";
     const LOGOS_API = "https://iptv-org.github.io/api/logos.json";
     const CHANNELS_API = "https://iptv-org.github.io/api/channels.json";
 
-    const todayStr = new Date().toISOString().slice(0, 10);
-    const tomorrowStr = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-    const SPORTS_API_URLS = [
-      "https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=" + todayStr + "&s=Cricket",
-      "https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=" + todayStr + "&s=Soccer",
-      "https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=" + tomorrowStr + "&s=Cricket",
-      "https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=" + tomorrowStr + "&s=Soccer"
-    ];
-
-    const FALLBACK_MATCH_EVENTS = [
-      { title: "Pakistan vs India", league: "Cricket", sport: "Cricket", when: "LIVE", startOffsetMin: 0, timeLabel: "LIVE", home: "Pakistan", away: "India", links: [] },
-      { title: "Real Madrid vs Barcelona", league: "La Liga", sport: "Football", when: "SOON", startOffsetMin: 20, timeLabel: "Starts in 20m", home: "Real Madrid", away: "Barcelona", links: [] },
-      { title: "Arsenal vs Liverpool", league: "Premier League", sport: "Football", when: "TODAY", startOffsetMin: 240, timeLabel: "Today, 10:30 PM", home: "Arsenal", away: "Liverpool", links: [] },
-      { title: "Perth Scorchers vs Sydney Sixers", league: "Big Bash League", sport: "Cricket", when: "TOMORROW", startOffsetMin: 1440, timeLabel: "Tomorrow, 1:15 PM", home: "Scorchers", away: "Sixers", links: [] }
-    ];
-
-    const FAV_KEY = "world_tv_favs_v16";
-    const CH_CACHE_KEY = "world_tv_channels_v16";
+    const FAV_KEY = "world_tv_favs_v17";
+    const CH_CACHE_KEY = "world_tv_channels_v17";
     const EXCLUDED_COUNTRIES = new Set(["BD"]);
     const PRIORITY_ORDER = ["PK", "IN", "GB", "US", "AE", "SA", "TR", "FR", "DE"];
     const COUNTRY_NAMES = {
@@ -414,23 +335,28 @@
       { key: "Kids", label: "Kids", icon: "🧸" }
     ];
 
+    // Strict country ownership checks to prevent cross-country mislabeling (e.g. Rotana/Al Resalah/TVNZ in PK)
+    const COUNTRY_PATTERNS = {
+      PK: /\b(ary|geo|samaa|hum|ptv|express news|bol|aaj|dunya|92 news|abb takk|ktn|sindh|lahore|a sports|ten sports pk|urdu 1|filmazia|play tv|tv one|apna)\b/i,
+      IN: /\b(dd |doordarshan|star plus|star bharat|star sports|zee tv|zee news|sony|colors|aaj tak|ndtv|republic|india tv|abp|sun tv|vijay|asianet|mtv india|9xm|b4u)\b/i,
+      GB: /\b(bbc|itv|channel 4|channel 5|sky uk|sky news|sky sports uk|dave|uktv)\b/i,
+      US: /\b(cnn|fox news|cbs|nbc|abc|pbs|espn|fox sports|amc|hbo|nasa tv)\b/i,
+      AE: /\b(dubai tv|abu dhabi|sharjah|uae)\b/i,
+      SA: /\b(saudi|al resalah|rotana|quran tv|sunnah tv|al ekhbariya|mbc)\b/i
+    };
+    const FOREIGN_TO_PK = /\b(rotana|al resalah|asharq|tvnz|sky open|tele yucatan|canal 22|vostok|karbala|imam hussein)\b/i;
+
     let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
     let channels = [];
-    let liveEvents = [];
-    let lastEventsSync = "";
     let logoByChannelId = new Map();
     let channelIdByName = new Map();
-    let currentTab = "EVENTS";
-    let eventFilter = "ALL";
+    let currentTab = "LIVE";
     let selectedCountry = "ALL";
     let expandedCountry = null;
     let preferHD = true;
 
-    // Custom Zoom & Pan state
-    let zoomScale = 1;
-    let panX = 0, panY = 0;
-    let zoomHideTimer = null;
-
+    let zoomScale = 1, panX = 0, panY = 0, zoomHideTimer = null;
+    let uiHideTimer = null;
     let hls = null, shakaPlayer = null, signalTimeout = null, retryTimer = null;
     let activeSession = { title: "", links: [], idx: 0 };
 
@@ -439,7 +365,6 @@
     const streamPlayer = document.getElementById("streamPlayer");
     const playerStage = document.getElementById("playerStage");
     const zoomIndicator = document.getElementById("zoomIndicator");
-    const zoomSlider = document.getElementById("zoomSlider");
     const noSignalBox = document.getElementById("noSignalBox");
 
     function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
@@ -447,15 +372,16 @@
     function shortName(raw) { return raw.replace(/\[[^\]]*\]/g, "").replace(/\((1080p|720p|576p|480p|360p|hd|fhd|sd|uhd|4k)\)/gi, "").replace(/\s+/g, " ").trim() || "Channel"; }
 
     function inferCountry(tvgId, name, group) {
+      const hay = `${tvgId} ${name} ${group}`;
+      if (FOREIGN_TO_PK.test(hay) && /\b(pk|pak|pakistan)\b/i.test(group)) {
+        if (/\b(rotana|al resalah|asharq|quran|sunnah)\b/i.test(hay)) return "SA";
+        if (/\b(tvnz|sky open)\b/i.test(hay)) return "OTHER";
+      }
+      for (const [code, rx] of Object.entries(COUNTRY_PATTERNS)) {
+        if (rx.test(hay)) return code;
+      }
       const m = (tvgId || "").match(/\.([A-Za-z]{2,3})$/);
       if (m) { const c = m[1].toUpperCase(); return c === "UK" ? "GB" : c; }
-      const hay = `${name} ${group}`.toLowerCase();
-      if (/pak|ary|geo|samaa|hum|ptv|urdu|ten cricket/.test(hay)) return "PK";
-      if (/india|dd |star |zee|sony|colors|aaj tak|hindi|jalwa|9xm/.test(hay)) return "IN";
-      if (/bbc|itv|sky uk/.test(hay)) return "GB";
-      if (/cnn|fox|cbs|nbc|usa|amc|btn/.test(hay)) return "US";
-      if (/dubai|abu dhabi|sharjah|uae/.test(hay)) return "AE";
-      if (/saudi|quran|sunnah|mbc/.test(hay)) return "SA";
       return "OTHER";
     }
 
@@ -471,10 +397,11 @@
       return "General";
     }
 
-    function isAllowedSport(sport = "", league = "", title = "") {
-      const s = `${sport} ${league} ${title}`.toLowerCase();
-      if (/\b(movie|cinema|film|drama|serial|news|music|cartoon|kids|entertainment|comedy)\b/.test(s)) return false;
-      return /\b(cricket|football|soccer|ipl|psl|bbl|cpl|icc|t20|odi|test|epl|premier league|la liga|serie a|bundesliga|champions league|saudi pro|ligue 1|isl|efl|fifa|uefa|sports)\b/.test(s);
+    function isChannelValidForCountry(ch, code) {
+      if (EXCLUDED_COUNTRIES.has(code)) return false;
+      const hay = `${ch.tvgId || ""} ${ch.name || ""}`;
+      if (code === "PK" && FOREIGN_TO_PK.test(hay)) return false;
+      return ch.country === code;
     }
 
     async function loadLogoCatalog() {
@@ -502,7 +429,7 @@
       return "";
     }
 
-    function parseM3U(text, forcedCountry = "") {
+    function parseM3U(text) {
       const lines = text.split(/\r?\n/);
       const map = new Map();
       let cur = null;
@@ -514,7 +441,7 @@
           const logo = (line.match(/tvg-logo="([^"]*)"/i) || [])[1] || "";
           const grp = (line.match(/group-title="([^"]*)"/i) || [])[1] || "";
           const rawName = line.split(",").slice(1).join(",").trim() || "Channel";
-          const country = forcedCountry || inferCountry(tvgId, rawName, grp);
+          const country = inferCountry(tvgId, rawName, grp);
           cur = { name: shortName(rawName), country, tvgId, logo, category: inferCategory(rawName, grp, ""), links: [] };
         } else if (!line.startsWith("#") && cur) {
           if (!EXCLUDED_COUNTRIES.has(cur.country)) {
@@ -555,112 +482,14 @@
       return [...map.values()];
     }
 
-    function buildMatchChannelOptions(ev) {
-      const q = `${ev.sport || ""} ${ev.league || ""} ${ev.title || ""} ${ev.home || ""} ${ev.away || ""}`.toLowerCase();
-      const isCricket = /cricket|ipl|psl|bbl|cpl|icc|t20|odi|test/.test(q);
-      const sportsCh = channels.filter(c => c.category === "Sports" && c.links && c.links.length);
-      const matched = sportsCh.filter(c => {
-        const n = c.name.toLowerCase();
-        if (isCricket) return /cricket|ten|ptv|willow|star|sony|sky sport|a sports|geo super/.test(n);
-        return /football|soccer|bein|sport|sky|bt|eurosport|espn|super sport|laliga|serie a|bundesliga/.test(n);
-      });
-      const list = [], seen = new Set();
-      for (const l of ev.links || []) if (l && l.url && !seen.has(l.url)) { seen.add(l.url); list.push({ label: l.label || "Direct Stream", tag: "MATCH LINK", url: l.url }); }
-      for (const ch of (matched.length ? matched : sportsCh).slice(0, 10)) {
-        const url = ch.links[0].url;
-        if (!seen.has(url)) { seen.add(url); list.push({ label: ch.name, tag: ch.country || "TV", url }); }
-      }
-      return list;
-    }
-
-    function classifyWhen(rawStatus, dateEvent, strTime) {
-      const status = String(rawStatus || "").toLowerCase();
-      if (/live|1h|2h|ht|in play|innings|over/.test(status)) return { when: "LIVE", startOffsetMin: 0, timeLabel: "LIVE" };
-      if (dateEvent && strTime) {
-        const dt = new Date(`${dateEvent}T${strTime.slice(0, 8)}`);
-        if (!isNaN(dt.getTime())) {
-          const diffMin = Math.round((dt.getTime() - Date.now()) / 60000);
-          if (diffMin <= 0 && diffMin > -240) return { when: "LIVE", startOffsetMin: diffMin, timeLabel: "LIVE" };
-          if (diffMin > 0 && diffMin <= 45) return { when: "SOON", startOffsetMin: diffMin, timeLabel: `Starts in ${diffMin}m` };
-          return { when: dateEvent === tomorrowStr ? "TOMORROW" : "TODAY", startOffsetMin: diffMin, timeLabel: strTime.slice(0, 5) };
-        }
-      }
-      return { when: dateEvent === tomorrowStr ? "TOMORROW" : "TODAY", startOffsetMin: 999, timeLabel: strTime ? strTime.slice(0, 5) : "TODAY" };
-    }
-
-    function normalizeApiEvents(apiEvents, forcedSport = "") {
-      const out = [];
-      for (const ev of apiEvents || []) {
-        const sportName = ev.strSport || forcedSport || "Sports";
-        const leagueName = ev.strLeague || (forcedSport === "Soccer" ? "Football Leagues" : "Cricket Leagues");
-        const title = ev.strEvent || `${ev.strHomeTeam} vs ${ev.strAwayTeam}`;
-        if (!isAllowedSport(sportName, leagueName, title)) continue;
-        const status = String(ev.strStatus || "").toLowerCase();
-        if (/ft|aet|pen|finished|postponed|cancelled|abd/.test(status)) continue;
-        const timing = classifyWhen(ev.strStatus, ev.dateEvent, ev.strTime);
-        out.push({
-          title, league: leagueName, sport: sportName === "Soccer" ? "Football" : sportName,
-          when: timing.when, startOffsetMin: timing.startOffsetMin, timeLabel: timing.timeLabel,
-          home: ev.strHomeTeam || "Home", away: ev.strAwayTeam || "Away",
-          homeBadge: ev.strHomeTeamBadge || "", awayBadge: ev.strAwayTeamBadge || "", links: []
-        });
-      }
-      return out;
-    }
-
-    async function fetchEventsAuto() {
-      const collected = [];
-      try { const r = await fetch(`${EVENTS_SOURCE}?t=${Date.now()}`); if (r.ok) { const j = await r.json(); if (Array.isArray(j)) collected.push(...j.filter(e => isAllowedSport(e.sport, e.league, e.title))); } } catch {}
-      for (const url of SPORTS_API_URLS) {
-        try { const r = await fetch(url); if (!r.ok) continue; const j = await r.json(); if (Array.isArray(j.events)) collected.push(...normalizeApiEvents(j.events, url.includes("Soccer") ? "Soccer" : "Cricket")); } catch {}
-      }
-      if (!collected.length) collected.push(...FALLBACK_MATCH_EVENTS.map(ev => ({ ...ev })));
-      const rank = { LIVE: 0, SOON: 1, TODAY: 2, TOMORROW: 3 };
-      collected.sort((a, b) => (rank[a.when] ?? 9) - (rank[b.when] ?? 9) || (a.startOffsetMin ?? 999) - (b.startOffsetMin ?? 999));
-      liveEvents = collected;
-      lastEventsSync = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      renderNotifications();
-    }
-
-    function renderNotifications() {
-      const box = document.getElementById("notifList");
-      box.innerHTML = liveEvents.length ? "" : `<div style="color:#64748b;font-size:12px;">No match alerts right now.</div>`;
-      liveEvents.slice(0, 12).forEach(ev => {
-        const card = document.createElement("div"); card.className = "notif-card";
-        card.innerHTML = `<div class="notif-tag">${esc(ev.when)} ${esc(ev.sport)}</div><div class="notif-title">${esc(ev.title)}</div><div class="notif-date">${esc(ev.league)}</div>`;
-        card.onclick = () => { closePanels(); openMatchChannelsModal(ev); };
-        box.appendChild(card);
-      });
-    }
-
-    function openMatchChannelsModal(ev) {
-      const options = buildMatchChannelOptions(ev);
-      document.getElementById("modalTitle").textContent = ev.title;
-      document.getElementById("modalSub").textContent = `${ev.when} • ${ev.league} — Choose a channel`;
-      const list = document.getElementById("modalList"); list.innerHTML = "";
-      if (!options.length) {
-        list.innerHTML = `<div style="font-size:12px;color:#64748b;padding:8px 0;">No matching sports channels found in playlist.</div>`;
-      } else {
-        options.forEach(opt => {
-          const btn = document.createElement("button"); btn.className = "modal-link-btn";
-          btn.innerHTML = `<span>${esc(opt.label)}</span><span class="modal-link-tag">${esc(opt.tag)}</span>`;
-          btn.onclick = () => { document.getElementById("linkModal").classList.remove("open"); playStream(`${ev.title} (${opt.label})`, [{ label: opt.label, url: opt.url }], 0); };
-          list.appendChild(btn);
-        });
-      }
-      document.getElementById("linkModal").classList.add("open");
-    }
-
     function openLinkModal(title, links) {
       const valid = (links || []).filter(l => l && l.url);
       if (!valid.length) return playStream(title, [], 0);
       if (valid.length === 1) return playStream(title, valid, 0);
       document.getElementById("modalTitle").textContent = `Multiple Link Available — ${title}`;
-      document.getElementById("modalSub").textContent = "Tap a link to play";
       const list = document.getElementById("modalList"); list.innerHTML = "";
       valid.forEach((l, idx) => {
-        const btn = document.createElement("button"); btn.className = "modal-link-btn";
-        btn.innerHTML = `<span>${esc(l.label || `LINK ${idx + 1}`)}</span><span class="modal-link-tag">PLAY</span>`;
+        const btn = document.createElement("button"); btn.className = "modal-link-btn"; btn.textContent = l.label || `LINK ${idx + 1}`;
         btn.onclick = () => { document.getElementById("linkModal").classList.remove("open"); playStream(title, valid, idx); };
         list.appendChild(btn);
       });
@@ -690,7 +519,7 @@
 
     function renderCountryChips() {
       const counts = {};
-      channels.forEach(c => { if (!EXCLUDED_COUNTRIES.has(c.country)) counts[c.country] = (counts[c.country] || 0) + 1; });
+      channels.forEach(c => { if (!EXCLUDED_COUNTRIES.has(c.country) && isChannelValidForCountry(c, c.country)) counts[c.country] = (counts[c.country] || 0) + 1; });
       const codes = sortCountries(Object.keys(counts), counts);
       const el = document.getElementById("countryChips"); el.innerHTML = "";
       codes.forEach(code => {
@@ -720,56 +549,13 @@
       return wrap;
     }
 
-    function renderEvents() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = liveEvents.filter(ev => {
-        if (!isAllowedSport(ev.sport, ev.league, ev.title)) return false;
-        if (eventFilter !== "ALL" && ev.when !== eventFilter) return false;
-        if (q && !`${ev.title} ${ev.league} ${ev.home} ${ev.away}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
-      document.getElementById("totalCount").textContent = `${filtered.length} ev`;
-      contentArea.innerHTML = "";
-      const liveCount = liveEvents.filter(e => e.when === "LIVE").length;
-      const soonCount = liveEvents.filter(e => e.when === "SOON").length;
-      const banner = document.createElement("div"); banner.className = "auto-banner";
-      banner.innerHTML = `<span>Auto Live Sync: ${liveCount} LIVE • ${soonCount} STARTING SOON</span><span class="auto-pill">${esc(lastEventsSync || "AUTO")}</span>`;
-      contentArea.appendChild(banner);
-      if (!filtered.length) { contentArea.insertAdjacentHTML("beforeend", `<div style="padding:28px;text-align:center;color:#64748b;font-weight:700;">No live Cricket or Football matches right now.</div>`); return; }
-
-      const groups = {};
-      filtered.forEach(ev => { const k = (ev.when === "LIVE" || ev.when === "SOON") ? "LIVE & STARTING SOON" : (ev.league || "Cricket & Football"); groups[k] = groups[k] || []; groups[k].push(ev); });
-      Object.keys(groups).forEach(league => {
-        const items = groups[league];
-        const title = document.createElement("div"); title.className = "league-title"; title.textContent = league;
-        const sub = document.createElement("div"); sub.className = "league-sub"; sub.textContent = items[0].sport || "Cricket / Football";
-        const row = document.createElement("div"); row.className = "ev-row";
-        items.forEach(ev => {
-          const card = document.createElement("div"); card.className = "ev-card " + (ev.when === "LIVE" ? "is-live" : (ev.when === "SOON" ? "is-soon" : ""));
-          const badgeHtml = ev.when === "LIVE" ? `<span class="live-dot">LIVE</span>` : (ev.when === "SOON" ? `<span class="soon-badge">${esc(ev.timeLabel || "SOON")}</span>` : `<span>${esc(ev.timeLabel || ev.when)}</span>`);
-          const chCount = buildMatchChannelOptions(ev).length;
-          card.innerHTML = `
-            <div class="ev-head">${badgeHtml}<span>CHANNELS</span></div>
-            <div class="ev-body">
-              <div class="ev-team"><div class="team-badge">${ev.homeBadge ? `<img src="${esc(ev.homeBadge)}" alt="" referrerpolicy="no-referrer">` : esc(ev.home.slice(0,2).toUpperCase())}</div><div class="ev-team-name">${esc(ev.home)}</div></div>
-              <div class="ev-vs">VS</div>
-              <div class="ev-team"><div class="team-badge">${ev.awayBadge ? `<img src="${esc(ev.awayBadge)}" alt="" referrerpolicy="no-referrer">` : esc(ev.away.slice(0,2).toUpperCase())}</div><div class="ev-team-name">${esc(ev.away)}</div></div>
-            </div>
-            <div class="ev-ch-hint">Tap to pick channel (${chCount} available)</div>
-          `;
-          card.onclick = () => openMatchChannelsModal(ev);
-          row.appendChild(card);
-        });
-        contentArea.appendChild(title); contentArea.appendChild(sub); contentArea.appendChild(row);
-      });
-    }
-
     function getFilteredChannels(strictCountry = null) {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const cat = document.getElementById("categorySelect").value;
       const countryTarget = strictCountry || selectedCountry;
       return channels.filter(ch => {
         if (EXCLUDED_COUNTRIES.has(ch.country)) return false;
+        if (!isChannelValidForCountry(ch, ch.country)) return false;
         const favKey = (ch.links && ch.links[0] && ch.links[0].url) || ch.name;
         if (currentTab === "FAV" && !favorites.has(favKey)) return false;
         if (currentTab === "RADIO" && ch.category !== "Radio") return false;
@@ -781,10 +567,6 @@
     }
 
     function render() {
-      const isEv = currentTab === "EVENTS";
-      document.getElementById("eventFilters").style.display = isEv ? "block" : "none";
-      document.getElementById("tvFilters").style.display = isEv ? "none" : "block";
-      if (isEv) return renderEvents();
       renderExploreCats(); renderCountryChips(); contentArea.innerHTML = "";
       if (expandedCountry) {
         const sub = getFilteredChannels(expandedCountry);
@@ -807,7 +589,7 @@
       sortCountries(Object.keys(groups), counts).forEach(code => {
         const items = groups[code];
         const head = document.createElement("div"); head.className = "section-head";
-        head.innerHTML = `<h2 class="section-title">${COUNTRY_NAMES[code] || code}</h2><button class="link-btn">See All &gt;</button>`;
+        head.innerHTML = `<h2 class="section-title">${COUNTRY_NAMES[code] || code} (${items.length})</h2><button class="link-btn">See All &gt;</button>`;
         head.querySelector(".link-btn").onclick = () => { expandedCountry = code; render(); };
         contentArea.appendChild(head);
         const strip = document.createElement("div"); strip.className = "ch-strip";
@@ -820,6 +602,12 @@
     function showNoSignal() { clearTimers(); noSignalBox.classList.add("show"); if (activeSession.links.length > 1) retryTimer = setTimeout(() => { playStream(activeSession.title, activeSession.links, (activeSession.idx + 1) % activeSession.links.length); }, 5000); }
     function hideNoSignal() { clearTimers(); noSignalBox.classList.remove("show"); }
 
+    function scheduleAutoHideUI() {
+      if (uiHideTimer) clearTimeout(uiHideTimer);
+      if (!streamPlayer.classList.contains("landscape-fs")) return;
+      uiHideTimer = setTimeout(() => streamPlayer.classList.add("hide-ui"), 2800);
+    }
+
     async function playStream(title, links, idx = 0) {
       const valid = (links || []).filter(l => l && l.url);
       activeSession = { title, links: valid, idx }; hideNoSignal();
@@ -827,6 +615,7 @@
       document.getElementById("pTitle").textContent = title;
       document.getElementById("pMeta").textContent = `${(item && item.label) || "NO LINK"} • ${preferHD ? "HD / ABR" : "1G-2G SAVER"}`;
       streamPlayer.classList.add("open"); streamPlayer.classList.remove("hide-ui");
+      scheduleAutoHideUI();
       if (hls) { hls.destroy(); hls = null; }
       if (shakaPlayer) { try { await shakaPlayer.unload(); } catch {} }
       if (!item || !item.url) return showNoSignal();
@@ -849,55 +638,47 @@
     }
 
     function applyVideoTransform(showBadge = true) {
-      zoomScale = Math.max(1, Math.min(3, zoomScale));
-      const maxX = Math.max(0, (zoomScale - 1) * 180);
-      const maxY = Math.max(0, (zoomScale - 1) * 120);
+      zoomScale = Math.max(1, Math.min(3.5, zoomScale));
+      const maxX = Math.max(0, (zoomScale - 1) * 220);
+      const maxY = Math.max(0, (zoomScale - 1) * 140);
       panX = Math.max(-maxX, Math.min(maxX, panX));
       panY = Math.max(-maxY, Math.min(maxY, panY));
       videoEl.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
-      const pct = Math.round(zoomScale * 100);
-      zoomSlider.value = String(pct);
-      document.getElementById("resetZoomBtn").textContent = `${zoomScale.toFixed(1).replace(/\.0$/, "")}x`;
       if (showBadge && streamPlayer.classList.contains("landscape-fs")) {
-        zoomIndicator.textContent = `${pct}%`;
+        zoomIndicator.textContent = `${Math.round(zoomScale * 100)}%`;
         zoomIndicator.classList.add("show");
         if (zoomHideTimer) clearTimeout(zoomHideTimer);
-        zoomHideTimer = setTimeout(() => zoomIndicator.classList.remove("show"), 900);
+        zoomHideTimer = setTimeout(() => zoomIndicator.classList.remove("show"), 800);
       }
     }
 
-    function hideZoomBadgeNow() {
-      if (zoomHideTimer) { clearTimeout(zoomHideTimer); zoomHideTimer = null; }
-      zoomIndicator.classList.remove("show");
-    }
-
-    function resetZoom() {
-      zoomScale = 1; panX = 0; panY = 0;
-      applyVideoTransform(false);
-      hideZoomBadgeNow();
-    }
+    function hideZoomBadgeNow() { if (zoomHideTimer) { clearTimeout(zoomHideTimer); zoomHideTimer = null; } zoomIndicator.classList.remove("show"); }
+    function resetZoom() { zoomScale = 1; panX = 0; panY = 0; applyVideoTransform(false); hideZoomBadgeNow(); }
 
     function enterLandscapeFullscreen() {
       streamPlayer.classList.add("landscape-fs");
       streamPlayer.style.left = ""; streamPlayer.style.top = ""; streamPlayer.style.bottom = "";
       resetZoom();
+      scheduleAutoHideUI();
       try { screen.orientation?.lock?.("landscape").catch(() => {}); } catch {}
     }
 
     function exitLandscapeFullscreen() {
-      streamPlayer.classList.remove("landscape-fs");
+      if (uiHideTimer) { clearTimeout(uiHideTimer); uiHideTimer = null; }
+      streamPlayer.classList.remove("landscape-fs", "hide-ui");
       resetZoom();
       try { screen.orientation?.unlock?.(); } catch {}
     }
 
-    // Pinch-to-zoom & pan inside landscape fullscreen
+    // Pinch-to-zoom, pan & tap-to-toggle controls in landscape fullscreen
     (() => {
       let pinchStartDist = 0, pinchStartScale = 1;
-      let panStartX = 0, panStartY = 0, isPanning = false;
+      let panStartX = 0, panStartY = 0, isPanning = false, touchMoved = false;
       const dist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
 
       playerStage.addEventListener("touchstart", (e) => {
         if (!streamPlayer.classList.contains("landscape-fs") || streamPlayer.classList.contains("locked")) return;
+        touchMoved = false;
         if (e.touches.length === 2) {
           isPanning = false;
           pinchStartDist = dist(e.touches[0], e.touches[1]);
@@ -911,10 +692,10 @@
 
       playerStage.addEventListener("touchmove", (e) => {
         if (!streamPlayer.classList.contains("landscape-fs") || streamPlayer.classList.contains("locked")) return;
+        touchMoved = true;
         if (e.touches.length === 2 && pinchStartDist > 0) {
           e.preventDefault();
-          const ratio = dist(e.touches[0], e.touches[1]) / pinchStartDist;
-          zoomScale = pinchStartScale * ratio;
+          zoomScale = pinchStartScale * (dist(e.touches[0], e.touches[1]) / pinchStartDist);
           applyVideoTransform(true);
         } else if (e.touches.length === 1 && isPanning && zoomScale > 1.02) {
           e.preventDefault();
@@ -925,12 +706,20 @@
       }, { passive: false });
 
       playerStage.addEventListener("touchend", (e) => {
+        if (!streamPlayer.classList.contains("landscape-fs")) return;
         if (e.touches.length < 2) pinchStartDist = 0;
-        if (e.touches.length === 0) { isPanning = false; hideZoomBadgeNow(); }
+        if (e.touches.length === 0) {
+          isPanning = false;
+          hideZoomBadgeNow();
+          if (!touchMoved && !e.target.closest("button, input")) {
+            streamPlayer.classList.toggle("hide-ui");
+            if (!streamPlayer.classList.contains("hide-ui")) scheduleAutoHideUI();
+          }
+        }
       });
     })();
 
-    // Floating drag when not in fullscreen
+    // Mini player drag & tap
     (() => {
       let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, moved = false;
       streamPlayer.addEventListener("pointerdown", (e) => {
@@ -952,22 +741,13 @@
     videoEl.addEventListener("play", () => document.getElementById("playPauseBtn").textContent = "❚❚");
     videoEl.addEventListener("pause", () => document.getElementById("playPauseBtn").textContent = "▶");
 
-    document.getElementById("playPauseBtn").onclick = () => videoEl.paused ? videoEl.play() : videoEl.pause();
-    document.getElementById("rew10Btn").onclick = () => { if (isFinite(videoEl.currentTime)) videoEl.currentTime = Math.max(0, videoEl.currentTime - 10); };
-    document.getElementById("fwd10Btn").onclick = () => { if (isFinite(videoEl.currentTime)) videoEl.currentTime += 10; };
-    document.getElementById("seekBar").oninput = (e) => { if (isFinite(videoEl.duration)) videoEl.currentTime = (e.target.value / 100) * videoEl.duration; };
-    document.getElementById("lockBtn").onclick = (e) => { streamPlayer.classList.toggle("locked"); e.target.textContent = streamPlayer.classList.contains("locked") ? "🔒" : "🔓"; };
+    document.getElementById("playPauseBtn").onclick = () => { videoEl.paused ? videoEl.play() : videoEl.pause(); scheduleAutoHideUI(); };
+    document.getElementById("rew10Btn").onclick = () => { if (isFinite(videoEl.currentTime)) videoEl.currentTime = Math.max(0, videoEl.currentTime - 10); scheduleAutoHideUI(); };
+    document.getElementById("fwd10Btn").onclick = () => { if (isFinite(videoEl.currentTime)) videoEl.currentTime += 10; scheduleAutoHideUI(); };
+    document.getElementById("seekBar").oninput = (e) => { if (isFinite(videoEl.duration)) videoEl.currentTime = (e.target.value / 100) * videoEl.duration; scheduleAutoHideUI(); };
+    document.getElementById("lockBtn").onclick = (e) => { streamPlayer.classList.toggle("locked"); e.target.textContent = streamPlayer.classList.contains("locked") ? "🔒" : "🔓"; scheduleAutoHideUI(); };
     document.getElementById("qualityBtn").onclick = (e) => { preferHD = !preferHD; e.target.textContent = preferHD ? "HD" : "1G/2G"; if (streamPlayer.classList.contains("open")) playStream(activeSession.title, activeSession.links, activeSession.idx); };
-
-    zoomSlider.addEventListener("input", (e) => {
-      zoomScale = Number(e.target.value) / 100;
-      if (zoomScale <= 1) { panX = 0; panY = 0; }
-      applyVideoTransform(true);
-    });
-    zoomSlider.addEventListener("change", hideZoomBadgeNow);
-    document.getElementById("resetZoomBtn").onclick = resetZoom;
-
-    document.getElementById("muteBtn").onclick = (e) => { videoEl.muted = !videoEl.muted; e.target.textContent = videoEl.muted ? "🔇" : "🔊"; };
+    document.getElementById("muteBtn").onclick = (e) => { videoEl.muted = !videoEl.muted; e.target.textContent = videoEl.muted ? "🔇" : "🔊"; scheduleAutoHideUI(); };
     document.getElementById("pipBtn").onclick = async () => { try { if (document.pictureInPictureElement) await document.exitPictureInPicture(); else if (videoEl.requestPictureInPicture) await videoEl.requestPictureInPicture(); } catch {} };
     document.getElementById("fsBtn").onclick = () => { if (streamPlayer.classList.contains("landscape-fs")) exitLandscapeFullscreen(); else enterLandscapeFullscreen(); };
     document.getElementById("closeBtn").onclick = () => { if (streamPlayer.classList.contains("landscape-fs")) { exitLandscapeFullscreen(); return; } hideNoSignal(); resetZoom(); if (hls) { hls.destroy(); hls = null; } videoEl.pause(); streamPlayer.classList.remove("open", "locked"); };
@@ -979,8 +759,8 @@
     document.getElementById("closeDrawerBtn").onclick = closePanels; document.getElementById("closeNotifBtn").onclick = closePanels; document.getElementById("backdrop").onclick = closePanels;
 
     document.getElementById("netStreamBtn").onclick = () => { closePanels(); const u = prompt("Enter stream URL:"); if (u && u.trim()) playStream("Network Stream", [{ label: "CUSTOM", url: u.trim() }], 0); };
-    document.getElementById("reloadPlaylistsBtn").onclick = async () => { closePanels(); await loadChannels(true); await fetchEventsAuto(); render(); };
-    document.getElementById("clearCacheBtn").onclick = async () => { closePanels(); localStorage.removeItem(CH_CACHE_KEY); await loadChannels(true); await fetchEventsAuto(); render(); };
+    document.getElementById("reloadPlaylistsBtn").onclick = async () => { closePanels(); await loadChannels(true); render(); };
+    document.getElementById("clearCacheBtn").onclick = async () => { closePanels(); localStorage.removeItem(CH_CACHE_KEY); await loadChannels(true); render(); };
     document.getElementById("shareAppBtn").onclick = () => { closePanels(); if (navigator.share) navigator.share({ title: "WORLD TV", url: location.href }).catch(() => {}); };
 
     async function loadChannels(force = false) {
@@ -988,7 +768,7 @@
         try {
           const cached = JSON.parse(localStorage.getItem(CH_CACHE_KEY) || "null");
           if (Array.isArray(cached) && cached.length) {
-            channels = cached.filter(c => !EXCLUDED_COUNTRIES.has(c.country));
+            channels = cached.filter(c => !EXCLUDED_COUNTRIES.has(c.country) && isChannelValidForCountry(c, c.country));
             render();
             loadLogoCatalog().then(() => render());
             return;
@@ -1013,22 +793,16 @@
           }
         }
       } catch {}
-      channels = connected;
+      channels = connected.filter(c => !EXCLUDED_COUNTRIES.has(c.country) && isChannelValidForCountry(c, c.country));
       try { localStorage.setItem(CH_CACHE_KEY, JSON.stringify(channels)); } catch {}
       render();
     }
 
     document.querySelectorAll(".tab").forEach(btn => { btn.onclick = () => { document.querySelectorAll(".tab").forEach(b => b.classList.remove("active")); btn.classList.add("active"); currentTab = btn.dataset.tab; expandedCountry = null; render(); }; });
-    document.querySelectorAll(".ev-chip").forEach(btn => { btn.onclick = () => { document.querySelectorAll(".ev-chip").forEach(b => b.classList.remove("active")); btn.classList.add("active"); eventFilter = btn.dataset.ev; render(); }; });
     document.getElementById("searchInput").oninput = render; document.getElementById("categorySelect").onchange = render;
-    document.getElementById("refreshBtn").onclick = async () => { await loadChannels(true); await fetchEventsAuto(); render(); };
+    document.getElementById("refreshBtn").onclick = async () => { await loadChannels(true); render(); };
 
-    (async () => {
-      await loadChannels(false);
-      await fetchEventsAuto();
-      render();
-      setInterval(async () => { await fetchEventsAuto(); if (currentTab === "EVENTS") renderEvents(); }, 120000);
-    })();
+    (async () => { await loadChannels(false); render(); })();
   </script>
 </body>
 </html>
