@@ -13,9 +13,6 @@
       --muted: #64748b;
       --blue: #1d4ed8;
       --border: #cbd5e1;
-      --green: #0f766e;
-      --purple: #5b21b6;
-      --red: #b91c1c;
     }
     * { box-sizing: border-box; }
     body {
@@ -23,7 +20,7 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 220px;
+      padding-bottom: 240px;
     }
     header {
       background: #fff;
@@ -33,218 +30,101 @@
       top: 0;
       z-index: 20;
     }
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .brand { font-size: 22px; font-weight: 900; letter-spacing: 0.4px; }
     .refresh-btn {
-      background: #fff;
-      color: var(--blue);
-      border: 2px solid var(--blue);
-      border-radius: 999px;
-      padding: 7px 18px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
+      background: #fff; color: var(--blue); border: 2px solid var(--blue);
+      border-radius: 999px; padding: 7px 18px; font-weight: 700; font-size: 14px; cursor: pointer;
     }
-    .tabs {
-      display: flex;
-      gap: 22px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
+    .tabs { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
     .tab {
-      border: none;
-      background: none;
-      padding: 10px 2px;
-      font-weight: 800;
-      font-size: 13px;
-      color: var(--muted);
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      white-space: nowrap;
+      border: none; background: none; padding: 10px 2px; font-weight: 800;
+      font-size: 13px; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap;
     }
     .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
 
     .container { max-width: 1120px; margin: 0 auto; padding: 14px 16px; }
-    .search-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
+    .search-row { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
     .search-input {
-      flex: 1;
-      padding: 11px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 15px;
-      background: #fff;
+      flex: 1; padding: 11px 14px; border: 1.5px solid var(--border);
+      border-radius: 12px; font-size: 15px; background: #fff;
     }
     .count-badge { font-weight: 800; font-size: 14px; white-space: nowrap; }
 
-    .chips {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-      scrollbar-width: none;
-    }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 14px 7px 8px;
-      border-radius: 999px;
-      border: 1.5px solid var(--blue);
-      background: #fff;
-      color: var(--blue);
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px;
+      border-radius: 999px; border: 1.5px solid var(--blue); background: #fff;
+      color: var(--blue); font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap;
     }
     .chip.active { background: var(--blue); color: #fff; }
     .chip-code {
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--blue);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 900;
+      width: 24px; height: 24px; border-radius: 999px; display: inline-flex;
+      align-items: center; justify-content: center; background: var(--blue); color: #fff; font-size: 11px; font-weight: 900;
     }
     .chip.active .chip-code { background: #fff; color: var(--blue); }
 
     select {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      background: #fff;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 14px;
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
+      border-radius: 12px; background: #fff; font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 14px;
     }
 
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 14px 0 10px;
-    }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 10px; }
     .section-title { font-size: 18px; font-weight: 800; margin: 0; }
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--blue);
-      font-weight: 800;
-      cursor: pointer;
-      font-size: 14px;
-    }
+    .link-btn { background: none; border: none; color: var(--blue); font-weight: 800; cursor: pointer; font-size: 14px; }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .card-wrap { display: flex; flex-direction: column; gap: 5px; }
     .card {
-      border-radius: 14px;
-      padding: 10px;
-      color: #fff;
-      min-height: 154px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
+      border-radius: 14px; padding: 10px; color: #fff; min-height: 154px;
+      display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
     }
     .card.t0 { background: linear-gradient(160deg, #0f766e, #064e3b); }
     .card.t1 { background: linear-gradient(160deg, #5b21b6, #3b0764); }
     .card.t2 { background: linear-gradient(160deg, #b91c1c, #7f1d1d); }
     .card-top { display: flex; justify-content: space-between; align-items: center; }
-    .code-pill {
-      background: rgba(255,255,255,0.22);
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 900;
-    }
+    .code-pill { background: rgba(255,255,255,0.22); padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 900; }
     .star { background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; padding: 0; }
     .abbr-box {
-      align-self: center;
-      background: rgba(255,255,255,0.16);
-      border-radius: 10px;
-      padding: 6px 12px;
-      font-size: 18px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
+      align-self: center; background: rgba(255,255,255,0.16);
+      border-radius: 10px; padding: 6px 12px; font-size: 18px; font-weight: 900; letter-spacing: 0.5px;
     }
     .card-name { text-align: center; font-size: 12px; font-weight: 800; line-height: 1.2; }
     .card-sub { text-align: center; font-size: 10px; opacity: 0.9; }
     .live-pill {
-      align-self: flex-end;
-      background: #16a34a;
-      color: #fff;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 900;
+      align-self: center; background: #16a34a; color: #fff;
+      padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 900;
     }
-    .card-caption {
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .card-caption { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Floating Mini Player (matching 3rd image) */
-    .mini-player {
+    /* Draggable Floating Player (grab anywhere: center, sides, bar) */
+    .float-player {
       position: fixed;
-      right: 12px;
+      left: 12px;
       bottom: 12px;
-      width: min(330px, calc(100vw - 24px));
-      background: #000;
-      border-radius: 12px;
+      width: min(350px, calc(100vw - 24px));
+      background: #0f172a;
+      border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
-      z-index: 40;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      z-index: 50;
       display: none;
+      touch-action: none;
+      cursor: grab;
     }
-    .mini-player.open { display: block; }
-    .mini-player video { width: 100%; display: block; max-height: 200px; background: #000; }
-    .mini-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 5px 8px;
-      background: rgba(15,23,42,0.92);
-      color: #fff;
-      font-size: 11px;
-      gap: 6px;
+    .float-player.dragging { cursor: grabbing; }
+    .float-player.open { display: block; }
+    .float-player video { width: 100%; display: block; max-height: 220px; background: #000; }
+    .float-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 10px; background: #020617; color: #fff; font-size: 12px; gap: 8px;
     }
-    .mini-actions { display: flex; gap: 6px; }
-    .mini-btn {
-      background: #334155;
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 3px 7px;
-      font-size: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
+    .float-actions { display: flex; gap: 6px; }
+    .float-btn {
+      background: #334155; color: #fff; border: none; border-radius: 6px;
+      padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; text-decoration: none;
     }
   </style>
 </head>
@@ -284,13 +164,13 @@
     <div id="contentArea"></div>
   </main>
 
-  <div class="mini-player" id="miniPlayer">
+  <div class="float-player" id="floatPlayer">
     <video id="video" controls autoplay playsinline></video>
-    <div class="mini-bar">
-      <span id="miniTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Playing</span>
-      <div class="mini-actions">
-        <a class="mini-btn" id="vlcLink" href="#">VLC</a>
-        <button class="mini-btn" id="closeMini">✕</button>
+    <div class="float-bar">
+      <span id="floatTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Playing</span>
+      <div class="float-actions">
+        <a class="float-btn" id="vlcLink" href="#">VLC</a>
+        <button class="float-btn" id="closeFloat">✕</button>
       </div>
     </div>
   </div>
@@ -301,10 +181,10 @@
     const M3U_CACHE_KEY = "world_tv_m3u_v1";
 
     const COUNTRY_NAMES = {
-      PK: "Pakistan", IN: "India", AF: "Afghanistan", QA: "Qatar",
-      OM: "Oman", SA: "Saudi Arabia", IR: "Iran", IQ: "Iraq",
-      US: "United States", AU: "Australia", NZ: "New Zealand",
-      AZ: "Azerbaijan", MX: "Mexico", SK: "Slovakia", XK: "Kosovo", OTHER: "Other"
+      PK: "Pakistan", IN: "India", AF: "Afghanistan", SA: "Saudi Arabia",
+      QA: "Qatar", OM: "Oman", IR: "Iran", IQ: "Iraq", US: "United States",
+      AU: "Australia", NZ: "New Zealand", AZ: "Azerbaijan", MX: "Mexico",
+      SK: "Slovakia", XK: "Kosovo", OTHER: "Other"
     };
 
     let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
@@ -317,10 +197,18 @@
 
     const videoEl = document.getElementById("video");
     const contentArea = document.getElementById("contentArea");
+    const floatPlayer = document.getElementById("floatPlayer");
 
     function inferCountry(tvgId, name) {
       const m = (tvgId || "").match(/\.([A-Za-z]{2,3})$/);
-      if (m) return m[1].toUpperCase();
+      if (m) {
+        const code = m[1].toUpperCase();
+        return code === "UK" ? "GB" : code;
+      }
+      if (/\b(ksa|saudi)\b/i.test(name)) return "SA";
+      if (/\b(pak|pakistan)\b/i.test(name)) return "PK";
+      if (/\b(india|dd sports)\b/i.test(name)) return "IN";
+      if (/\b(afghan)\b/i.test(name)) return "AF";
       const b = (name || "").match(/\(([A-Z]{2})\)/);
       return b ? b[1].toUpperCase() : "OTHER";
     }
@@ -328,7 +216,7 @@
     function inferCategory(name, group, url) {
       const t = `${name} ${group} ${url}`.toLowerCase();
       if (/radio|fm|am\b/.test(t)) return "Radio";
-      if (/sport|cricket|football|soccer|cup/.test(t)) return "Sports";
+      if (/sport|cricket|football|soccer|cup|ksa sports|dd sports/.test(t)) return "Sports";
       if (/news|geo|ary|samaa|bbc|cnn|aljazeera/.test(t)) return "News";
       if (/kids|cartoon|nick|disney/.test(t)) return "Kids";
       if (/movie|cinema|film|bollywood/.test(t)) return "Movies";
@@ -347,6 +235,7 @@
           const tvg = (line.match(/tvg-id="([^"]*)"/i) || [])[1] || "";
           const grp = (line.match(/group-title="([^"]*)"/i) || [])[1] || "";
           const name = line.split(",").slice(1).join(",").trim() || "Channel";
+          if (/geo-blocked/i.test(name)) { cur = null; continue; }
           const country = inferCountry(tvg, name);
           cur = { name, country, category: inferCategory(name, grp, ""), urls: [] };
         } else if (!line.startsWith("#") && cur) {
@@ -478,9 +367,9 @@
 
     async function playChannel(ch) {
       const url = ch.urls[0];
-      document.getElementById("miniTitle").textContent = ch.name;
+      document.getElementById("floatTitle").textContent = ch.name;
       document.getElementById("vlcLink").href = "vlc://" + url;
-      document.getElementById("miniPlayer").classList.add("open");
+      floatPlayer.classList.add("open");
 
       if (hls) { hls.destroy(); hls = null; }
       if (shakaPlayer) { try { await shakaPlayer.unload(); } catch {} }
@@ -499,6 +388,53 @@
       videoEl.src = url;
       videoEl.play().catch(() => {});
     }
+
+    // Drag anywhere on the floating player (center, sides, or bar)
+    (() => {
+      let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0, moved = false;
+
+      floatPlayer.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button, a")) return;
+        dragging = true;
+        moved = false;
+        floatPlayer.classList.add("dragging");
+        const rect = floatPlayer.getBoundingClientRect();
+        origX = rect.left;
+        origY = rect.top;
+        startX = e.clientX;
+        startY = e.clientY;
+        floatPlayer.style.left = origX + "px";
+        floatPlayer.style.top = origY + "px";
+        floatPlayer.style.right = "auto";
+        floatPlayer.style.bottom = "auto";
+        floatPlayer.setPointerCapture(e.pointerId);
+      });
+
+      floatPlayer.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+        const maxX = window.innerWidth - floatPlayer.offsetWidth - 6;
+        const maxY = window.innerHeight - floatPlayer.offsetHeight - 6;
+        const nx = Math.max(6, Math.min(maxX, origX + dx));
+        const ny = Math.max(6, Math.min(maxY, origY + dy));
+        floatPlayer.style.left = nx + "px";
+        floatPlayer.style.top = ny + "px";
+      });
+
+      function stopDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        floatPlayer.classList.remove("dragging");
+        if (moved && e.target === videoEl) {
+          const swallowClick = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+          videoEl.addEventListener("click", swallowClick, { capture: true, once: true });
+        }
+      }
+      floatPlayer.addEventListener("pointerup", stopDrag);
+      floatPlayer.addEventListener("pointercancel", stopDrag);
+    })();
 
     async function loadFromRepo() {
       for (const src of PLAYLIST_SOURCES) {
@@ -533,10 +469,10 @@
     document.getElementById("searchInput").oninput = render;
     document.getElementById("categorySelect").onchange = render;
     document.getElementById("refreshBtn").onclick = loadFromRepo;
-    document.getElementById("closeMini").onclick = () => {
+    document.getElementById("closeFloat").onclick = () => {
       if (hls) { hls.destroy(); hls = null; }
       videoEl.pause();
-      document.getElementById("miniPlayer").classList.remove("open");
+      floatPlayer.classList.remove("open");
     };
 
     loadFromRepo();
