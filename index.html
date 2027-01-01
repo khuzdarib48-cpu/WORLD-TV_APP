@@ -117,11 +117,12 @@
     }
     .card-caption { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+    /* HD Streamz-style Overlay Player */
     .stream-player {
       position: fixed; left: 12px; bottom: 12px;
       width: min(390px, calc(100vw - 24px));
-      background: #000; border-radius: 14px; overflow: hidden;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.6); z-index: 60;
+      background: #000; border-radius: 8px; overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.65); z-index: 60;
       display: none; touch-action: none; user-select: none;
     }
     .stream-player.open { display: block; }
@@ -134,7 +135,8 @@
 
     .p-overlay {
       position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between;
-      padding: 8px 10px; background: linear-gradient(to bottom, rgba(0,0,0,0.65), transparent 35%, transparent 65%, rgba(0,0,0,0.75));
+      padding: 8px 10px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent 32%, transparent 62%, rgba(0,0,0,0.85));
       transition: opacity 0.2s;
     }
     .stream-player.hide-ui .p-overlay { opacity: 0; pointer-events: none; }
@@ -143,19 +145,20 @@
     .stream-player.locked .p-seek,
     .stream-player.locked .p-bottom > :not(#lockBtn) { display: none; }
 
-    .p-top { display: flex; justify-content: space-between; align-items: center; color: #fff; font-size: 13px; font-weight: 800; gap: 8px; }
+    .p-top { display: flex; justify-content: space-between; align-items: center; color: #fff; font-size: 13px; font-weight: 700; gap: 8px; }
     .p-icon-btn {
-      background: rgba(15,23,42,0.72); color: #fff; border: none; border-radius: 8px;
-      padding: 5px 9px; font-size: 13px; font-weight: 800; cursor: pointer;
+      background: transparent; color: #fff; border: none; border-radius: 6px;
+      padding: 4px 7px; font-size: 16px; font-weight: 800; cursor: pointer;
     }
-    .p-center { display: flex; justify-content: center; align-items: center; gap: 28px; }
+    .p-center { display: flex; justify-content: center; align-items: center; gap: 34px; }
     .p-big-btn {
-      width: 52px; height: 52px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.85);
-      background: rgba(15,23,42,0.65); color: #fff; font-size: 20px; font-weight: 900; cursor: pointer;
+      width: 56px; height: 56px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.9);
+      background: rgba(0,0,0,0.55); color: #fff; font-size: 20px; font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
     }
     .p-seek { display: flex; align-items: center; gap: 8px; color: #fff; font-size: 11px; font-weight: 700; }
-    .p-seek input { flex: 1; accent-color: #ef4444; cursor: pointer; }
-    .p-bottom { display: flex; justify-content: space-around; align-items: center; padding-top: 4px; }
+    .p-seek input { flex: 1; height: 4px; accent-color: #ef4444; cursor: pointer; }
+    .p-bottom { display: flex; justify-content: space-between; align-items: center; padding: 2px 18px 0; }
 
     footer.app-footer {
       max-width: 1120px; margin: 36px auto 16px; padding: 14px 16px;
@@ -215,13 +218,14 @@
     <span>All Streams</span>
   </footer>
 
+  <!-- HD Streamz-style Draggable Player -->
   <div class="stream-player" id="streamPlayer">
     <div class="player-stage" id="playerStage">
       <video id="video" autoplay playsinline></video>
       <div class="p-overlay" id="pOverlay">
         <div class="p-top">
           <span id="pTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Playing</span>
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:4px;">
             <button class="p-icon-btn" id="fsBtn" title="Fullscreen">⛶</button>
             <button class="p-icon-btn" id="closeBtn" title="Close">✕</button>
           </div>
@@ -234,12 +238,13 @@
           <div class="p-seek">
             <span id="curTime">00:00</span>
             <input type="range" id="seekBar" min="0" max="100" value="0" />
-            <span id="durTime">LIVE</span>
+            <span id="durTime">00:00</span>
           </div>
           <div class="p-bottom">
             <button class="p-icon-btn" id="lockBtn" title="Lock">🔓</button>
             <button class="p-icon-btn" id="muteBtn" title="Mute">🔊</button>
-            <button class="p-icon-btn" id="speedBtn" title="Speed">1x</button>
+            <button class="p-icon-btn" id="pipBtn" title="Picture in Picture">⧉</button>
+            <button class="p-icon-btn" id="speedBtn" title="Speed">⚙</button>
           </div>
         </div>
       </div>
@@ -248,26 +253,34 @@
 
   <script>
     const PLAYLIST_SOURCES = ["./playlist.m3u", "./channels.m3u"];
+    const FALLBACK_PLAYLISTS = [
+      "https://iptv-org.github.io/iptv/countries/pk.m3u",
+      "https://iptv-org.github.io/iptv/countries/in.m3u",
+      "https://iptv-org.github.io/iptv/countries/ir.m3u",
+      "https://iptv-org.github.io/iptv/countries/af.m3u",
+      "https://iptv-org.github.io/iptv/countries/sa.m3u"
+    ];
     const EVENTS_SOURCE = "./events.json";
     const FAV_KEY = "world_tv_favs_v1";
     const M3U_CACHE_KEY = "world_tv_m3u_v1";
-    const PRIORITY_ORDER = ["PK", "IN", "SA", "AE", "QA", "OM", "AF", "US", "GB"];
+    const PRIORITY_ORDER = ["PK", "IN", "IR", "AF", "SA", "AE", "QA", "OM", "US", "GB"];
 
     const COUNTRY_NAMES = {
-      PK: "Pakistan", IN: "India", SA: "Saudi Arabia", AF: "Afghanistan",
-      QA: "Qatar", OM: "Oman", AE: "UAE", IR: "Iran", IQ: "Iraq",
-      US: "United States", GB: "United Kingdom", AU: "Australia", NZ: "New Zealand",
-      AZ: "Azerbaijan", MX: "Mexico", SK: "Slovakia", XK: "Kosovo", OTHER: "Other"
+      PK: "Pakistan", IN: "India", IR: "Iran", AF: "Afghanistan",
+      SA: "Saudi Arabia", QA: "Qatar", OM: "Oman", AE: "UAE",
+      IQ: "Iraq", US: "United States", GB: "United Kingdom",
+      AU: "Australia", NZ: "New Zealand", AZ: "Azerbaijan",
+      MX: "Mexico", SK: "Slovakia", XK: "Kosovo", OTHER: "Other"
     };
 
     const COUNTRY_KEYWORDS = [
       ["PK", /\b(pak|pakistan|ary|geo|samaa|hum|express|bol|ptv|92 news|24 news|urdu|lahore|karachi|islamabad|khyber|sindh)\b/i],
       ["IN", /\b(india|dd |star |zee|sony|colors|aaj tak|ndtv|republic|b4u|mtv india|hindi|tamil|telugu|malayalam|kannada|marathi|bengali|punjabi)\b/i],
-      ["SA", /\b(ksa|saudi|al arabiya|al hadath|al ekhbariya|quran|sunnah|mbc|rotana)\b/i],
+      ["IR", /\b(iran|irib|press tv|hispan|farsi|tehran)\b/i],
       ["AF", /\b(afghan|tolo|lemars|kabul)\b/i],
+      ["SA", /\b(ksa|saudi|al arabiya|al hadath|al ekhbariya|quran|sunnah|mbc|rotana)\b/i],
       ["AE", /\b(dubai|abu dhabi|sharjah|uae|mbc persia)\b/i],
       ["QA", /\b(qatar|al jazeera|bein)\b/i],
-      ["IR", /\b(iran|irib|press tv|hispan)\b/i],
       ["IQ", /\b(iraq|baghdad|rudaw|kurdsat)\b/i],
       ["OM", /\b(oman)\b/i],
       ["US", /\b(usa|us |cnn|fox|cbs|nbc|abc|espn)\b/i],
@@ -324,7 +337,7 @@
       return "General";
     }
 
-    function parseM3U(text) {
+    function parseM3U(text, forcedCountry = "") {
       const lines = text.split(/\r?\n/);
       const map = new Map();
       let cur = null;
@@ -337,7 +350,7 @@
           const rawName = line.split(",").slice(1).join(",").trim() || "Channel";
           if (/geo-blocked/i.test(rawName)) { cur = null; continue; }
           const name = shortName(rawName);
-          const country = inferCountry(tvg, rawName, grp);
+          const country = forcedCountry || inferCountry(tvg, rawName, grp);
           cur = { name, country, category: inferCategory(name, grp, ""), urls: [] };
         } else if (!line.startsWith("#") && cur) {
           cur.category = inferCategory(cur.name, cur.category, line);
@@ -346,6 +359,16 @@
           else if (!map.get(key).urls.includes(line)) map.get(key).urls.push(line);
           cur = null;
         }
+      }
+      return [...map.values()];
+    }
+
+    function mergeChannels(primary, extra) {
+      const map = new Map();
+      for (const ch of primary) map.set(`${ch.country}|${ch.name.toLowerCase()}`, ch);
+      for (const ch of extra) {
+        const k = `${ch.country}|${ch.name.toLowerCase()}`;
+        if (!map.has(k)) map.set(k, ch);
       }
       return [...map.values()];
     }
@@ -542,7 +565,7 @@
       videoEl.src = url; videoEl.onerror = next; videoEl.play().catch(() => {});
     }
 
-    const fmt = s => !isFinite(s) ? "LIVE" : `${String(Math.floor(s/60)).padStart(2,"0")}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+    const fmt = s => !isFinite(s) ? "00:00" : `${String(Math.floor(s/60)).padStart(2,"0")}:${String(Math.floor(s%60)).padStart(2,"0")}`;
     videoEl.addEventListener("timeupdate", () => {
       document.getElementById("curTime").textContent = fmt(videoEl.currentTime);
       document.getElementById("durTime").textContent = fmt(videoEl.duration);
@@ -557,8 +580,21 @@
     document.getElementById("fwd10Btn").onclick = () => { if (isFinite(videoEl.currentTime)) videoEl.currentTime += 10; };
     document.getElementById("seekBar").oninput = (e) => { if (isFinite(videoEl.duration)) videoEl.currentTime = (e.target.value / 100) * videoEl.duration; };
     document.getElementById("muteBtn").onclick = (e) => { videoEl.muted = !videoEl.muted; e.target.textContent = videoEl.muted ? "🔇" : "🔊"; };
-    document.getElementById("speedBtn").onclick = (e) => { speedIdx = (speedIdx + 1) % SPEEDS.length; videoEl.playbackRate = SPEEDS[speedIdx]; e.target.textContent = SPEEDS[speedIdx] + "x"; };
-    document.getElementById("lockBtn").onclick = (e) => { streamPlayer.classList.toggle("locked"); e.target.textContent = streamPlayer.classList.contains("locked") ? "🔒" : "🔓"; };
+    document.getElementById("pipBtn").onclick = async () => {
+      try {
+        if (document.pictureInPictureElement) await document.exitPictureInPicture();
+        else if (videoEl.requestPictureInPicture) await videoEl.requestPictureInPicture();
+      } catch {}
+    };
+    document.getElementById("speedBtn").onclick = (e) => {
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      videoEl.playbackRate = SPEEDS[speedIdx];
+      e.target.title = `Speed: ${SPEEDS[speedIdx]}x`;
+    };
+    document.getElementById("lockBtn").onclick = (e) => {
+      streamPlayer.classList.toggle("locked");
+      e.target.textContent = streamPlayer.classList.contains("locked") ? "🔒" : "🔓";
+    };
     document.getElementById("fsBtn").onclick = () => streamPlayer.classList.toggle("fullscreen");
     document.getElementById("closeBtn").onclick = () => {
       if (hls) { hls.destroy(); hls = null; }
@@ -601,6 +637,7 @@
         }
       } catch {}
 
+      let localChannels = [];
       for (const src of PLAYLIST_SOURCES) {
         try {
           const r = await fetch(src + "?t=" + Date.now());
@@ -608,15 +645,36 @@
           const text = await r.text();
           if (text.includes("#EXTINF")) {
             try { localStorage.setItem(M3U_CACHE_KEY, text); } catch {}
-            channels = parseM3U(text);
-            render();
-            return;
+            localChannels = parseM3U(text);
+            break;
           }
         } catch {}
       }
-      const cached = localStorage.getItem(M3U_CACHE_KEY);
-      if (cached) channels = parseM3U(cached);
+      if (!localChannels.length) {
+        const cached = localStorage.getItem(M3U_CACHE_KEY);
+        if (cached) localChannels = parseM3U(cached);
+      }
+
+      channels = localChannels;
       render();
+
+      // Background fallback playlists to expand country counts if local list is small
+      if (channels.length < 400) {
+        let extraAll = [];
+        for (const u of FALLBACK_PLAYLISTS) {
+          try {
+            const r = await fetch(u);
+            if (!r.ok) continue;
+            const txt = await r.text();
+            const code = (u.match(/\/([a-z]{2})\.m3u$/i) || [])[1]?.toUpperCase() || "";
+            extraAll = extraAll.concat(parseM3U(txt, code));
+          } catch {}
+        }
+        if (extraAll.length) {
+          channels = mergeChannels(channels, extraAll);
+          render();
+        }
+      }
     }
 
     function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
