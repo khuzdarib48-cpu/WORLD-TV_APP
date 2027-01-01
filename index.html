@@ -17,6 +17,7 @@
       --blue: #1d4ed8;
       --border: #e2e8f0;
       --live: #dc2626;
+      --soon: #d97706;
     }
     * { box-sizing: border-box; }
     body {
@@ -118,41 +119,45 @@
     .ev-chip { border: 1.5px solid #cbd5e1; background: #fff; color: var(--text); border-radius: 10px; padding: 7px 13px; font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap; }
     .ev-chip.active { background: #dbeafe; border-color: var(--blue); color: var(--blue); }
 
+    .auto-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
+      border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 800; margin-bottom: 10px;
+    }
+    .auto-pill {
+      background: #1d4ed8; color: #fff; border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 900; white-space: nowrap;
+    }
+
     .league-title { font-size: 17px; font-weight: 900; margin: 16px 0 1px; }
     .league-sub { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
     .ev-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 290px); gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
     .ev-row::-webkit-scrollbar { display: none; }
     .ev-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; }
+    .ev-card.is-live { border-color: #fca5a5; box-shadow: 0 4px 14px rgba(220,38,38,0.08); }
+    .ev-card.is-soon { border-color: #fcd34d; }
     .ev-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px; font-size: 11px; font-weight: 800; }
     .live-dot { display: inline-flex; align-items: center; gap: 4px; background: #fef2f2; color: var(--live); border: 1px solid #fecaca; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 900; }
     .live-dot::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--live); }
+    .soon-badge { display: inline-flex; align-items: center; background: #fffbeb; color: var(--soon); border: 1px solid #fde68a; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 900; }
     .ev-body { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .ev-team { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
     .team-badge { width: 46px; height: 46px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; overflow: hidden; }
     .team-badge img { width: 100%; height: 100%; object-fit: contain; }
     .ev-team-name { font-size: 11px; font-weight: 800; }
     .ev-vs { font-size: 11px; font-weight: 800; color: var(--muted); }
+    .ev-ch-hint { font-size: 10px; color: var(--blue); font-weight: 800; text-align: center; background: #f8fafc; border-radius: 8px; padding: 4px 6px; }
 
     .section-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px; }
     .section-title { font-size: 17px; font-weight: 900; margin: 0; }
     .link-btn { background: none; border: none; color: var(--blue); font-weight: 800; cursor: pointer; font-size: 13px; }
 
-    /* Single-row strip before See All > */
     .ch-strip {
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: calc((100% - 20px) / 3);
-      gap: 10px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
+      display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 20px) / 3);
+      gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
     }
     .ch-strip::-webkit-scrollbar { display: none; }
-    @media (min-width: 760px) {
-      .ch-strip { grid-auto-columns: calc((100% - 40px) / 5); }
-    }
+    @media (min-width: 760px) { .ch-strip { grid-auto-columns: calc((100% - 40px) / 5); } }
 
-    /* Full grid only when See All > is clicked */
     .ch-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     @media (min-width: 760px) { .ch-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
@@ -165,10 +170,16 @@
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-    .modal-card { width: min(360px, 100%); background: #fff; border-radius: 16px; padding: 16px; }
-    .modal-title { font-size: 16px; font-weight: 900; margin-bottom: 10px; }
+    .modal-card { width: min(380px, 100%); background: #fff; border-radius: 16px; padding: 16px; max-height: 82vh; overflow-y: auto; }
+    .modal-title { font-size: 16px; font-weight: 900; margin-bottom: 4px; }
+    .modal-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; font-weight: 700; }
     .modal-list { display: flex; flex-direction: column; gap: 8px; }
-    .modal-link-btn { width: 100%; text-align: left; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); background: #f8fafc; font-weight: 800; cursor: pointer; }
+    .modal-link-btn {
+      display: flex; justify-content: space-between; align-items: center;
+      width: 100%; text-align: left; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #f8fafc; font-weight: 800; cursor: pointer;
+    }
+    .modal-link-tag { font-size: 10px; color: var(--blue); background: #eff6ff; padding: 2px 7px; border-radius: 999px; }
     .modal-close { margin-top: 12px; width: 100%; padding: 9px; border: none; border-radius: 10px; background: #0f172a; color: #fff; font-weight: 800; cursor: pointer; }
 
     .stream-player {
@@ -263,6 +274,7 @@
       <div class="ev-filters">
         <button class="ev-chip active" data-ev="ALL">✓ All</button>
         <button class="ev-chip" data-ev="LIVE">LIVE NOW</button>
+        <button class="ev-chip" data-ev="SOON">STARTING SOON</button>
         <button class="ev-chip" data-ev="TODAY">TODAY'S</button>
         <button class="ev-chip" data-ev="TOMORROW">TOMORROW</button>
       </div>
@@ -289,7 +301,8 @@
 
   <div class="modal-backdrop" id="linkModal">
     <div class="modal-card">
-      <div class="modal-title" id="modalTitle">Multiple Link Available</div>
+      <div class="modal-title" id="modalTitle">Select Broadcast Channel</div>
+      <div class="modal-sub" id="modalSub">Tap a channel below to start streaming</div>
       <div class="modal-list" id="modalList"></div>
       <button class="modal-close" id="modalCloseBtn">Close</button>
     </div>
@@ -352,14 +365,14 @@
     ];
 
     const FALLBACK_MATCH_EVENTS = [
-      { title: "Pakistan vs India", league: "Cricket", sport: "Cricket", when: "LIVE", timeLabel: "LIVE", home: "Pakistan", away: "India", links: [] },
-      { title: "Real Madrid vs Barcelona", league: "La Liga", sport: "Football", when: "TODAY", timeLabel: "Today, 8:00 PM", home: "Real Madrid", away: "Barcelona", links: [] },
-      { title: "Arsenal vs Liverpool", league: "Premier League", sport: "Football", when: "TODAY", timeLabel: "Today, 10:30 PM", home: "Arsenal", away: "Liverpool", links: [] },
-      { title: "Perth Scorchers vs Sydney Sixers", league: "Big Bash League", sport: "Cricket", when: "TOMORROW", timeLabel: "Tomorrow, 1:15 PM", home: "Scorchers", away: "Sixers", links: [] }
+      { title: "Pakistan vs India", league: "Cricket", sport: "Cricket", when: "LIVE", startOffsetMin: 0, timeLabel: "LIVE", home: "Pakistan", away: "India", links: [] },
+      { title: "Real Madrid vs Barcelona", league: "La Liga", sport: "Football", when: "SOON", startOffsetMin: 20, timeLabel: "Starts in 20m", home: "Real Madrid", away: "Barcelona", links: [] },
+      { title: "Arsenal vs Liverpool", league: "Premier League", sport: "Football", when: "TODAY", startOffsetMin: 240, timeLabel: "Today, 10:30 PM", home: "Arsenal", away: "Liverpool", links: [] },
+      { title: "Perth Scorchers vs Sydney Sixers", league: "Big Bash League", sport: "Cricket", when: "TOMORROW", startOffsetMin: 1440, timeLabel: "Tomorrow, 1:15 PM", home: "Scorchers", away: "Sixers", links: [] }
     ];
 
-    const FAV_KEY = "world_tv_favs_v14";
-    const CH_CACHE_KEY = "world_tv_channels_v14";
+    const FAV_KEY = "world_tv_favs_v15";
+    const CH_CACHE_KEY = "world_tv_channels_v15";
     const EXCLUDED_COUNTRIES = new Set(["BD"]);
     const PRIORITY_ORDER = ["PK", "IN", "GB", "US", "AE", "SA", "TR", "FR", "DE"];
     const COUNTRY_NAMES = {
@@ -379,6 +392,7 @@
     let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
     let channels = [];
     let liveEvents = [];
+    let lastEventsSync = "";
     let logoByChannelId = new Map();
     let channelIdByName = new Map();
     let currentTab = "EVENTS";
@@ -514,11 +528,48 @@
       return [...map.values()];
     }
 
-    function findSportLinks(sport = "", league = "") {
-      const q = `${sport} ${league}`.toLowerCase();
+    function buildMatchChannelOptions(ev) {
+      const q = `${ev.sport || ""} ${ev.league || ""} ${ev.title || ""} ${ev.home || ""} ${ev.away || ""}`.toLowerCase();
+      const isCricket = /cricket|ipl|psl|bbl|cpl|icc|t20|odi|test/.test(q);
       const sportsCh = channels.filter(c => c.category === "Sports" && c.links && c.links.length);
-      const picks = sportsCh.filter(c => /cricket/.test(q) ? /cricket|ten|ptv|willow/i.test(c.name) : /football|soccer|bein|sport/i.test(c.name));
-      return (picks.length ? picks : sportsCh).slice(0, 4).map(c => ({ label: c.name, url: c.links[0].url }));
+
+      const matched = sportsCh.filter(c => {
+        const n = c.name.toLowerCase();
+        if (isCricket) return /cricket|ten|ptv|willow|star|sony|sky sport|a sports|geo super/.test(n);
+        return /football|soccer|bein|sport|sky|bt|eurosport|espn|super sport|laliga|serie a|bundesliga/.test(n);
+      });
+
+      const list = [];
+      const seen = new Set();
+      for (const l of ev.links || []) {
+        if (l && l.url && !seen.has(l.url)) {
+          seen.add(l.url);
+          list.push({ label: l.label || "Direct Stream", tag: "MATCH LINK", url: l.url });
+        }
+      }
+      for (const ch of (matched.length ? matched : sportsCh).slice(0, 10)) {
+        const url = ch.links[0].url;
+        if (!seen.has(url)) {
+          seen.add(url);
+          list.push({ label: ch.name, tag: ch.country || "TV", url });
+        }
+      }
+      return list;
+    }
+
+    function classifyWhen(rawStatus, dateEvent, strTime) {
+      const status = String(rawStatus || "").toLowerCase();
+      if (/live|1h|2h|ht|in play|innings|over/.test(status)) return { when: "LIVE", startOffsetMin: 0, timeLabel: "LIVE" };
+      if (dateEvent && strTime) {
+        const dt = new Date(`${dateEvent}T${strTime.slice(0, 8)}`);
+        if (!isNaN(dt.getTime())) {
+          const diffMin = Math.round((dt.getTime() - Date.now()) / 60000);
+          if (diffMin <= 0 && diffMin > -240) return { when: "LIVE", startOffsetMin: diffMin, timeLabel: "LIVE" };
+          if (diffMin > 0 && diffMin <= 45) return { when: "SOON", startOffsetMin: diffMin, timeLabel: `Starts in ${diffMin}m` };
+          return { when: dateEvent === tomorrowStr ? "TOMORROW" : "TODAY", startOffsetMin: diffMin, timeLabel: strTime.slice(0, 5) };
+        }
+      }
+      return { when: dateEvent === tomorrowStr ? "TOMORROW" : "TODAY", startOffsetMin: 999, timeLabel: strTime ? strTime.slice(0, 5) : "TODAY" };
     }
 
     function normalizeApiEvents(apiEvents, forcedSport = "") {
@@ -530,13 +581,13 @@
         if (!isAllowedSport(sportName, leagueName, title)) continue;
         const status = String(ev.strStatus || "").toLowerCase();
         if (/ft|aet|pen|finished|postponed|cancelled|abd/.test(status)) continue;
-        const when = /live|1h|2h|ht|in play|innings|over/.test(status) ? "LIVE" : (ev.dateEvent === tomorrowStr ? "TOMORROW" : "TODAY");
+        const timing = classifyWhen(ev.strStatus, ev.dateEvent, ev.strTime);
         out.push({
           title, league: leagueName, sport: sportName === "Soccer" ? "Football" : sportName,
-          when, timeLabel: ev.strTime ? ev.strTime.slice(0, 5) : when,
+          when: timing.when, startOffsetMin: timing.startOffsetMin, timeLabel: timing.timeLabel,
           home: ev.strHomeTeam || "Home", away: ev.strAwayTeam || "Away",
           homeBadge: ev.strHomeTeamBadge || "", awayBadge: ev.strAwayTeamBadge || "",
-          links: findSportLinks(sportName, leagueName)
+          links: []
         });
       }
       return out;
@@ -561,14 +612,14 @@
       }
 
       if (!collected.length) {
-        const sportsCh = channels.filter(c => c.category === "Sports" && c.links && c.links.length);
-        collected.push(...FALLBACK_MATCH_EVENTS.map((ev, i) => ({
-          ...ev,
-          links: sportsCh.length ? [{ label: sportsCh[i % sportsCh.length].name, url: sportsCh[i % sportsCh.length].links[0].url }] : []
-        })));
+        collected.push(...FALLBACK_MATCH_EVENTS.map(ev => ({ ...ev })));
       }
 
+      const rank = { LIVE: 0, SOON: 1, TODAY: 2, TOMORROW: 3 };
+      collected.sort((a, b) => (rank[a.when] ?? 9) - (rank[b.when] ?? 9) || (a.startOffsetMin ?? 999) - (b.startOffsetMin ?? 999));
+
       liveEvents = collected;
+      lastEventsSync = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       renderNotifications();
     }
 
@@ -578,9 +629,31 @@
       liveEvents.slice(0, 12).forEach(ev => {
         const card = document.createElement("div"); card.className = "notif-card";
         card.innerHTML = `<div class="notif-tag">${esc(ev.when)} ${esc(ev.sport)}</div><div class="notif-title">${esc(ev.title)}</div><div class="notif-date">${esc(ev.league)}</div>`;
-        card.onclick = () => { closePanels(); openLinkModal(ev.title, ev.links || []); };
+        card.onclick = () => { closePanels(); openMatchChannelsModal(ev); };
         box.appendChild(card);
       });
+    }
+
+    function openMatchChannelsModal(ev) {
+      const options = buildMatchChannelOptions(ev);
+      document.getElementById("modalTitle").textContent = ev.title;
+      document.getElementById("modalSub").textContent = `${ev.when} • ${ev.league} — Choose a channel`;
+      const list = document.getElementById("modalList"); list.innerHTML = "";
+      if (!options.length) {
+        list.innerHTML = `<div style="font-size:12px;color:#64748b;padding:8px 0;">No matching sports channels found in playlist.</div>`;
+      } else {
+        options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.className = "modal-link-btn";
+          btn.innerHTML = `<span>${esc(opt.label)}</span><span class="modal-link-tag">${esc(opt.tag)}</span>`;
+          btn.onclick = () => {
+            document.getElementById("linkModal").classList.remove("open");
+            playStream(`${ev.title} (${opt.label})`, [{ label: opt.label, url: opt.url }], 0);
+          };
+          list.appendChild(btn);
+        });
+      }
+      document.getElementById("linkModal").classList.add("open");
     }
 
     function openLinkModal(title, links) {
@@ -588,9 +661,11 @@
       if (!valid.length) return playStream(title, [], 0);
       if (valid.length === 1) return playStream(title, valid, 0);
       document.getElementById("modalTitle").textContent = `Multiple Link Available — ${title}`;
+      document.getElementById("modalSub").textContent = "Tap a link to play";
       const list = document.getElementById("modalList"); list.innerHTML = "";
       valid.forEach((l, idx) => {
-        const btn = document.createElement("button"); btn.className = "modal-link-btn"; btn.textContent = l.label || `LINK ${idx + 1}`;
+        const btn = document.createElement("button"); btn.className = "modal-link-btn";
+        btn.innerHTML = `<span>${esc(l.label || `LINK ${idx + 1}`)}</span><span class="modal-link-tag">PLAY</span>`;
         btn.onclick = () => { document.getElementById("linkModal").classList.remove("open"); playStream(title, valid, idx); };
         list.appendChild(btn);
       });
@@ -666,25 +741,49 @@
         return true;
       });
       document.getElementById("totalCount").textContent = `${filtered.length} ev`;
-      contentArea.innerHTML = filtered.length ? "" : `<div style="padding:28px;text-align:center;color:#64748b;font-weight:700;">No live Cricket or Football matches right now.</div>`;
+      contentArea.innerHTML = "";
+
+      const liveCount = liveEvents.filter(e => e.when === "LIVE").length;
+      const soonCount = liveEvents.filter(e => e.when === "SOON").length;
+      const banner = document.createElement("div");
+      banner.className = "auto-banner";
+      banner.innerHTML = `<span>Auto Live Sync: ${liveCount} LIVE • ${soonCount} STARTING SOON</span><span class="auto-pill">${esc(lastEventsSync || "AUTO")}</span>`;
+      contentArea.appendChild(banner);
+
+      if (!filtered.length) {
+        contentArea.insertAdjacentHTML("beforeend", `<div style="padding:28px;text-align:center;color:#64748b;font-weight:700;">No live Cricket or Football matches right now.</div>`);
+        return;
+      }
+
       const groups = {};
-      filtered.forEach(ev => { const k = ev.league || "Cricket & Football"; groups[k] = groups[k] || []; groups[k].push(ev); });
+      filtered.forEach(ev => {
+        const k = (ev.when === "LIVE" || ev.when === "SOON") ? "LIVE & STARTING SOON" : (ev.league || "Cricket & Football");
+        groups[k] = groups[k] || [];
+        groups[k].push(ev);
+      });
+
       Object.keys(groups).forEach(league => {
         const items = groups[league];
         const title = document.createElement("div"); title.className = "league-title"; title.textContent = league;
         const sub = document.createElement("div"); sub.className = "league-sub"; sub.textContent = items[0].sport || "Cricket / Football";
         const row = document.createElement("div"); row.className = "ev-row";
         items.forEach(ev => {
-          const card = document.createElement("div"); card.className = "ev-card";
+          const card = document.createElement("div");
+          card.className = "ev-card " + (ev.when === "LIVE" ? "is-live" : (ev.when === "SOON" ? "is-soon" : ""));
+          const badgeHtml = ev.when === "LIVE"
+            ? `<span class="live-dot">LIVE</span>`
+            : (ev.when === "SOON" ? `<span class="soon-badge">${esc(ev.timeLabel || "SOON")}</span>` : `<span>${esc(ev.timeLabel || ev.when)}</span>`);
+          const chCount = buildMatchChannelOptions(ev).length;
           card.innerHTML = `
-            <div class="ev-head">${ev.when === "LIVE" ? `<span class="live-dot">LIVE</span>` : `<span>${esc(ev.timeLabel || ev.when)}</span>`}<span>WATCH</span></div>
+            <div class="ev-head">${badgeHtml}<span>CHANNELS</span></div>
             <div class="ev-body">
               <div class="ev-team"><div class="team-badge">${ev.homeBadge ? `<img src="${esc(ev.homeBadge)}" alt="" referrerpolicy="no-referrer">` : esc(ev.home.slice(0,2).toUpperCase())}</div><div class="ev-team-name">${esc(ev.home)}</div></div>
               <div class="ev-vs">VS</div>
               <div class="ev-team"><div class="team-badge">${ev.awayBadge ? `<img src="${esc(ev.awayBadge)}" alt="" referrerpolicy="no-referrer">` : esc(ev.away.slice(0,2).toUpperCase())}</div><div class="ev-team-name">${esc(ev.away)}</div></div>
             </div>
+            <div class="ev-ch-hint">Tap to pick channel (${chCount} available)</div>
           `;
-          card.onclick = () => openLinkModal(ev.title, ev.links || []);
+          card.onclick = () => openMatchChannelsModal(ev);
           row.appendChild(card);
         });
         contentArea.appendChild(title); contentArea.appendChild(sub); contentArea.appendChild(row);
@@ -873,7 +972,15 @@
     document.getElementById("searchInput").oninput = render; document.getElementById("categorySelect").onchange = render;
     document.getElementById("refreshBtn").onclick = async () => { await loadChannels(true); await fetchEventsAuto(); render(); };
 
-    (async () => { await loadChannels(false); await fetchEventsAuto(); render(); })();
+    (async () => {
+      await loadChannels(false);
+      await fetchEventsAuto();
+      render();
+      setInterval(async () => {
+        await fetchEventsAuto();
+        if (currentTab === "EVENTS") renderEvents();
+      }, 120000);
+    })();
   </script>
 </body>
 </html>
