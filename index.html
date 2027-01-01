@@ -78,21 +78,21 @@
 
     .ch-card {
       background: var(--card); border: 1px solid var(--line); border-radius: 8px;
-      padding: 5px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px;
+      padding: 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px;
       position: relative;
     }
     .ch-logo {
-      width: 100%; height: 92px; border-radius: 6px; background: #0f172a;
+      width: 100%; height: 92px; border-radius: 6px; background: #f8fafc;
       display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
-    .ch-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ch-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .ch-name { width: 100%; font-size: 11px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .toast {
       position: fixed; left: 50%; bottom: 108px; transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.92); color: #fff; padding: 7px 14px;
       border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 10005;
-      display: none; white-space: nowrap;
+      display: none; white-space: nowrap; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis;
     }
     .toast.show { display: block; }
 
@@ -220,7 +220,7 @@
         </div>
         <div style="display:grid;gap:4px;">
           <span class="fps-label">Playlist URL</span>
-          <input id="plUrlIn" class="fps-in" type="url" placeholder="https://.../playlist.json" />
+          <input id="plUrlIn" class="fps-in" type="url" placeholder="https://.../playlist.m3u" />
           <button id="plSaveBtn" class="fps-btn" type="button">Save & Load</button>
         </div>
       </div>
@@ -243,7 +243,6 @@
 
   <script>
     const DEFAULT_GITHUB_PLAYLIST_URL = localStorage.getItem('world_tv_pl_url') || window.WORLD_TV_PLAYLIST_URL || '';
-    const FALLBACK_STREAM = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
 
     const KNOWN_FLAGS = {
       Pakistan: 'PK', India: 'IN', Bangladesh: 'BD', USA: 'US', UK: 'UK',
@@ -261,51 +260,14 @@
     };
     const BASE_CATS = ['All (Category)', 'Sports', 'Entertainment', 'Movies', 'Music', 'News', 'Kids', 'Religious', 'Events', 'Radio'];
 
-    const PALETTES = [
-      ['#1e3a8a', '#2563eb', '#93c5fd'],
-      ['#065f46', '#059669', '#6ee7b7'],
-      ['#7c2d12', '#ea580c', '#fdba74'],
-      ['#581c87', '#9333ea', '#d8b4fe'],
-      ['#881337', '#e11d48', '#fda4af'],
-      ['#0f766e', '#0d9488', '#5eead4'],
-      ['#78350f', '#d97706', '#fde68a'],
-      ['#111827', '#374151', '#d1d5db']
-    ];
-
-    function makeChannelImage(ch) {
-      const str = `${ch.country}|${ch.name}`;
-      let hash = 0;
-      for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
-      const [c1, c2, accent] = PALETTES[hash % PALETTES.length];
-      const badge = flagCode(ch.country);
-      const safeTitle = String(ch.name || 'TV').replace(/[<>&"]/g, '').slice(0, 18);
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
-        <defs>
-          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="${c1}"/>
-            <stop offset="100%" stop-color="${c2}"/>
-          </linearGradient>
-        </defs>
-        <rect width="320" height="180" fill="url(#g)"/>
-        <circle cx="275" cy="36" r="56" fill="#ffffff" fill-opacity="0.09"/>
-        <rect x="16" y="16" width="52" height="26" rx="6" fill="#000000" fill-opacity="0.35"/>
-        <text x="42" y="34" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="13" font-weight="900">${badge}</text>
-        <circle cx="288" cy="29" r="5" fill="#ef4444"/>
-        <text x="278" y="33" text-anchor="end" fill="#ffffff" font-family="system-ui,sans-serif" font-size="11" font-weight="800">LIVE</text>
-        <text x="160" y="102" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="24" font-weight="900">${safeTitle}</text>
-        <rect x="92" y="122" width="136" height="4" rx="2" fill="${accent}" fill-opacity="0.85"/>
-      </svg>`;
-      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
-    }
-
     const COUNTRY_CATALOG = {
       Pakistan: [
-        ['PTV Sports', 'Sports', 'events', [FALLBACK_STREAM]],
+        ['PTV Sports', 'Sports', 'events'],
         ['Vash News', 'News', 'tv'], ['Wish News', 'News', 'tv'],
         ['PTV Bolan', 'Entertainment', 'tv'], ['Ten Sports', 'Sports', 'events'],
         ['A Sports', 'Sports', 'events'], ['Geo News', 'News', 'tv'],
         ['ARY News', 'News', 'tv'],
-        ['Samaa TV', 'News', 'tv', ['https://vodzong.mjunoon.tv:8087/streamtest/SAMAA-173/playlist.m3u8', FALLBACK_STREAM]],
+        ['Samaa TV', 'News', 'tv', ['https://vodzong.mjunoon.tv:8087/streamtest/SAMAA-173/playlist.m3u8']],
         ['Hum TV', 'Entertainment', 'tv'], ['Geo Entertainment', 'Entertainment', 'tv'],
         ['ARY Digital', 'Entertainment', 'tv'], ['PTV Home', 'Entertainment', 'tv'],
         ['PTV National', 'Entertainment', 'tv'], ['Express News', 'News', 'tv'],
@@ -324,188 +286,28 @@
         ['Dawn News', 'News', 'tv'], ['Hum Sitaray', 'Entertainment', 'tv'],
         ['Play TV', 'Entertainment', 'tv'], ['See TV', 'Entertainment', 'tv'],
         ['Filmazia', 'Movies', 'tv'], ['Filmax', 'Movies', 'tv'],
-        ['Madani Channel', 'Religious', 'tv', ['https://streaming.madanichannel.tv/static/streaming-playlists/hls/b9790f10-cb0d-4e30-82bf-84a756234e58/master.m3u8', FALLBACK_STREAM]],
+        ['Madani Channel', 'Religious', 'tv', ['https://streaming.madanichannel.tv/static/streaming-playlists/hls/b9790f10-cb0d-4e30-82bf-84a756234e58/master.m3u8']],
         ['Peace TV Urdu', 'Religious', 'tv'],
         ['Such TV', 'News', 'tv'],
-        ['Discover Pakistan', 'Entertainment', 'tv', ['https://livecdn.live247stream.com/discoverpakistan/web/playlist.m3u8', FALLBACK_STREAM]],
+        ['Discover Pakistan', 'Entertainment', 'tv', ['https://livecdn.live247stream.com/discoverpakistan/web/playlist.m3u8']],
         ['PTV Global', 'News', 'tv'], ['Green Entertainment', 'Entertainment', 'tv'],
         ['Set Entertainment', 'Entertainment', 'tv'], ['LTN Family', 'Entertainment', 'tv']
       ],
       India: [
-        ['9X Jalwa', 'Music', 'tv', ['https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8', FALLBACK_STREAM]],
-        ['7S Music', 'Music', 'tv', ['https://cdn.pishow.tv/ott/live/1257/master.m3u8', FALLBACK_STREAM]],
+        ['9X Jalwa', 'Music', 'tv', ['https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8']],
+        ['7S Music', 'Music', 'tv', ['https://cdn.pishow.tv/ott/live/1257/master.m3u8']],
         ['Star Sports 1', 'Sports', 'events'], ['Star Sports 1 Hindi', 'Sports', 'events'],
-        ['Star Sports 1 Tamil', 'Sports', 'events'], ['Star Sports 1 Telugu', 'Sports', 'events'],
-        ['Star Sports 1 Kannada', 'Sports', 'events'], ['Star Sports 2', 'Sports', 'events'],
-        ['Star Sports 2 Hindi', 'Sports', 'events'], ['Star Sports 3', 'Sports', 'events'],
-        ['Star Sports Select 1', 'Sports', 'events'], ['Star Sports Select 2', 'Sports', 'events'],
-        ['Star Plus', 'Entertainment', 'tv'], ['Star Bharat', 'Entertainment', 'tv'],
-        ['Star Gold', 'Movies', 'tv'], ['Star Gold 2', 'Movies', 'tv'],
-        ['Star Gold Select', 'Movies', 'tv'], ['Star Gold Romance', 'Movies', 'tv'],
-        ['Star Gold Thrills', 'Movies', 'tv'], ['Star Utsav', 'Entertainment', 'tv'],
-        ['Star Utsav Movies', 'Movies', 'tv'], ['Sony Sports Ten 1', 'Sports', 'events'],
-        ['Sony Sports Ten 2', 'Sports', 'events'], ['Sony Sports Ten 3', 'Sports', 'events'],
-        ['Sony Sports Ten 4', 'Sports', 'events'], ['Sony Sports Ten 5', 'Sports', 'events'],
-        ['Sony SAB', 'Entertainment', 'tv'], ['Sony SET', 'Entertainment', 'tv'],
-        ['Sony Max', 'Movies', 'tv'], ['Sony Max 2', 'Movies', 'tv'],
-        ['Sony Wah', 'Movies', 'tv'], ['Sony Pal', 'Entertainment', 'tv'],
-        ['Sony BBC Earth', 'Entertainment', 'tv'], ['Sony YAY!', 'Kids', 'tv'],
-        ['Zee Cinema', 'Movies', 'tv'], ['Zee TV', 'Entertainment', 'tv'],
-        ['Zee Bollywood', 'Movies', 'tv'], ['Zee Anmol', 'Entertainment', 'tv'],
-        ['Zee Anmol Cinema', 'Movies', 'tv'], ['Zee Action', 'Movies', 'tv'],
-        ['Zee Classic', 'Movies', 'tv'], ['Zee Cafe', 'Entertainment', 'tv'],
-        ['Zee Bangla', 'Entertainment', 'tv'], ['Zee Marathi', 'Entertainment', 'tv'],
-        ['Zee Telugu', 'Entertainment', 'tv'], ['Zee Tamil', 'Entertainment', 'tv'],
-        ['Zee Kannada', 'Entertainment', 'tv'], ['&TV', 'Entertainment', 'tv'],
-        ['&Pictures', 'Movies', 'tv'], ['&flix', 'Movies', 'tv'],
-        ['&Privé HD', 'Movies', 'tv'], ['Goldmines', 'Movies', 'tv'],
-        ['Goldmines Bollywood', 'Movies', 'tv'], ['Goldmines Movies', 'Movies', 'tv'],
-        ['Colors TV', 'Entertainment', 'tv'], ['Colors Cineplex', 'Movies', 'tv'],
-        ['Colors Cineplex Bollywood', 'Movies', 'tv'], ['Colors Rishtey', 'Entertainment', 'tv'],
-        ['Colors Infinity', 'Entertainment', 'tv'], ['Colors Bangla', 'Entertainment', 'tv'],
-        ['Colors Marathi', 'Entertainment', 'tv'], ['Colors Kannada', 'Entertainment', 'tv'],
-        ['9XM', 'Music', 'tv'], ['MTV India', 'Music', 'tv'],
-        ['MTV Beats', 'Music', 'tv'], ['Zoom TV', 'Music', 'tv'],
-        ['B4U Music', 'Music', 'tv'], ['B4U Movies', 'Movies', 'tv'],
-        ['Nick India', 'Kids', 'tv'], ['Nick Jr India', 'Kids', 'tv'],
-        ['Sonic Nickelodeon', 'Kids', 'tv'], ['Pogo', 'Kids', 'tv'],
-        ['Cartoon Network India', 'Kids', 'tv'], ['Discovery Kids', 'Kids', 'tv'],
-        ['Hungama TV', 'Kids', 'tv'], ['Disney Channel India', 'Kids', 'tv'],
-        ['Aaj Tak', 'News', 'tv'], ['India TV', 'News', 'tv'],
-        ['ABP News', 'News', 'tv'], ['NDTV 24x7', 'News', 'tv'],
-        ['NDTV India', 'News', 'tv'], ['Republic Bharat', 'News', 'tv'],
-        ['Republic TV', 'News', 'tv'], ['Times Now', 'News', 'tv'],
-        ['TV9 Bharatvarsh', 'News', 'tv'], ['News18 India', 'News', 'tv'],
-        ['DD National', 'Entertainment', 'tv'], ['DD Sports', 'Sports', 'events'],
-        ['DD Bharati', 'Entertainment', 'tv'], ['DD News', 'News', 'tv'],
-        ['Sansad TV', 'News', 'tv']
+        ['Star Plus', 'Entertainment', 'tv'], ['Zee TV', 'Entertainment', 'tv'],
+        ['Aaj Tak', 'News', 'tv'], ['DD National', 'Entertainment', 'tv']
       ],
-      Afghanistan: [
-        ['Tolo News', 'News', 'tv'], ['Tolo TV', 'Entertainment', 'tv'],
-        ['RTA National', 'Entertainment', 'tv'], ['Lemar TV', 'Entertainment', 'tv'],
-        ['Ariana TV', 'News', 'tv'], ['Shamshad TV', 'News', 'tv'],
-        ['1TV Afghanistan', 'Entertainment', 'tv'], ['Kabul News', 'News', 'tv']
-      ],
-      Qatar: [
-        ['Al Jazeera', 'News', 'tv'], ['Al Jazeera Arabic', 'News', 'tv'],
-        ['Al Jazeera Mubasher', 'News', 'tv'], ['beIN Sports 1', 'Sports', 'events'],
-        ['beIN Sports 2', 'Sports', 'events'], ['beIN Sports News', 'Sports', 'events'],
-        ['Qatar TV', 'Entertainment', 'tv'], ['Al Kass One', 'Sports', 'events']
-      ],
-      Oman: [
-        ['Oman TV', 'Entertainment', 'tv'], ['Oman Sport', 'Sports', 'events'],
-        ['Oman Mubasher', 'News', 'tv'], ['Majid Oman', 'Entertainment', 'tv']
-      ],
-      'Saudi Arabia': [
-        ['Al Ekhbariya', 'News', 'tv'], ['Al Arabiya', 'News', 'tv'],
-        ['Al Hadath', 'News', 'tv'], ['SSC Sports 1', 'Sports', 'events'],
-        ['SSC Sports 2', 'Sports', 'events'], ['SBC Saudi', 'Entertainment', 'tv'],
-        ['Quran TV', 'Religious', 'tv'], ['Sunnah TV', 'Religious', 'tv'],
-        ['MBC 1', 'Entertainment', 'tv'], ['MBC Action', 'Movies', 'tv']
-      ],
-      Dubai: [
-        ['Dubai TV', 'Entertainment', 'tv'], ['Dubai One', 'Movies', 'tv'],
-        ['Dubai Sports 1', 'Sports', 'events'], ['Dubai Sports 2', 'Sports', 'events'],
-        ['Dubai Racing', 'Sports', 'events'], ['Sama Dubai', 'Entertainment', 'tv']
-      ],
-      UAE: [
-        ['Abu Dhabi TV', 'Entertainment', 'tv'], ['Abu Dhabi Sports 1', 'Sports', 'events'],
-        ['Sharjah TV', 'Entertainment', 'tv'], ['Sharjah Sports', 'Sports', 'events'],
-        ['Baynounah TV', 'Entertainment', 'tv'], ['Al Emarat TV', 'Entertainment', 'tv']
-      ],
-      Russia: [
-        ['RT News', 'News', 'tv'], ['RT Documentary', 'Entertainment', 'tv'],
-        ['Channel One RU', 'Entertainment', 'tv'], ['Russia 1', 'Entertainment', 'tv'],
-        ['Russia 24', 'News', 'tv'], ['Match TV', 'Sports', 'events'],
-        ['NTV Russia', 'Entertainment', 'tv'], ['STS', 'Entertainment', 'tv']
-      ],
-      Indonesia: [
-        ['TVRI World', 'News', 'tv'], ['TVRI Nasional', 'Entertainment', 'tv'],
-        ['Kompas TV', 'News', 'tv'], ['RCTI', 'Entertainment', 'tv'],
-        ['MNCTV', 'Entertainment', 'tv'], ['GTV Indonesia', 'Entertainment', 'tv'],
-        ['SCTV', 'Entertainment', 'tv'], ['Indosiar', 'Entertainment', 'tv'],
-        ['Metro TV', 'News', 'tv'], ['CNN Indonesia', 'News', 'tv']
-      ],
-      Spain: [
-        ['TVE 24h', 'News', 'tv'], ['La 1', 'Entertainment', 'tv'],
-        ['La 2', 'Entertainment', 'tv'], ['Antena 3', 'Entertainment', 'tv'],
-        ['Telecinco', 'Entertainment', 'tv'], ['Cuatro', 'Entertainment', 'tv'],
-        ['laSexta', 'News', 'tv'], ['Teledeporte', 'Sports', 'events']
-      ],
-      Bangladesh: [
-        ['Channel BD', 'News', 'tv', [FALLBACK_STREAM]],
-        ['Somoy TV', 'News', 'tv'], ['ATN Bangla', 'Entertainment', 'tv'],
-        ['Channel i', 'Entertainment', 'tv'], ['RTV', 'Entertainment', 'tv'],
-        ['NTV', 'Entertainment', 'tv'], ['Jamuna TV', 'News', 'tv'],
-        ['T Sports', 'Sports', 'events'], ['BTV', 'Entertainment', 'tv'],
-        ['Ekattor TV', 'News', 'tv'], ['Deepto TV', 'Entertainment', 'tv'],
-        ['Nagorik TV', 'Entertainment', 'tv'], ['Gazi TV', 'Sports', 'events']
-      ],
-      USA: [
-        ['USA Live', 'Entertainment', 'tv', [FALLBACK_STREAM]],
-        ['CNN Live', 'News', 'tv'], ['Fox News', 'News', 'tv'],
-        ['MSNBC', 'News', 'tv'], ['ABC News', 'News', 'tv'],
-        ['CBS News', 'News', 'tv'], ['NBC News', 'News', 'tv'],
-        ['ESPN', 'Sports', 'events'], ['ESPN2', 'Sports', 'events'],
-        ['HBO', 'Movies', 'tv'], ['AMC', 'Movies', 'tv']
-      ],
-      UK: [
-        ['UK HD', 'News', 'tv', [FALLBACK_STREAM]],
-        ['BBC One', 'Entertainment', 'tv'], ['BBC Two', 'Entertainment', 'tv'],
-        ['BBC News', 'News', 'tv'], ['Sky News', 'News', 'tv'],
-        ['ITV1', 'Entertainment', 'tv'], ['Channel 4', 'Entertainment', 'tv'],
-        ['Sky Sports Main Event', 'Sports', 'events']
-      ],
-      Turkey: [['TRT 1', 'Entertainment', 'tv'], ['TRT Spor', 'Sports', 'events'], ['TRT Haber', 'News', 'tv'], ['ATV TR', 'Entertainment', 'tv'], ['Show TV', 'Entertainment', 'tv']],
-      Germany: [['DW News', 'News', 'tv'], ['ZDF', 'Entertainment', 'tv'], ['Das Erste', 'Entertainment', 'tv'], ['RTL', 'Entertainment', 'tv']],
-      France: [['France 24', 'News', 'tv'], ['TF1', 'Entertainment', 'tv'], ['M6', 'Entertainment', 'tv'], ['BFM TV', 'News', 'tv']],
-      Canada: [['CBC News', 'News', 'tv'], ['CTV', 'Entertainment', 'tv'], ['Global News', 'News', 'tv'], ['CP24', 'News', 'tv']],
-      Japan: [['NHK World', 'News', 'tv'], ['NHK General', 'Entertainment', 'tv'], ['TV Asahi', 'News', 'tv'], ['Nippon TV', 'Entertainment', 'tv']],
-      Australia: [['ABC News AU', 'News', 'tv'], ['Seven News', 'News', 'tv'], ['9News', 'News', 'tv'], ['SBS', 'Entertainment', 'tv']],
-      Italy: [['Rai News 24', 'News', 'tv'], ['Rai 1', 'Entertainment', 'tv'], ['Canale 5', 'Entertainment', 'tv']],
-      Brazil: [['TV Brasil', 'Entertainment', 'tv'], ['Globo News', 'News', 'tv'], ['Record TV', 'Entertainment', 'tv']],
-      Egypt: [['Al Qahera', 'News', 'tv'], ['DMC', 'Entertainment', 'tv'], ['ON Time Sports', 'Sports', 'events']],
-      Malaysia: [['Bernama TV', 'News', 'tv'], ['TV3', 'Entertainment', 'tv'], ['Astro Arena', 'Sports', 'events']],
-      Nepal: [['Kantipur TV', 'Entertainment', 'tv'], ['Nepal TV', 'News', 'tv'], ['Himalaya TV', 'News', 'tv']],
-      'Sri Lanka': [['Rupavahini', 'Entertainment', 'tv'], ['Sirasa TV', 'Entertainment', 'tv'], ['Derana TV', 'News', 'tv']],
-      Iran: [['Press TV', 'News', 'tv'], ['IRIB TV1', 'Entertainment', 'tv']],
-      Iraq: [['Al Iraqiya', 'News', 'tv'], ['Al Sharqiya', 'Entertainment', 'tv']],
-      Kuwait: [['KTV1', 'Entertainment', 'tv'], ['Al Rai', 'Entertainment', 'tv']],
-      Bahrain: [['Bahrain TV', 'Entertainment', 'tv']],
-      Jordan: [['Jordan TV', 'Entertainment', 'tv'], ['Roya TV', 'News', 'tv']],
-      Morocco: [['Al Aoula', 'Entertainment', 'tv'], ['Medi1 TV', 'News', 'tv']],
-      Tunisia: [['Watania 1', 'Entertainment', 'tv']],
-      Algeria: [['Canal Algerie', 'Entertainment', 'tv']],
-      Nigeria: [['Channels TV', 'News', 'tv'], ['AIT', 'News', 'tv']],
-      Kenya: [['KBC Channel 1', 'Entertainment', 'tv'], ['Citizen TV', 'News', 'tv']],
-      'South Africa': [['SABC 1', 'Entertainment', 'tv'], ['eNCA', 'News', 'tv']],
-      China: [['CGTN', 'News', 'tv'], ['CCTV-4', 'Entertainment', 'tv']],
-      'South Korea': [['KBS World', 'Entertainment', 'tv'], ['Arirang TV', 'News', 'tv']],
-      Thailand: [['Thai PBS', 'News', 'tv'], ['Channel 3', 'Entertainment', 'tv']],
-      Vietnam: [['VTV1', 'News', 'tv']],
-      Philippines: [['ABS-CBN', 'Entertainment', 'tv'], ['GMA News', 'News', 'tv']],
-      Singapore: [['CNA', 'News', 'tv'], ['Channel 5', 'Entertainment', 'tv']],
-      Mexico: [['Las Estrellas', 'Entertainment', 'tv'], ['Azteca Uno', 'Entertainment', 'tv']],
-      Argentina: [['TV Publica', 'Entertainment', 'tv'], ['TN', 'News', 'tv']],
-      Colombia: [['Caracol TV', 'Entertainment', 'tv'], ['RCN', 'Entertainment', 'tv']],
-      Chile: [['TVN', 'Entertainment', 'tv']],
-      Netherlands: [['NPO 1', 'Entertainment', 'tv']],
-      Belgium: [['VRT 1', 'Entertainment', 'tv']],
-      Sweden: [['SVT1', 'Entertainment', 'tv']],
-      Norway: [['NRK1', 'Entertainment', 'tv']],
-      Switzerland: [['SRF 1', 'Entertainment', 'tv']],
-      Austria: [['ORF 1', 'Entertainment', 'tv']],
-      Poland: [['TVP1', 'Entertainment', 'tv']],
-      Greece: [['ERT1', 'Entertainment', 'tv']],
-      Portugal: [['RTP1', 'Entertainment', 'tv']],
-      World: [['World FM', 'Radio', 'radio', [FALLBACK_STREAM]]]
+      World: [['World FM', 'Radio', 'radio']]
     };
 
     const BASE_CHANNELS = Object.entries(COUNTRY_CATALOG).flatMap(([country, items]) =>
       items.map(([name, cat, type, urls], idx) => ({
         id: `${country.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${idx}`,
         name, country, cat, type, logo: '',
-        urls: Array.isArray(urls) ? urls : []
+        urls: Array.isArray(urls) ? urls.filter(Boolean) : []
       }))
     );
 
@@ -526,12 +328,30 @@
 
     function mergeChannels(existing, incoming) {
       const map = new Map();
-      existing.forEach((ch, i) => { const n = normalizeChannel(ch, i); map.set(n.id, n); });
+      const byNameKey = new Map();
+
+      existing.forEach((ch, i) => {
+        const n = normalizeChannel(ch, i);
+        map.set(n.id, n);
+        byNameKey.set(`${n.country.toLowerCase()}|${n.name.toLowerCase()}`, n.id);
+      });
+
       incoming.forEach((ch, i) => {
         const n = normalizeChannel(ch, i);
-        const prev = map.get(n.id);
-        map.set(n.id, { ...(prev || {}), ...n, logo: n.logo || prev?.logo || '', urls: n.urls.length ? n.urls : (prev?.urls || []) });
+        const key = `${n.country.toLowerCase()}|${n.name.toLowerCase()}`;
+        const targetId = map.has(n.id) ? n.id : (byNameKey.get(key) || n.id);
+        const prev = map.get(targetId);
+        const mergedUrls = [...new Set([...(n.urls || []), ...((prev && prev.urls) || [])])];
+        map.set(targetId, {
+          ...(prev || {}),
+          ...n,
+          id: targetId,
+          logo: n.logo || (prev && prev.logo) || '',
+          urls: mergedUrls
+        });
+        byNameKey.set(key, targetId);
       });
+
       return [...map.values()];
     }
 
@@ -539,8 +359,8 @@
       const lines = text.split(/\r?\n/);
       const out = [];
       let pending = null;
-      for (const raw of lines) {
-        const line = raw.trim();
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
         if (!line) continue;
         if (line.startsWith('#EXTINF:')) {
           const grpMatch = line.match(/group-title="([^"]+)"/i);
@@ -564,7 +384,7 @@
     let CHANNELS = [...BASE_CHANNELS];
     let tab = 'tv', cat = 'All (Category)', country = 'ALL', query = '', seeAll = null;
     let favs = JSON.parse(localStorage.getItem('world_tv_favs') || '[]');
-    let curCh = null, curIdx = 0, hls = null, manualLand = false, toastTimer = null;
+    let curCh = null, curIdx = 0, hls = null, manualLand = false, toastTimer = null, playToken = 0, streamTimer = null;
     let playlistUrl = DEFAULT_GITHUB_PLAYLIST_URL;
 
     const view = document.getElementById('view');
@@ -582,7 +402,7 @@
       toast.textContent = msg;
       toast.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
     }
 
     let zoomScale = 1, panX = 0, panY = 0;
@@ -616,9 +436,23 @@
     document.addEventListener('fullscreenchange', syncLand);
     document.addEventListener('webkitfullscreenchange', syncLand);
 
-    function playChannel(ch, idx = 0) {
-      const streamList = (ch.urls && ch.urls.length) ? ch.urls : [FALLBACK_STREAM];
-      if (!ch.urls || !ch.urls.length) showToast(`Playing backup feed for ${ch.name}`);
+    function stopPlayback() {
+      clearTimeout(streamTimer);
+      if (hls) { hls.destroy(); hls = null; }
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
+
+    function playChannel(ch, idx = 0, token = ++playToken) {
+      const streamList = (ch.urls && ch.urls.length) ? ch.urls.filter(Boolean) : [];
+      if (!streamList.length) {
+        stopPlayback();
+        floatPlayer.classList.remove('show');
+        showToast(`${ch.name}: No stream link / expired`);
+        return;
+      }
+
       curCh = ch;
       curIdx = idx % streamList.length;
       const url = streamList[curIdx];
@@ -631,17 +465,50 @@
       document.getElementById('fpTitle').textContent = `${ch.name} (${ch.country})`;
       document.getElementById('fpFav').style.color = favs.includes(ch.id) ? '#ef4444' : '#fff';
 
+      clearTimeout(streamTimer);
       if (hls) { hls.destroy(); hls = null; }
+
+      let settled = false;
+      const tryNextOrFail = () => {
+        if (settled || token !== playToken) return;
+        settled = true;
+        clearTimeout(streamTimer);
+        if (curIdx + 1 < streamList.length) {
+          playChannel(ch, curIdx + 1, token);
+        } else {
+          stopPlayback();
+          floatPlayer.classList.remove('show');
+          showToast(`${ch.name}: Connection failed / link expired`);
+        }
+      };
+
+      streamTimer = setTimeout(tryNextOrFail, 9000);
+
       if (window.Hls && Hls.isSupported() && url.includes('.m3u8')) {
-        hls = new Hls();
+        hls = new Hls({ enableWorker: true, lowLatencyMode: true });
         hls.loadSource(url);
         hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); playPause.textContent = '❚❚'; });
-        hls.on(Hls.Events.ERROR, (_, d) => { if (d?.fatal && curIdx + 1 < streamList.length) playChannel(ch, curIdx + 1); });
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (token !== playToken) return;
+          settled = true;
+          clearTimeout(streamTimer);
+          video.play().catch(() => {});
+          playPause.textContent = '❚❚';
+        });
+        hls.on(Hls.Events.ERROR, (_, d) => {
+          if (token !== playToken) return;
+          if (d && d.fatal) tryNextOrFail();
+        });
       } else {
+        video.onplaying = () => {
+          if (token !== playToken) return;
+          settled = true;
+          clearTimeout(streamTimer);
+          playPause.textContent = '❚❚';
+        };
+        video.onerror = tryNextOrFail;
         video.src = url;
         video.play().catch(() => {});
-        playPause.textContent = '❚❚';
       }
     }
 
@@ -650,15 +517,14 @@
       el.className = 'ch-card';
       const logo = document.createElement('div');
       logo.className = 'ch-logo';
-      const fallbackImg = makeChannelImage(ch);
-      const img = document.createElement('img');
-      img.src = ch.logo || fallbackImg;
-      img.alt = ch.name;
-      img.loading = 'lazy';
-      img.onerror = () => {
-        if (img.src !== fallbackImg) img.src = fallbackImg;
-      };
-      logo.appendChild(img);
+      if (ch.logo) {
+        const img = document.createElement('img');
+        img.src = ch.logo;
+        img.alt = ch.name;
+        img.loading = 'lazy';
+        img.onerror = () => { img.remove(); };
+        logo.appendChild(img);
+      }
       const name = document.createElement('div');
       name.className = 'ch-name';
       name.textContent = ch.name;
@@ -773,17 +639,23 @@
         if (notify) showToast('Using built-in channels');
         return;
       }
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 18000);
       try {
-        const res = await fetch(playlistUrl, { cache: 'no-store' });
+        const res = await fetch(playlistUrl, { cache: 'no-store', signal: ctrl.signal });
         const text = (await res.text()).trim();
         const list = (text.startsWith('#EXTM3U') || text.includes('#EXTINF:'))
           ? parseM3U(text)
           : (Array.isArray(JSON.parse(text)) ? JSON.parse(text) : (JSON.parse(text).channels || []));
         CHANNELS = mergeChannels(BASE_CHANNELS, list);
+        country = 'ALL';
+        seeAll = null;
         render();
-        if (notify) showToast('Playlist updated');
+        if (notify) showToast(`Loaded ${CHANNELS.length} channels`);
       } catch {
-        if (notify) showToast('Offline mode active');
+        if (notify) showToast('Playlist load failed or timed out');
+      } finally {
+        clearTimeout(timer);
       }
     }
 
@@ -829,10 +701,10 @@
       } catch {}
     };
     document.getElementById('fpClose').onclick = async (e) => {
-      e.stopPropagation(); video.pause(); manualLand = false; resetZoom(); fpSettings.classList.remove('open');
+      e.stopPropagation(); playToken++; stopPlayback(); manualLand = false; resetZoom(); fpSettings.classList.remove('open');
       try { if (document.fullscreenElement) await document.exitFullscreen(); if (screen.orientation?.unlock) screen.orientation.unlock(); } catch {}
       floatPlayer.classList.remove('show', 'land', 'locked'); floatPlayer.classList.add('hud-hidden');
-      if (curCh) dockPill.classList.add('show');
+      if (curCh && curCh.urls && curCh.urls.length) dockPill.classList.add('show');
     };
     document.getElementById('rew10').onclick = (e) => { e.stopPropagation(); video.currentTime = Math.max(0, (video.currentTime || 0) - 10); };
     document.getElementById('fwd10').onclick = (e) => { e.stopPropagation(); video.currentTime = (video.currentTime || 0) + 10; };
@@ -845,7 +717,7 @@
       favs = favs.includes(curCh.id) ? favs.filter(x => x !== curCh.id) : [...favs, curCh.id];
       localStorage.setItem('world_tv_favs', JSON.stringify(favs)); e.currentTarget.style.color = favs.includes(curCh.id) ? '#ef4444' : '#fff';
     };
-    dockPill.onclick = () => { if (!curCh) return; floatPlayer.classList.add('show', 'hud-hidden'); dockPill.classList.remove('show'); syncLand(); video.play().catch(() => {}); };
+    dockPill.onclick = () => { if (!curCh || !curCh.urls || !curCh.urls.length) return; dockPill.classList.remove('show'); playChannel(curCh, curIdx); };
 
     document.querySelectorAll('.nav-tab').forEach(b => b.onclick = () => {
       document.querySelectorAll('.nav-tab').forEach(x => x.classList.remove('active'));
