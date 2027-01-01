@@ -320,16 +320,11 @@
       { key: "Kids", label: "Kids", icon: "🧸" }
     ];
 
-    const LOGOS_API = "https://iptv-org.github.io/api/logos.json";
-    const CHANNELS_API = "https://iptv-org.github.io/api/channels.json";
-
-    const FAV_KEY = "world_tv_favs_v22";
-    const CH_CACHE_KEY = "world_tv_channels_by_country_v22";
+    const FAV_KEY = "world_tv_favs_v23";
+    const CH_CACHE_KEY = "world_tv_channels_by_country_v23";
 
     let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
     let channelsByCountry = {};
-    let logoByChannelId = new Map();
-    let channelIdByName = new Map();
     let currentTab = "LIVE";
 
     const urlCountry = new URLSearchParams(location.search).get("c");
@@ -343,7 +338,7 @@
     let uiHideTimer = null;
     let hls = null, shakaPlayer = null, signalTimeout = null, retryTimer = null;
     let activeSession = { title: "", links: [], idx: 0, key: "" };
-    let channelStatus = new Map(); // key -> "LIVE" | "NO SIGNAL"
+    let deadChannels = new Set();
 
     const videoEl = document.getElementById("video");
     const contentArea = document.getElementById("contentArea");
@@ -353,7 +348,6 @@
     const noSignalBox = document.getElementById("noSignalBox");
 
     function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
-    function normalizeKey(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
     function shortName(raw) { return raw.replace(/\[[^\]]*\]/g, "").replace(/\((1080p|720p|576p|480p|360p|hd|fhd|sd|uhd|4k)\)/gi, "").replace(/\s+/g, " ").trim() || "Channel"; }
     function channelKey(country, ch) { return `${country}|${(ch.links && ch.links[0] && ch.links[0].url) || ch.name}`; }
 
@@ -367,31 +361,6 @@
       if (/movie|cinema|film/.test(t)) return "Movies";
       if (/drama|tv|entertainment/.test(t)) return "Entertainment";
       return "General";
-    }
-
-    async function loadLogoCatalog() {
-      try {
-        const [chRes, lgRes] = await Promise.all([
-          fetch(CHANNELS_API).catch(() => null),
-          fetch(LOGOS_API).catch(() => null)
-        ]);
-        if (chRes && chRes.ok) {
-          const chList = await chRes.json();
-          if (Array.isArray(chList)) for (const c of chList) if (c.id && c.name) channelIdByName.set(normalizeKey(c.name), c.id);
-        }
-        if (lgRes && lgRes.ok) {
-          const lgList = await lgRes.json();
-          if (Array.isArray(lgList)) for (const l of lgList) if (l.channel && l.url && !logoByChannelId.has(l.channel)) logoByChannelId.set(l.channel, l.url);
-        }
-      } catch {}
-    }
-
-    function resolveChannelLogo(ch) {
-      if (ch.logo) return ch.logo;
-      if (ch.tvgId && logoByChannelId.has(ch.tvgId)) return logoByChannelId.get(ch.tvgId);
-      const id = channelIdByName.get(normalizeKey(ch.name));
-      if (id && logoByChannelId.has(id)) return logoByChannelId.get(id);
-      return "";
     }
 
     function parseCountryM3U(text, countryCode) {
@@ -489,14 +458,13 @@
       const wrap = document.createElement("div"); wrap.className = "ch-item";
       const card = document.createElement("div"); card.className = "ch-card";
       const key = channelKey(lockedCountry, ch);
-      const status = channelStatus.get(key);
+      const hasLink = Array.isArray(ch.links) && ch.links.some(l => l && l.url);
+      const isNoSignal = !hasLink || deadChannels.has(key);
       const initials = ch.name.split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "TV";
-      const logoUrl = resolveChannelLogo(ch);
-      const badgeHtml = status === "LIVE"
-        ? `<span class="status-badge status-live">LIVE</span>`
-        : status === "NO SIGNAL"
-          ? `<span class="status-badge status-nosig">NO SIGNAL</span>`
-          : "";
+      const logoUrl = ch.logo || "";
+      const badgeHtml = isNoSignal
+        ? `<span class="status-badge status-nosig">NO SIGNAL</span>`
+        : `<span class="status-badge status-live">LIVE</span>`;
       card.innerHTML = `
         ${badgeHtml}
         ${logoUrl ? `<img src="${esc(logoUrl)}" alt="${esc(ch.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.insertAdjacentHTML('beforeend','<div class=ch-fallback>${esc(initials)}</div>');">` : `<div class="ch-fallback">${esc(initials)}</div>`}
@@ -557,13 +525,13 @@
 
       document.getElementById("totalCount").textContent = `${totalShown} ch`;
       if (!totalShown) {
-        contentArea.innerHTML = `<div style="padding:28px;text-align:center;color:#64748b;font-weight:700;">Loading country channels... Tap Refresh if needed.</div>`;
+        contentArea.innerHTML = `<div style="padding:28px;text-align:center;color:#64748b;font-weight:700;">Tap Refresh to load country playlists.</div>`;
       }
     }
 
-    function setChannelStatus(key, status) {
-      if (!key) return;
-      channelStatus.set(key, status);
+    function markDead(key) {
+      if (!key || deadChannels.has(key)) return;
+      deadChannels.add(key);
       render();
     }
 
@@ -571,11 +539,12 @@
     function showNoSignal() {
       clearTimers();
       noSignalBox.classList.add("show");
-      if (activeSession.key) setChannelStatus(activeSession.key, "NO SIGNAL");
       if (activeSession.links.length > 1) {
         retryTimer = setTimeout(() => {
           playStream(activeSession.title, activeSession.links, (activeSession.idx + 1) % activeSession.links.length, activeSession.key);
         }, 5000);
+      } else {
+        markDead(activeSession.key);
       }
     }
     function hideNoSignal() { clearTimers(); noSignalBox.classList.remove("show"); }
@@ -607,7 +576,6 @@
         try {
           await shakaPlayer.load(url);
           hideNoSignal();
-          setChannelStatus(chKey, "LIVE");
           await videoEl.play().catch(() => {});
           return;
         } catch { return showNoSignal(); }
@@ -615,12 +583,12 @@
       if (window.Hls && Hls.isSupported() && !/\.(mp4|webm|ogg)(\?|$)/i.test(url)) {
         hls = new Hls({ enableWorker: true, startLevel: preferHD ? -1 : 0, maxBufferLength: preferHD ? 20 : 6 });
         hls.loadSource(url); hls.attachMedia(videoEl);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => { hideNoSignal(); setChannelStatus(chKey, "LIVE"); videoEl.play().catch(() => {}); });
+        hls.on(Hls.Events.MANIFEST_PARSED, () => { hideNoSignal(); videoEl.play().catch(() => {}); });
         hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) showNoSignal(); });
         return;
       }
       videoEl.src = url;
-      videoEl.oncanplay = () => { hideNoSignal(); setChannelStatus(chKey, "LIVE"); };
+      videoEl.oncanplay = () => hideNoSignal();
       videoEl.onerror = () => showNoSignal();
       videoEl.play().catch(() => {});
     }
@@ -724,7 +692,7 @@
 
     const fmt = s => !isFinite(s) ? "00:00" : `${String(Math.floor(s/60)).padStart(2,"0")}:${String(Math.floor(s%60)).padStart(2,"0")}`;
     videoEl.addEventListener("timeupdate", () => { document.getElementById("curTime").textContent = fmt(videoEl.currentTime); document.getElementById("durTime").textContent = fmt(videoEl.duration); if (isFinite(videoEl.duration) && videoEl.duration > 0) document.getElementById("seekBar").value = (videoEl.currentTime / videoEl.duration) * 100; });
-    videoEl.addEventListener("play", () => { document.getElementById("playPauseBtn").textContent = "❚❚"; if (activeSession.key) setChannelStatus(activeSession.key, "LIVE"); });
+    videoEl.addEventListener("play", () => document.getElementById("playPauseBtn").textContent = "❚❚");
     videoEl.addEventListener("pause", () => document.getElementById("playPauseBtn").textContent = "▶");
 
     document.getElementById("playPauseBtn").onclick = () => { videoEl.paused ? videoEl.play() : videoEl.pause(); scheduleAutoHideUI(); };
@@ -745,7 +713,7 @@
 
     document.getElementById("netStreamBtn").onclick = () => { closePanels(); const u = prompt("Enter stream URL:"); if (u && u.trim()) playStream("Network Stream", [{ label: "CUSTOM", url: u.trim() }], 0, ""); };
     document.getElementById("reloadPlaylistsBtn").onclick = async () => { closePanels(); await loadChannels(true); };
-    document.getElementById("clearCacheBtn").onclick = async () => { closePanels(); localStorage.removeItem(CH_CACHE_KEY); await loadChannels(true); };
+    document.getElementById("clearCacheBtn").onclick = async () => { closePanels(); localStorage.removeItem(CH_CACHE_KEY); deadChannels.clear(); await loadChannels(true); };
     document.getElementById("shareAppBtn").onclick = () => { closePanels(); if (navigator.share) navigator.share({ title: "WORLD TV", url: location.href }).catch(() => {}); };
 
     async function loadChannels(force = false) {
@@ -755,15 +723,12 @@
           if (cached && typeof cached === "object" && Object.keys(cached).length) {
             channelsByCountry = cached;
             render();
-            loadLogoCatalog().then(() => render());
             return;
           }
         } catch {}
       }
 
-      await loadLogoCatalog();
       const mapByCountry = {};
-
       await Promise.all(
         COUNTRY_CODES.map(async (code) => {
           if (EXCLUDED_COUNTRIES.has(code)) return;
@@ -791,7 +756,18 @@
     document.getElementById("categorySelect").onchange = render;
     document.getElementById("refreshBtn").onclick = () => loadChannels(true);
 
-    (async () => { await loadChannels(false); render(); })();
+    // Instant open from cache without blocking search
+    try {
+      const cached = JSON.parse(localStorage.getItem(CH_CACHE_KEY) || "null");
+      if (cached && typeof cached === "object" && Object.keys(cached).length) {
+        channelsByCountry = cached;
+        render();
+      } else {
+        loadChannels(true);
+      }
+    } catch {
+      loadChannels(true);
+    }
   </script>
 </body>
 </html>
