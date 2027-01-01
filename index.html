@@ -1788,8 +1788,8 @@ https://fta.ektv.in/live/378/master.m3u8`;
         const list = pool.filter(ch => ch.country === c && (cat === 'All (Category)' || ch.cat === cat));
         if (!list.length) return;
         const sec = document.createElement('div');
-        sec.innerHTML = `<div class="sec-head"><span class="sec-title">${c}</span><button class="see-all" onclick="seeAll='${c.replace(/'/g, "\\'")}';render()">See All &gt;</button></div>`;
-        const row = document.createElement('div'); row.className = 'h-row'; list.slice(0, 4).forEach(ch => row.appendChild(card(ch)));
+        sec.innerHTML = `<div class="sec-head"><span class="sec-title">${c} (${list.length})</span><button class="see-all" onclick="seeAll='${c.replace(/'/g, "\\'")}';render()">See All &gt;</button></div>`;
+        const row = document.createElement('div'); row.className = 'grid-all'; list.forEach(ch => row.appendChild(card(ch)));
         sec.appendChild(row); view.appendChild(sec);
       });
     }
