@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WORLD TV</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#000000" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.7.11/shaka-player.compiled.min.js"></script>
   <style>
@@ -44,7 +46,7 @@
     }
     .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
 
-    .container { max-width: 1120px; margin: 0 auto; padding: 14px 16px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 14px 12px; }
     .search-row { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
     .search-input {
       flex: 1; padding: 11px 14px; border: 1.5px solid var(--border);
@@ -87,41 +89,57 @@
     .ev-teams { display: flex; justify-content: space-around; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; text-align: center; }
 
     .section-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px; }
-    .section-title { font-size: 17px; font-weight: 800; margin: 0; }
+    .section-title { font-size: 16px; font-weight: 800; margin: 0; }
     .link-btn { background: none; border: none; color: var(--blue); font-weight: 800; cursor: pointer; font-size: 13px; }
 
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .card-wrap { display: flex; flex-direction: column; gap: 3px; }
-    .card {
-      border-radius: 12px; padding: 7px 8px; color: #fff; height: 106px;
-      display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
+    /* Stylish 4-column Grid (Both preview & See All) */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
     }
-    .grid.expanded-grid { grid-template-columns: 1fr; gap: 12px; }
-    .grid.expanded-grid .card { height: 158px; padding: 12px 14px; border-radius: 16px; }
-    .grid.expanded-grid .abbr-box { font-size: 20px; padding: 6px 14px; }
-    .grid.expanded-grid .card-name { font-size: 15px; }
-    .grid.expanded-grid .card-caption { font-size: 13px; }
+    .card-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .card {
+      border-radius: 12px; padding: 6px 5px; color: #fff; height: 108px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; position: relative; overflow: hidden;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
+      transition: transform 0.15s ease;
+    }
+    .card:active { transform: scale(0.96); }
+    .card.t0 { background: linear-gradient(155deg, #0f766e, #064e3b); }
+    .card.t1 { background: linear-gradient(155deg, #5b21b6, #3b0764); }
+    .card.t2 { background: linear-gradient(155deg, #b91c1c, #7f1d1d); }
+    .card.t3 { background: linear-gradient(155deg, #1d4ed8, #1e3a8a); }
 
-    .card.t0 { background: linear-gradient(160deg, #0f766e, #064e3b); }
-    .card.t1 { background: linear-gradient(160deg, #5b21b6, #3b0764); }
-    .card.t2 { background: linear-gradient(160deg, #b91c1c, #7f1d1d); }
-    .card-top { display: flex; justify-content: space-between; align-items: center; }
-    .code-pill { background: rgba(255,255,255,0.22); padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 900; }
-    .star { background: none; border: none; color: #fff; font-size: 15px; cursor: pointer; padding: 0; line-height: 1; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; z-index: 2; }
+    .code-pill { background: rgba(255,255,255,0.22); padding: 1px 4px; border-radius: 5px; font-size: 8px; font-weight: 900; }
+    .star { background: none; border: none; color: #fff; font-size: 13px; cursor: pointer; padding: 0; line-height: 1; }
+
+    .logo-wrap {
+      display: flex; justify-content: center; align-items: center;
+      height: 40px; width: 100%; margin: 1px 0;
+    }
+    .ch-logo {
+      max-width: 82%; max-height: 38px; object-fit: contain;
+      background: rgba(255,255,255,0.92); border-radius: 7px; padding: 3px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
     .abbr-box {
-      align-self: center; background: rgba(255,255,255,0.16);
-      border-radius: 7px; padding: 2px 8px; font-size: 13px; font-weight: 900; letter-spacing: 0.4px;
+      align-self: center; background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 7px; padding: 3px 6px; font-size: 11px; font-weight: 900; letter-spacing: 0.4px;
     }
     .card-name {
-      text-align: center; font-size: 11px; font-weight: 800; line-height: 1.1;
+      text-align: center; font-size: 9.5px; font-weight: 800; line-height: 1.1;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .card-sub { text-align: center; font-size: 9px; opacity: 0.9; }
+    .card-sub { text-align: center; font-size: 7.5px; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .live-pill {
       align-self: center; background: #16a34a; color: #fff;
-      padding: 1px 7px; border-radius: 999px; font-size: 9px; font-weight: 900;
+      padding: 1px 5px; border-radius: 999px; font-size: 7.5px; font-weight: 900;
     }
-    .card-caption { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-caption { font-size: 9.5px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1e293b; }
 
     /* Compact HD Streamz-style Draggable Player */
     .stream-player {
@@ -207,8 +225,8 @@
       <button class="refresh-btn" id="refreshBtn">Refresh</button>
     </div>
     <div class="tabs">
-      <button class="tab" data-tab="EVENTS">EVENTS</button>
-      <button class="tab active" data-tab="LIVE">LIVE TV</button>
+      <button class="tab active" data-tab="EVENTS">EVENTS</button>
+      <button class="tab" data-tab="LIVE">LIVE TV</button>
       <button class="tab" data-tab="RADIO">LIVE RADIO</button>
       <button class="tab" data-tab="FAV">FAVOURITES</button>
     </div>
@@ -217,10 +235,10 @@
   <main class="container">
     <div class="search-row">
       <input id="searchInput" class="search-input" type="text" placeholder="Search channel or country..." />
-      <div id="totalCount" class="count-badge">0 ch</div>
+      <div id="totalCount" class="count-badge">0 ev</div>
     </div>
 
-    <div id="tvFilters">
+    <div id="tvFilters" style="display:none;">
       <div class="chips" id="countryChips"></div>
       <select id="categorySelect">
         <option value="ALL">All (Category)</option>
@@ -234,7 +252,7 @@
       </select>
     </div>
 
-    <div id="eventFilters" style="display:none;">
+    <div id="eventFilters">
       <div class="ev-filters">
         <button class="ev-chip active" data-ev="ALL">✓ All</button>
         <button class="ev-chip" data-ev="LIVE">LIVE NOW</button>
@@ -308,8 +326,20 @@
     ];
     const EVENTS_SOURCE = "./events.json";
     const FAV_KEY = "world_tv_favs_v1";
-    const CHANNELS_CACHE_KEY = "world_tv_channels_stable_v1";
+    const CHANNELS_CACHE_KEY = "world_tv_channels_stable_v2";
     const PRIORITY_ORDER = ["PK", "IN", "IR", "AF", "SA", "AE", "QA", "OM", "US", "GB"];
+
+    const CUSTOM_CHANNELS = [
+      {
+        name: "Ten Cricket",
+        country: "PK",
+        category: "Sports",
+        logo: "https://i.imgur.com/8Km9tLL.png",
+        urls: [
+          "https://iptv-org.github.io/iptv/categories/sports.m3u"
+        ]
+      }
+    ];
 
     const COUNTRY_NAMES = {
       PK: "Pakistan", IN: "India", IR: "Iran", AF: "Afghanistan",
@@ -320,7 +350,7 @@
     };
 
     const COUNTRY_KEYWORDS = [
-      ["PK", /\b(pak|pakistan|ary|geo|samaa|hum|express|bol|ptv|92 news|24 news|urdu|lahore|karachi|islamabad|khyber|sindh)\b/i],
+      ["PK", /\b(pak|pakistan|ary|geo|samaa|hum|express|bol|ptv|92 news|24 news|urdu|lahore|karachi|islamabad|khyber|sindh|ten cricket)\b/i],
       ["IN", /\b(india|dd |star |zee|sony|colors|aaj tak|ndtv|republic|b4u|mtv india|hindi|tamil|telugu|malayalam|kannada|marathi|bengali|punjabi)\b/i],
       ["IR", /\b(iran|irib|press tv|hispan|farsi|tehran)\b/i],
       ["AF", /\b(afghan|tolo|lemars|kabul)\b/i],
@@ -336,7 +366,7 @@
     let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
     let channels = [];
     let eventsList = [];
-    let currentTab = "LIVE";
+    let currentTab = "EVENTS";
     let eventFilter = "ALL";
     let selectedCountry = "ALL";
     let expandedCountry = null;
@@ -377,7 +407,7 @@
     function inferCategory(name, group, url) {
       const t = `${name} ${group} ${url}`.toLowerCase();
       if (/radio|fm|am\b/.test(t)) return "Radio";
-      if (/sport|cricket|football|soccer|cup|bein/.test(t)) return "Sports";
+      if (/sport|cricket|football|soccer|cup|bein|ten/.test(t)) return "Sports";
       if (/news|geo|ary|samaa|bbc|cnn|aljazeera|arabiya|hadath/.test(t)) return "News";
       if (/kids|cartoon|nick|disney|spacetoon/.test(t)) return "Kids";
       if (/movie|cinema|film|bollywood|aflam/.test(t)) return "Movies";
@@ -394,17 +424,22 @@
         if (!line) continue;
         if (line.startsWith("#EXTINF:")) {
           const tvg = (line.match(/tvg-id="([^"]*)"/i) || [])[1] || "";
+          const logo = (line.match(/tvg-logo="([^"]*)"/i) || [])[1] || "";
           const grp = (line.match(/group-title="([^"]*)"/i) || [])[1] || "";
           const rawName = line.split(",").slice(1).join(",").trim() || "Channel";
           if (/geo-blocked/i.test(rawName)) { cur = null; continue; }
           const name = shortName(rawName);
           const country = forcedCountry || inferCountry(tvg, rawName, grp);
-          cur = { name, country, category: inferCategory(name, grp, ""), urls: [] };
+          cur = { name, country, logo, category: inferCategory(name, grp, ""), urls: [] };
         } else if (!line.startsWith("#") && cur) {
           cur.category = inferCategory(cur.name, cur.category, line);
           const key = `${cur.country}|${cur.name.toLowerCase()}`;
           if (!map.has(key)) map.set(key, { ...cur, urls: [line] });
-          else if (!map.get(key).urls.includes(line)) map.get(key).urls.push(line);
+          else {
+            const ex = map.get(key);
+            if (!ex.logo && cur.logo) ex.logo = cur.logo;
+            if (!ex.urls.includes(line)) ex.urls.push(line);
+          }
           cur = null;
         }
       }
@@ -418,8 +453,10 @@
         const k = `${ch.country}|${ch.name.toLowerCase()}`;
         if (!map.has(k)) map.set(k, ch);
         else {
+          const ex = map.get(k);
+          if (!ex.logo && ch.logo) ex.logo = ch.logo;
           for (const u of ch.urls) {
-            if (!map.get(k).urls.includes(u)) map.get(k).urls.push(u);
+            if (!ex.urls.includes(u)) ex.urls.push(u);
           }
         }
       }
@@ -492,17 +529,22 @@
       const wrap = document.createElement("div");
       wrap.className = "card-wrap";
       const card = document.createElement("div");
-      card.className = `card t${idx % 3}`;
+      card.className = `card t${idx % 4}`;
       const isFav = favorites.has(ch.urls[0]);
+
+      const logoHtml = ch.logo
+        ? `<div class="logo-wrap"><img class="ch-logo" src="${esc(ch.logo)}" alt="${esc(ch.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" /><div class="abbr-box" style="display:none;">${abbr(ch.name)}</div></div>`
+        : `<div class="logo-wrap"><div class="abbr-box">${abbr(ch.name)}</div></div>`;
+
       card.innerHTML = `
         <div class="card-top">
           <span class="code-pill">${ch.country}</span>
           <button class="star">${isFav ? "★" : "☆"}</button>
         </div>
-        <div class="abbr-box">${abbr(ch.name)}</div>
+        ${logoHtml}
         <div>
           <div class="card-name">${esc(ch.name)}</div>
-          <div class="card-sub">${ch.country} • ${ch.category}</div>
+          <div class="card-sub">${ch.category}</div>
         </div>
         <div class="live-pill">LIVE (${ch.urls.length})</div>
       `;
@@ -570,7 +612,7 @@
         head.innerHTML = `<h2 class="section-title">${COUNTRY_NAMES[expandedCountry] || expandedCountry} (${sub.length})</h2><button class="link-btn" id="backBtn">← Back</button>`;
         contentArea.appendChild(head);
         head.querySelector("#backBtn").onclick = () => { expandedCountry = null; render(); };
-        const grid = document.createElement("div"); grid.className = "grid expanded-grid";
+        const grid = document.createElement("div"); grid.className = "grid";
         sub.forEach((ch, i) => grid.appendChild(makeCard(ch, i)));
         contentArea.appendChild(grid);
         return;
@@ -815,7 +857,7 @@
         } catch {}
       }
 
-      channels = mergeChannels(localChannels, extraAll);
+      channels = mergeChannels(CUSTOM_CHANNELS, mergeChannels(localChannels, extraAll));
       try { localStorage.setItem(CHANNELS_CACHE_KEY, JSON.stringify(channels)); } catch {}
       render();
     }
