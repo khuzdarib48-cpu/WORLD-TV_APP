@@ -56,6 +56,8 @@ html,body{width:100%;max-width:100vw;overflow-x:hidden;background:var(--bg);colo
 .fp-edge{background:#111827;cursor:grab;touch-action:none;}
 .fp-stage{position:relative;width:100%;aspect-ratio:16/9;background:#000000;}
 video{width:100%;height:100%;object-fit:contain;display:block;background:#000000;}
+.fp-signal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#050811;color:#f8fafc;font-size:15px;font-weight:900;letter-spacing:1px;pointer-events:none;}
+.fp-signal.show{display:flex;}
 .fp-handle{padding:5px 10px;font-size:10px;color:#cbd5e1;background:#0f172a;text-align:center;cursor:grab;touch-action:none;}
 </style>
 </head>
@@ -81,6 +83,7 @@ video{width:100%;height:100%;object-fit:contain;display:block;background:#000000
     <div class="fp-edge" aria-hidden="true"></div>
     <div class="fp-stage">
       <video id="video" controls playsinline></video>
+      <div id="fpSignal" class="fp-signal">NO SIGNAL</div>
     </div>
     <div class="fp-edge" aria-hidden="true"></div>
   </div>
@@ -127,6 +130,11 @@ const GRADIENTS = [
   'linear-gradient(145deg,#be185d,#831843)'
 ];
 const EVENTS_FEED_URL = '';
+const STREAMS_JSON_URL = './streams.json';
+const CUSTOM_STREAMS = {};
+function normalizeKey(v){
+  return String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+}
 function makeAbbr(name){
   const parts=String(name||'TV').replace(/[^A-Za-z0-9 ]/g,' ').trim().split(/\s+/).filter(Boolean);
   if(parts.length>=2)return (parts[0][0]+parts[1][0]+(parts[2]?parts[2][0]:'')).toUpperCase();
@@ -143,7 +151,18 @@ function getScheduledEvents(nowMs){
     .filter(s=>h>=s.startH&&h<s.endH)
     .map(s=>({...s,type:'EVENT',isLiveNow:true}));
 }
-function buildCatalog(externalEvents=[]){
+function resolveStreamUrls(ch,streamMap={}){
+  const savedLocal=JSON.parse(localStorage.getItem('wtv_custom_streams')||'{}');
+  const merged={...streamMap,...savedLocal,...CUSTOM_STREAMS};
+  const keys=[ch.id,ch.name,normalizeKey(ch.id),normalizeKey(ch.name)];
+  for(const k of keys){
+    const hit=merged[k];
+    if(Array.isArray(hit)&&hit.length)return hit.filter(Boolean);
+    if(typeof hit==='string'&&hit.trim())return [hit.trim()];
+  }
+  return Array.isArray(ch.urls)?ch.urls.filter(Boolean):[];
+}
+function buildCatalog(externalEvents=[],streamMap={}){
   const list=[];
   const cats=['News','Entertainment','Sports','Movies'];
   for(const [country,target] of Object.entries(COUNTRY_TARGETS)){
@@ -154,38 +173,48 @@ function buildCatalog(externalEvents=[]){
       const p=presets[i-1];
       const name=p?p[0]:`${code} ${cats[(i-1)%cats.length]} ${i}`;
       const category=p?p[1]:cats[(i-1)%cats.length];
-      list.push({
+      const base={
         id:`${code}-${i}`.toLowerCase().replace(/[^a-z0-9-]/g,''),
         name,abbr:makeAbbr(name),country,code,category,type:'TV',urls:[]
-      });
+      };
+      base.urls=resolveStreamUrls(base,streamMap);
+      list.push(base);
     }
   }
   const radios=[
     ['Radio Pakistan FM 101','Pakistan','PK','Radio'],['FM 100 Islamabad','Pakistan','PK','Radio'],
     ['AIR Vividh Bharati','India','IN','Radio'],['BBC World Service','UK','UK','Radio'],
     ['TRT World Radio','Turkey','TR','Radio'],['Radio Quran','Saudi Arabia','SA','Radio']
-  ].map(([name,country,code,category],idx)=>({
-    id:`radio-${idx+1}`,name,abbr:makeAbbr(name),country,code,category,type:'RADIO',urls:[]
-  }));
+  ].map(([name,country,code,category],idx)=>{
+    const base={id:`radio-${idx+1}`,name,abbr:makeAbbr(name),country,code,category,type:'RADIO',urls:[]};
+    base.urls=resolveStreamUrls(base,streamMap);
+    return base;
+  });
   const now=Date.now();
   const autoEvents=externalEvents.length?externalEvents:getScheduledEvents(now);
   const validEvents=autoEvents.filter(ev=>{
     const notExpired=!ev.endTime||now<Number(ev.endTime);
     const notStartedYet=!ev.startTime||now>=Number(ev.startTime);
     return notExpired&&notStartedYet;
-  }).map((ev,i)=>({
-    id:ev.id||`evt-${i+1}`,
-    name:ev.name||'Live Event',
-    abbr:ev.abbr||makeAbbr(ev.name||'EVT'),
-    country:ev.country||'Global',
-    code:ev.code||'EV',
-    category:ev.category||'Sports',
-    type:'EVENT',
-    isLiveNow:true,
-    urls:Array.isArray(ev.urls)?ev.urls.filter(Boolean):[]
-  }));
+  }).map((ev,i)=>{
+    const base={
+      id:ev.id||`evt-${i+1}`,
+      name:ev.name||'Live Event',
+      abbr:ev.abbr||makeAbbr(ev.name||'EVT'),
+      country:ev.country||'Global',
+      code:ev.code||'EV',
+      category:ev.category||'Sports',
+      type:'EVENT',
+      isLiveNow:true,
+      urls:Array.isArray(ev.urls)?ev.urls.filter(Boolean):[]
+    };
+    base.urls=resolveStreamUrls(base,streamMap);
+    return base;
+  });
   return [...list,...radios,...validEvents];
 }
+let latestStreamMap={};
+let latestExternalEvents=[];
 let CATALOG=buildCatalog();
 let lastEventsSyncText='Auto-schedule active';
 let activeTab='LIVE TV';
@@ -203,28 +232,39 @@ function showToast(msg){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>el.classList.remove('show'),2000);
 }
+async function fetchStreamsMap(){
+  if(!STREAMS_JSON_URL)return {};
+  try{
+    const res=await fetch(STREAMS_JSON_URL,{cache:'no-store'});
+    if(!res.ok)return {};
+    const data=await res.json();
+    return data&&typeof data==='object'?data:{};
+  }catch{return {};}
+}
 async function syncEvents(showNotice=false){
+  latestStreamMap=await fetchStreamsMap();
   if(!EVENTS_FEED_URL){
-    CATALOG=buildCatalog();
+    latestExternalEvents=[];
+    CATALOG=buildCatalog([],latestStreamMap);
     lastEventsSyncText='Auto time-check active';
-    if(activeTab==='EVENTS')render();
-    if(showNotice)showToast('Events updated');
+    render();
+    if(showNotice)showToast('Refreshed');
     return;
   }
   try{
     const res=await fetch(EVENTS_FEED_URL,{cache:'no-store'});
     if(!res.ok)throw new Error('Feed error');
     const data=await res.json();
-    const list=Array.isArray(data)?data:(data.events||[]);
-    CATALOG=buildCatalog(list);
+    latestExternalEvents=Array.isArray(data)?data:(data.events||[]);
+    CATALOG=buildCatalog(latestExternalEvents,latestStreamMap);
     lastEventsSyncText='Live feed synced';
-    if(activeTab==='EVENTS')render();
+    render();
     if(showNotice)showToast('Live events synced');
   }catch{
-    CATALOG=buildCatalog();
+    CATALOG=buildCatalog([],latestStreamMap);
     lastEventsSyncText='Fallback schedule active';
-    if(activeTab==='EVENTS')render();
-    if(showNotice)showToast('Feed offline, using schedule');
+    render();
+    if(showNotice)showToast('NO SIGNAL');
   }
 }
 function toggleFav(id,e){
@@ -351,6 +391,23 @@ function render(){
     view.appendChild(empty);
     return;
   }
+  if(activeTab==='EVENTS'){
+    const groups=[...new Set(filtered.map(ch=>ch.category||'Sports'))];
+    groups.forEach(group=>{
+      const items=filtered.filter(ch=>(ch.category||'Sports')===group);
+      const head=document.createElement('div');
+      head.className='section-head';
+      const title=document.createElement('div');
+      title.className='section-title';
+      title.textContent=`${group} (${items.length})`;
+      head.appendChild(title);
+      const grid=document.createElement('div');
+      grid.className='grid-3';
+      items.forEach((ch,i)=>grid.appendChild(createCard(ch,i)));
+      view.append(head,grid);
+    });
+    return;
+  }
   if(activeTab==='LIVE TV'&&selectedCountry==='ALL'&&!q&&selectedCategory==='ALL'){
     const countriesToShow=expandedCountry?[expandedCountry]:COUNTRIES.map(([c])=>c);
     countriesToShow.forEach(country=>{
@@ -392,6 +449,7 @@ document.getElementById('refreshBtn').onclick=()=>syncEvents(true);
 const floatPlayer=document.getElementById('floatPlayer');
 const fpTitle=document.getElementById('fpTitle');
 const fpClose=document.getElementById('fpClose');
+const fpSignal=document.getElementById('fpSignal');
 const video=document.getElementById('video');
 let hls=null,dragging=false,pointerId=null,sx=0,sy=0,ol=0,ot=0;
 floatPlayer.addEventListener('pointerdown',e=>{
@@ -428,28 +486,45 @@ function stopDrag(e){
 }
 floatPlayer.addEventListener('pointerup',stopDrag);
 floatPlayer.addEventListener('pointercancel',stopDrag);
+function showNoSignal(){
+  fpSignal.classList.add('show');
+  showToast('NO SIGNAL');
+}
+function hideNoSignal(){
+  fpSignal.classList.remove('show');
+}
 fpClose.addEventListener('click',()=>{
   if(hls){hls.destroy();hls=null;}
   video.pause();
   video.removeAttribute('src');
   video.load();
+  hideNoSignal();
   floatPlayer.classList.remove('show');
 });
 async function playChannelSmart(ch){
-  const urls=(ch.urls||[]).filter(Boolean);
-  if(!urls.length){
-    showToast(`${ch.name}: NO LINK`);
-    return;
-  }
+  const urls=resolveStreamUrls(ch,latestStreamMap);
   fpTitle.textContent=ch.name;
   floatPlayer.classList.add('show');
+  if(!urls.length){
+    if(hls){hls.destroy();hls=null;}
+    video.pause();
+    video.removeAttribute('src');
+    showNoSignal();
+    return;
+  }
+  hideNoSignal();
   for(const url of urls){
     try{
       if(hls){hls.destroy();hls=null;}
-      if(window.Hls&&Hls.isSupported()&&url.includes('.m3u8')){
+      const isHls=/\.m3u8(\?|$)/i.test(url);
+      if(isHls&&window.Hls&&Hls.isSupported()){
         hls=new Hls({enableWorker:false});
-        hls.loadSource(url);
-        hls.attachMedia(video);
+        await new Promise((resolve,reject)=>{
+          hls.on(Hls.Events.MANIFEST_PARSED,resolve);
+          hls.on(Hls.Events.ERROR,(_,data)=>data.fatal&&reject(new Error('HLS')));
+          hls.loadSource(url);
+          hls.attachMedia(video);
+        });
         await video.play();
         return;
       }
@@ -458,10 +533,17 @@ async function playChannelSmart(ch){
       return;
     }catch{}
   }
-  showToast(`${ch.name}: Stream failed`);
+  showNoSignal();
 }
 window.playChannel=playChannelSmart;
-render();
+window.setChannelStream=(key,urls)=>{
+  const saved=JSON.parse(localStorage.getItem('wtv_custom_streams')||'{}');
+  saved[key]=Array.isArray(urls)?urls:[urls];
+  localStorage.setItem('wtv_custom_streams',JSON.stringify(saved));
+  CATALOG=buildCatalog(latestExternalEvents,latestStreamMap);
+  render();
+};
+syncEvents(false);
 setInterval(()=>syncEvents(false),30000);
 </script>
 </body>
