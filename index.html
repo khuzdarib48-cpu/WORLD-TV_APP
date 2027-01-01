@@ -120,7 +120,7 @@
 
     .league-title { font-size: 17px; font-weight: 900; margin: 16px 0 1px; }
     .league-sub { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
-    .ev-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(235px, 285px); gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .ev-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 290px); gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
     .ev-row::-webkit-scrollbar { display: none; }
     .ev-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; }
     .ev-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px; font-size: 11px; font-weight: 800; }
@@ -128,7 +128,7 @@
     .live-dot::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--live); }
     .ev-body { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .ev-team { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
-    .team-badge { width: 44px; height: 44px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; overflow: hidden; }
+    .team-badge { width: 46px; height: 46px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; overflow: hidden; }
     .team-badge img { width: 100%; height: 100%; object-fit: contain; }
     .ev-team-name { font-size: 11px; font-weight: 800; }
     .ev-vs { font-size: 11px; font-weight: 800; color: var(--muted); }
@@ -154,7 +154,6 @@
     .modal-link-btn { width: 100%; text-align: left; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); background: #f8fafc; font-weight: 800; cursor: pointer; }
     .modal-close { margin-top: 12px; width: 100%; padding: 9px; border: none; border-radius: 10px; background: #0f172a; color: #fff; font-weight: 800; cursor: pointer; }
 
-    /* Compact Floating Player (no zoom in mini mode) */
     .stream-player {
       position: fixed; left: 10px; bottom: 14px; width: min(312px, calc(100vw - 20px));
       background: #000; border-radius: 12px; overflow: hidden;
@@ -172,7 +171,6 @@
       width: 100%; height: 100%; object-fit: contain; display: block;
       transform: scale(1); transform-origin: center center; transition: transform 0.15s ease;
     }
-    /* Zoom ONLY when fullscreen */
     .stream-player.fullscreen.zoom-125 video { transform: scale(1.25); }
     .stream-player.fullscreen.zoom-150 video { transform: scale(1.5); }
     .stream-player.fullscreen.zoom-fill video { object-fit: cover; transform: scale(1); }
@@ -217,7 +215,7 @@
   <aside class="drawer" id="drawer">
     <div class="drawer-head">
       <div class="drawer-title">WORLD TV</div>
-      <div class="drawer-sub">Local Playlists • Strict Country Filter</div>
+      <div class="drawer-sub">Local Playlists • BD Excluded</div>
     </div>
     <button class="drawer-item" id="netStreamBtn">📡 Network Stream</button>
     <button class="drawer-item" id="reloadPlaylistsBtn">📂 Reload Local Playlists</button>
@@ -354,11 +352,12 @@
       "https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=" + tomorrowStr + "&s=Soccer"
     ];
 
-    const FAV_KEY = "world_tv_favs_v11";
-    const CH_CACHE_KEY = "world_tv_channels_v11";
-    const PRIORITY_ORDER = ["PK", "IN", "BD", "GB", "US", "AE", "SA", "TR", "FR", "DE"];
+    const FAV_KEY = "world_tv_favs_v12";
+    const CH_CACHE_KEY = "world_tv_channels_v12";
+    const EXCLUDED_COUNTRIES = new Set(["BD"]);
+    const PRIORITY_ORDER = ["PK", "IN", "GB", "US", "AE", "SA", "TR", "FR", "DE"];
     const COUNTRY_NAMES = {
-      PK: "Pakistan", IN: "India", BD: "Bangladesh", GB: "UK", US: "USA",
+      PK: "Pakistan", IN: "India", GB: "UK", US: "USA",
       AE: "UAE", SA: "Saudi Arabia", TR: "Turkey", FR: "France", DE: "Germany", OTHER: "Other"
     };
     const EXPLORE_CATS = [
@@ -386,10 +385,7 @@
       { cls: "zoom-150", label: "🔍 1.5x" },
       { cls: "zoom-fill", label: "🔍 Fill" }
     ];
-    let hls = null;
-    let shakaPlayer = null;
-    let signalTimeout = null;
-    let retryCountdown = null;
+    let hls = null, shakaPlayer = null, signalTimeout = null, retryCountdown = null;
     let activeSession = { title: "", links: [], idx: 0 };
 
     const videoEl = document.getElementById("video");
@@ -398,12 +394,9 @@
     const noSignalBox = document.getElementById("noSignalBox");
     const noSignalMsg = document.getElementById("noSignalMsg");
 
-    function esc(s) {
-      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    }
-    function shortName(raw) {
-      return raw.replace(/\[[^\]]*\]/g, "").replace(/\((1080p|720p|576p|480p|360p|hd|fhd|sd|uhd|4k)\)/gi, "").replace(/\s+/g, " ").trim() || "Channel";
-    }
+    function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+    function shortName(raw) { return raw.replace(/\[[^\]]*\]/g, "").replace(/\((1080p|720p|576p|480p|360p|hd|fhd|sd|uhd|4k)\)/gi, "").replace(/\s+/g, " ").trim() || "Channel"; }
+
     function inferCountry(tvgId, name, group) {
       const m = (tvgId || "").match(/\.([A-Za-z]{2,3})$/);
       if (m) {
@@ -411,30 +404,31 @@
         return c === "UK" ? "GB" : c;
       }
       const hay = `${name} ${group}`.toLowerCase();
-      if (/bangla|dhaka|bd/.test(hay)) return "BD";
       if (/pak|ary|geo|samaa|hum|ptv|urdu|ten cricket/.test(hay)) return "PK";
-      if (/india|dd |star |zee|sony|colors|aaj tak|hindi/.test(hay)) return "IN";
+      if (/india|dd |star |zee|sony|colors|aaj tak|hindi|jalwa|9xm/.test(hay)) return "IN";
       if (/bbc|itv|sky uk/.test(hay)) return "GB";
-      if (/cnn|fox|cbs|nbc|usa|amc/.test(hay)) return "US";
+      if (/cnn|fox|cbs|nbc|usa|amc|btn/.test(hay)) return "US";
       if (/dubai|abu dhabi|sharjah|uae/.test(hay)) return "AE";
       if (/saudi|quran|sunnah|mbc/.test(hay)) return "SA";
       return "OTHER";
     }
+
     function inferCategory(name, group, url) {
       const t = `${name} ${group} ${url}`.toLowerCase();
       if (/radio|fm|am\b/.test(t)) return "Radio";
-      if (/sport|cricket|football|soccer|ten|bein|willow|eurosport/.test(t)) return "Sports";
-      if (/music|mtv|9xm/.test(t)) return "Music";
+      if (/sport|cricket|football|soccer|ten|bein|willow|eurosport|btn/.test(t)) return "Sports";
+      if (/music|mtv|9xm|jalwa/.test(t)) return "Music";
       if (/news|geo|ary|samaa|bbc|cnn|aaj tak/.test(t)) return "News";
       if (/kids|cartoon|nick|disney/.test(t)) return "Kids";
       if (/movie|cinema|film/.test(t)) return "Movies";
       if (/drama|tv|entertainment/.test(t)) return "Entertainment";
       return "General";
     }
+
     function isAllowedSport(sport = "", league = "", title = "") {
       const s = `${sport} ${league} ${title}`.toLowerCase();
       if (/\b(movie|cinema|film|drama|serial|news|music|cartoon|kids|entertainment|comedy)\b/.test(s)) return false;
-      return /\b(cricket|football|soccer|ipl|psl|bbl|cpl|icc|t20|odi|test|epl|premier league|la liga|serie a|bundesliga|champions league|fifa|uefa|sports)\b/.test(s);
+      return /\b(cricket|football|soccer|ipl|psl|bbl|cpl|icc|t20|odi|test|epl|premier league|la liga|serie a|bundesliga|champions league|saudi pro|ligue 1|isl|efl|fifa|uefa|sports)\b/.test(s);
     }
 
     function parseM3U(text, forcedCountry = "") {
@@ -452,14 +446,16 @@
           const country = forcedCountry || inferCountry(tvgId, rawName, grp);
           cur = { name: shortName(rawName), country, tvgId, logo, category: inferCategory(rawName, grp, ""), links: [] };
         } else if (!line.startsWith("#") && cur) {
-          cur.category = inferCategory(cur.name, cur.category, line);
-          const key = `${cur.country}|${cur.name.toLowerCase()}`;
-          const linkObj = { label: `LINK ${cur.links.length + 1}`, url: line };
-          if (!map.has(key)) map.set(key, { ...cur, links: [linkObj] });
-          else {
-            const ex = map.get(key);
-            if (!ex.logo && cur.logo) ex.logo = cur.logo;
-            if (!ex.links.some(l => l.url === line)) ex.links.push({ label: `LINK ${ex.links.length + 1}`, url: line });
+          if (!EXCLUDED_COUNTRIES.has(cur.country)) {
+            cur.category = inferCategory(cur.name, cur.category, line);
+            const key = `${cur.country}|${cur.name.toLowerCase()}`;
+            const linkObj = { label: `LINK ${cur.links.length + 1}`, url: line };
+            if (!map.has(key)) map.set(key, { ...cur, links: [linkObj] });
+            else {
+              const ex = map.get(key);
+              if (!ex.logo && cur.logo) ex.logo = cur.logo;
+              if (!ex.links.some(l => l.url === line)) ex.links.push({ label: `LINK ${ex.links.length + 1}`, url: line });
+            }
           }
           cur = null;
         }
@@ -469,8 +465,12 @@
 
     function mergeChannels(primary, secondary) {
       const map = new Map();
-      for (const ch of primary) map.set(`${ch.country}|${ch.name.toLowerCase()}`, { ...ch, links: [...(ch.links || [])] });
+      for (const ch of primary) {
+        if (EXCLUDED_COUNTRIES.has(ch.country)) continue;
+        map.set(`${ch.country}|${ch.name.toLowerCase()}`, { ...ch, links: [...(ch.links || [])] });
+      }
       for (const ch of secondary) {
+        if (EXCLUDED_COUNTRIES.has(ch.country)) continue;
         const k = `${ch.country}|${ch.name.toLowerCase()}`;
         if (!map.has(k)) map.set(k, { ...ch, links: [...(ch.links || [])] });
         else {
@@ -486,8 +486,7 @@
       const q = `${sport} ${league}`.toLowerCase();
       const sportsCh = channels.filter(c => c.category === "Sports" && c.links && c.links.length);
       const picks = sportsCh.filter(c => /cricket/.test(q) ? /cricket|ten|ptv|willow/i.test(c.name) : /football|soccer|bein|sport/i.test(c.name));
-      const list = (picks.length ? picks : sportsCh).slice(0, 4).map(c => ({ label: c.name, url: c.links[0].url }));
-      return list;
+      return (picks.length ? picks : sportsCh).slice(0, 4).map(c => ({ label: c.name, url: c.links[0].url }));
     }
 
     function normalizeApiEvents(apiEvents, forcedSport = "") {
@@ -536,8 +535,7 @@
       const box = document.getElementById("notifList");
       box.innerHTML = liveEvents.length ? "" : `<div style="color:#64748b;font-size:12px;">No match alerts right now.</div>`;
       liveEvents.slice(0, 12).forEach(ev => {
-        const card = document.createElement("div");
-        card.className = "notif-card";
+        const card = document.createElement("div"); card.className = "notif-card";
         card.innerHTML = `<div class="notif-tag">${esc(ev.when)} ${esc(ev.sport)}</div><div class="notif-title">${esc(ev.title)}</div><div class="notif-date">${esc(ev.league)}</div>`;
         card.onclick = () => { closePanels(); openLinkModal(ev.title, ev.links || []); };
         box.appendChild(card);
@@ -549,12 +547,9 @@
       if (!valid.length) return playStream(title, [], 0);
       if (valid.length === 1) return playStream(title, valid, 0);
       document.getElementById("modalTitle").textContent = `Multiple Link Available — ${title}`;
-      const list = document.getElementById("modalList");
-      list.innerHTML = "";
+      const list = document.getElementById("modalList"); list.innerHTML = "";
       valid.forEach((l, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "modal-link-btn";
-        btn.textContent = l.label || `LINK ${idx + 1}`;
+        const btn = document.createElement("button"); btn.className = "modal-link-btn"; btn.textContent = l.label || `LINK ${idx + 1}`;
         btn.onclick = () => { document.getElementById("linkModal").classList.remove("open"); playStream(title, valid, idx); };
         list.appendChild(btn);
       });
@@ -562,21 +557,18 @@
     }
 
     function sortCountries(codes, counts) {
-      return codes.sort((a, b) => {
-        if (a === "OTHER") return 1;
-        if (b === "OTHER") return -1;
+      return codes.filter(c => !EXCLUDED_COUNTRIES.has(c)).sort((a, b) => {
+        if (a === "OTHER") return 1; if (b === "OTHER") return -1;
         const ia = PRIORITY_ORDER.indexOf(a), ib = PRIORITY_ORDER.indexOf(b);
         if (ia !== -1 && ib !== -1) return ia - ib;
-        if (ia !== -1) return -1;
-        if (ib !== -1) return 1;
+        if (ia !== -1) return -1; if (ib !== -1) return 1;
         return (counts[b] || 0) - (counts[a] || 0);
       });
     }
 
     function renderExploreCats() {
       const cat = document.getElementById("categorySelect").value;
-      const el = document.getElementById("exploreCats");
-      el.innerHTML = "";
+      const el = document.getElementById("exploreCats"); el.innerHTML = "";
       EXPLORE_CATS.forEach(c => {
         const btn = document.createElement("button");
         btn.className = "cat-pill " + (cat === c.key ? "active" : "");
@@ -588,10 +580,9 @@
 
     function renderCountryChips() {
       const counts = {};
-      channels.forEach(c => counts[c.country] = (counts[c.country] || 0) + 1);
+      channels.forEach(c => { if (!EXCLUDED_COUNTRIES.has(c.country)) counts[c.country] = (counts[c.country] || 0) + 1; });
       const codes = sortCountries(Object.keys(counts), counts);
-      const el = document.getElementById("countryChips");
-      el.innerHTML = "";
+      const el = document.getElementById("countryChips"); el.innerHTML = "";
       codes.forEach(code => {
         const active = (expandedCountry || selectedCountry) === code;
         const btn = document.createElement("button");
@@ -663,6 +654,7 @@
       const cat = document.getElementById("categorySelect").value;
       const countryTarget = strictCountry || selectedCountry;
       return channels.filter(ch => {
+        if (EXCLUDED_COUNTRIES.has(ch.country)) return false;
         const favKey = (ch.links && ch.links[0] && ch.links[0].url) || ch.name;
         if (currentTab === "FAV" && !favorites.has(favKey)) return false;
         if (currentTab === "RADIO" && ch.category !== "Radio") return false;
@@ -679,9 +671,7 @@
       document.getElementById("tvFilters").style.display = isEv ? "none" : "block";
       if (isEv) return renderEvents();
 
-      renderExploreCats();
-      renderCountryChips();
-      contentArea.innerHTML = "";
+      renderExploreCats(); renderCountryChips(); contentArea.innerHTML = "";
 
       if (expandedCountry) {
         const sub = getFilteredChannels(expandedCountry);
@@ -716,16 +706,11 @@
       });
     }
 
-    function clearTimers() {
-      if (signalTimeout) { clearTimeout(signalTimeout); signalTimeout = null; }
-      if (retryCountdown) { clearInterval(retryCountdown); retryCountdown = null; }
-    }
+    function clearTimers() { if (signalTimeout) { clearTimeout(signalTimeout); signalTimeout = null; } if (retryCountdown) { clearInterval(retryCountdown); retryCountdown = null; } }
     function showNoSignal(autoRetry = true) {
-      clearTimers();
-      noSignalBox.classList.add("show");
+      clearTimers(); noSignalBox.classList.add("show");
       if (!autoRetry || !activeSession.links.length) { noSignalMsg.textContent = "NO SIGNAL — Link not available"; return; }
-      let left = 5;
-      noSignalMsg.textContent = `Sorry, some errors occurred. Please wait... (${left}s)`;
+      let left = 5; noSignalMsg.textContent = `Sorry, some errors occurred. Please wait... (${left}s)`;
       retryCountdown = setInterval(() => {
         left -= 1;
         if (left > 0) noSignalMsg.textContent = `Sorry, some errors occurred. Please wait... (${left}s)`;
@@ -736,21 +721,17 @@
 
     async function playStream(title, links, idx = 0) {
       const valid = (links || []).filter(l => l && l.url);
-      activeSession = { title, links: valid, idx };
-      hideNoSignal();
+      activeSession = { title, links: valid, idx }; hideNoSignal();
       const item = valid[idx];
       document.getElementById("pTitle").textContent = title;
       document.getElementById("pMeta").textContent = `${(item && item.label) || "NO LINK"} • ${preferHD ? "HD / ABR" : "1G-2G SAVER"}`;
-      streamPlayer.classList.add("open");
-      streamPlayer.classList.remove("hide-ui");
-
+      streamPlayer.classList.add("open"); streamPlayer.classList.remove("hide-ui");
       if (hls) { hls.destroy(); hls = null; }
       if (shakaPlayer) { try { await shakaPlayer.unload(); } catch {} }
       if (!item || !item.url) return showNoSignal(false);
 
       const url = item.url;
       signalTimeout = setTimeout(() => { if (videoEl.readyState < 2) showNoSignal(true); }, 9000);
-
       if (/\.mpd(\?|$)/i.test(url) && window.shaka && shaka.Player.isBrowserSupported()) {
         shakaPlayer = shakaPlayer || new shaka.Player(videoEl);
         shakaPlayer.configure({ abr: { enabled: true, defaultBandwidthEstimate: preferHD ? 1800000 : 140000 } });
@@ -758,24 +739,15 @@
       }
       if (window.Hls && Hls.isSupported() && !/\.(mp4|webm|ogg)(\?|$)/i.test(url)) {
         hls = new Hls({ enableWorker: true, startLevel: preferHD ? -1 : 0, maxBufferLength: preferHD ? 20 : 6 });
-        hls.loadSource(url);
-        hls.attachMedia(videoEl);
+        hls.loadSource(url); hls.attachMedia(videoEl);
         hls.on(Hls.Events.MANIFEST_PARSED, () => { hideNoSignal(); videoEl.play().catch(() => {}); });
         hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) showNoSignal(true); });
         return;
       }
-      videoEl.src = url;
-      videoEl.oncanplay = () => hideNoSignal();
-      videoEl.onerror = () => showNoSignal(true);
-      videoEl.play().catch(() => {});
+      videoEl.src = url; videoEl.oncanplay = () => hideNoSignal(); videoEl.onerror = () => showNoSignal(true); videoEl.play().catch(() => {});
     }
 
-    function applyZoom() {
-      streamPlayer.classList.remove("zoom-125", "zoom-150", "zoom-fill");
-      const z = ZOOMS[zoomIndex];
-      if (z.cls) streamPlayer.classList.add(z.cls);
-      document.getElementById("zoomBtn").textContent = z.label;
-    }
+    function applyZoom() { streamPlayer.classList.remove("zoom-125", "zoom-150", "zoom-fill"); const z = ZOOMS[zoomIndex]; if (z.cls) streamPlayer.classList.add(z.cls); document.getElementById("zoomBtn").textContent = z.label; }
 
     document.getElementById("nsRetryBtn").onclick = () => playStream(activeSession.title, activeSession.links, activeSession.idx);
     document.getElementById("nsNextBtn").onclick = () => activeSession.links.length ? playStream(activeSession.title, activeSession.links, (activeSession.idx + 1) % activeSession.links.length) : showNoSignal(false);
@@ -784,30 +756,20 @@
       let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, moved = false;
       streamPlayer.addEventListener("pointerdown", (e) => {
         if (streamPlayer.classList.contains("fullscreen") || e.target.closest("button, input")) return;
-        dragging = true; moved = false;
-        const r = streamPlayer.getBoundingClientRect();
-        ox = r.left; oy = r.top; sx = e.clientX; sy = e.clientY;
-        streamPlayer.style.left = ox + "px"; streamPlayer.style.top = oy + "px"; streamPlayer.style.bottom = "auto";
-        streamPlayer.setPointerCapture(e.pointerId);
+        dragging = true; moved = false; const r = streamPlayer.getBoundingClientRect(); ox = r.left; oy = r.top; sx = e.clientX; sy = e.clientY;
+        streamPlayer.style.left = ox + "px"; streamPlayer.style.top = oy + "px"; streamPlayer.style.bottom = "auto"; streamPlayer.setPointerCapture(e.pointerId);
       });
       streamPlayer.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - sx, dy = e.clientY - sy;
-        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+        if (!dragging) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
         streamPlayer.style.left = Math.max(6, Math.min(window.innerWidth - streamPlayer.offsetWidth - 6, ox + dx)) + "px";
         streamPlayer.style.top = Math.max(6, Math.min(window.innerHeight - streamPlayer.offsetHeight - 6, oy + dy)) + "px";
       });
       const stop = () => { if (!dragging) return; dragging = false; if (!moved) streamPlayer.classList.toggle("hide-ui"); };
-      streamPlayer.addEventListener("pointerup", stop);
-      streamPlayer.addEventListener("pointercancel", stop);
+      streamPlayer.addEventListener("pointerup", stop); streamPlayer.addEventListener("pointercancel", stop);
     })();
 
     const fmt = s => !isFinite(s) ? "00:00" : `${String(Math.floor(s/60)).padStart(2,"0")}:${String(Math.floor(s%60)).padStart(2,"0")}`;
-    videoEl.addEventListener("timeupdate", () => {
-      document.getElementById("curTime").textContent = fmt(videoEl.currentTime);
-      document.getElementById("durTime").textContent = fmt(videoEl.duration);
-      if (isFinite(videoEl.duration) && videoEl.duration > 0) document.getElementById("seekBar").value = (videoEl.currentTime / videoEl.duration) * 100;
-    });
+    videoEl.addEventListener("timeupdate", () => { document.getElementById("curTime").textContent = fmt(videoEl.currentTime); document.getElementById("durTime").textContent = fmt(videoEl.duration); if (isFinite(videoEl.duration) && videoEl.duration > 0) document.getElementById("seekBar").value = (videoEl.currentTime / videoEl.duration) * 100; });
     videoEl.addEventListener("play", () => document.getElementById("playPauseBtn").textContent = "❚❚");
     videoEl.addEventListener("pause", () => document.getElementById("playPauseBtn").textContent = "▶");
 
@@ -820,22 +782,14 @@
     document.getElementById("zoomBtn").onclick = () => { if (!streamPlayer.classList.contains("fullscreen")) return; zoomIndex = (zoomIndex + 1) % ZOOMS.length; applyZoom(); };
     document.getElementById("muteBtn").onclick = (e) => { videoEl.muted = !videoEl.muted; e.target.textContent = videoEl.muted ? "🔇" : "🔊"; };
     document.getElementById("pipBtn").onclick = async () => { try { if (document.pictureInPictureElement) await document.exitPictureInPicture(); else if (videoEl.requestPictureInPicture) await videoEl.requestPictureInPicture(); } catch {} };
-    document.getElementById("fsBtn").onclick = () => {
-      const entering = !streamPlayer.classList.contains("fullscreen");
-      streamPlayer.classList.toggle("fullscreen", entering);
-      if (!entering) { zoomIndex = 0; applyZoom(); }
-      if (entering) streamPlayer.requestFullscreen?.().catch(() => {});
-      else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-    };
+    document.getElementById("fsBtn").onclick = () => { const entering = !streamPlayer.classList.contains("fullscreen"); streamPlayer.classList.toggle("fullscreen", entering); if (!entering) { zoomIndex = 0; applyZoom(); } if (entering) streamPlayer.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); };
     document.getElementById("closeBtn").onclick = () => { hideNoSignal(); if (hls) { hls.destroy(); hls = null; } videoEl.pause(); zoomIndex = 0; applyZoom(); streamPlayer.classList.remove("open", "fullscreen", "locked"); };
     document.getElementById("modalCloseBtn").onclick = () => document.getElementById("linkModal").classList.remove("open");
 
     const closePanels = () => { document.getElementById("drawer").classList.remove("open"); document.getElementById("notifPanel").classList.remove("open"); document.getElementById("backdrop").classList.remove("open"); };
     document.getElementById("menuBtn").onclick = () => { closePanels(); document.getElementById("drawer").classList.add("open"); document.getElementById("backdrop").classList.add("open"); };
     document.getElementById("notifBtn").onclick = () => { closePanels(); document.getElementById("notifPanel").classList.add("open"); document.getElementById("backdrop").classList.add("open"); };
-    document.getElementById("closeDrawerBtn").onclick = closePanels;
-    document.getElementById("closeNotifBtn").onclick = closePanels;
-    document.getElementById("backdrop").onclick = closePanels;
+    document.getElementById("closeDrawerBtn").onclick = closePanels; document.getElementById("closeNotifBtn").onclick = closePanels; document.getElementById("backdrop").onclick = closePanels;
 
     document.getElementById("netStreamBtn").onclick = () => { closePanels(); const u = prompt("Enter stream URL:"); if (u && u.trim()) playStream("Network Stream", [{ label: "CUSTOM", url: u.trim() }], 0); };
     document.getElementById("reloadPlaylistsBtn").onclick = async () => { closePanels(); await loadChannels(true); await fetchEventsAuto(); render(); };
@@ -846,17 +800,12 @@
       if (!force) {
         try {
           const cached = JSON.parse(localStorage.getItem(CH_CACHE_KEY) || "null");
-          if (Array.isArray(cached) && cached.length) { channels = cached; render(); return; }
+          if (Array.isArray(cached) && cached.length) { channels = cached.filter(c => !EXCLUDED_COUNTRIES.has(c.country)); render(); return; }
         } catch {}
       }
       let connected = [];
       for (const src of CONNECTED_PLAYLISTS) {
-        try {
-          const r = await fetch(`${src}?t=${Date.now()}`);
-          if (!r.ok) continue;
-          const txt = await r.text();
-          if (txt.includes("#EXTINF")) connected = mergeChannels(connected, parseM3U(txt));
-        } catch {}
+        try { const r = await fetch(`${src}?t=${Date.now()}`); if (!r.ok) continue; const txt = await r.text(); if (txt.includes("#EXTINF")) connected = mergeChannels(connected, parseM3U(txt)); } catch {}
       }
       try {
         const r = await fetch(`${CONNECTED_STREAMS_JSON}?t=${Date.now()}`);
@@ -864,10 +813,8 @@
           const j = await r.json();
           if (Array.isArray(j)) {
             connected = mergeChannels(connected, j.map(item => ({
-              name: item.name || "Channel",
-              country: (item.country || "OTHER").toUpperCase(),
-              category: item.category || "General",
-              logo: item.logo || "",
+              name: item.name || "Channel", country: (item.country || "OTHER").toUpperCase(),
+              category: item.category || "General", logo: item.logo || "",
               links: Array.isArray(item.links) ? item.links : (item.urls || []).map((u, i) => ({ label: `LINK ${i + 1}`, url: u }))
             })));
           }
@@ -878,14 +825,9 @@
       render();
     }
 
-    document.querySelectorAll(".tab").forEach(btn => {
-      btn.onclick = () => { document.querySelectorAll(".tab").forEach(b => b.classList.remove("active")); btn.classList.add("active"); currentTab = btn.dataset.tab; expandedCountry = null; render(); };
-    });
-    document.querySelectorAll(".ev-chip").forEach(btn => {
-      btn.onclick = () => { document.querySelectorAll(".ev-chip").forEach(b => b.classList.remove("active")); btn.classList.add("active"); eventFilter = btn.dataset.ev; render(); };
-    });
-    document.getElementById("searchInput").oninput = render;
-    document.getElementById("categorySelect").onchange = render;
+    document.querySelectorAll(".tab").forEach(btn => { btn.onclick = () => { document.querySelectorAll(".tab").forEach(b => b.classList.remove("active")); btn.classList.add("active"); currentTab = btn.dataset.tab; expandedCountry = null; render(); }; });
+    document.querySelectorAll(".ev-chip").forEach(btn => { btn.onclick = () => { document.querySelectorAll(".ev-chip").forEach(b => b.classList.remove("active")); btn.classList.add("active"); eventFilter = btn.dataset.ev; render(); }; });
+    document.getElementById("searchInput").oninput = render; document.getElementById("categorySelect").onchange = render;
     document.getElementById("refreshBtn").onclick = async () => { await loadChannels(true); await fetchEventsAuto(); render(); };
 
     (async () => { await loadChannels(false); await fetchEventsAuto(); render(); })();
