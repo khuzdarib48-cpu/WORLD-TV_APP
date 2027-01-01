@@ -61,7 +61,6 @@
     }
     .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
 
-    /* Side Drawer */
     .drawer-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
       display: none; z-index: 90;
@@ -185,7 +184,6 @@
     }
     .ch-name { font-size: 11px; font-weight: 700; text-align: center; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Multiple Link Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15,23,42,0.55);
       display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
@@ -206,7 +204,6 @@
       background: #0f172a; color: #fff; font-weight: 800; cursor: pointer;
     }
 
-    /* Floating Draggable Player */
     .stream-player {
       position: fixed; left: 10px; bottom: 14px; width: min(350px, calc(100vw - 20px));
       background: #000; border-radius: 12px; overflow: hidden;
@@ -223,7 +220,7 @@
     .player-stage video { width: 100%; height: 100%; object-fit: contain; display: block; }
 
     .p-status {
-      position: absolute; inset: 0; background: rgba(0,0,0,0.76); color: #fff;
+      position: absolute; inset: 0; background: rgba(0,0,0,0.78); color: #fff;
       display: none; flex-direction: column; align-items: center; justify-content: center;
       gap: 6px; font-size: 12px; font-weight: 800; text-align: center; padding: 12px; z-index: 3;
     }
@@ -272,7 +269,7 @@
   <aside class="drawer" id="drawer">
     <div class="drawer-head">
       <div class="drawer-title">WORLD TV</div>
-      <div class="drawer-sub">Live TV, Events &amp; Playlists</div>
+      <div class="drawer-sub">Cricket, Football &amp; Live Channels</div>
     </div>
     <button class="drawer-item" id="netStreamBtn">📡 Network Stream</button>
     <button class="drawer-item" id="reloadPlaylistsBtn">📂 Playlists (Reload)</button>
@@ -301,12 +298,12 @@
 
   <main class="container">
     <div class="search-row">
-      <input id="searchInput" class="search-input" type="text" placeholder="Search league, team, channel or country..." />
+      <input id="searchInput" class="search-input" type="text" placeholder="Search cricket, football, channel or country..." />
       <div id="totalCount" class="count-badge">0</div>
     </div>
 
     <div class="notice-bar">
-      <span id="syncText">Live leagues auto-sync every 3 min; multi-link selector enabled.</span>
+      <span id="syncText">EVENTS: Cricket &amp; Football only • Auto-sync every 3 min.</span>
       <span id="lastSyncTime">--:--</span>
     </div>
 
@@ -340,10 +337,9 @@
 
   <footer class="app-footer">
     <span id="footerInfo">WORLD TV</span>
-    <span>Auto Leagues + Live Channels</span>
+    <span>Cricket &amp; Football Events + Country Channels</span>
   </footer>
 
-  <!-- Multiple Link Available Modal -->
   <div class="modal-backdrop" id="linkModal">
     <div class="modal-card">
       <div class="modal-title" id="modalTitle">Multiple Link Available</div>
@@ -352,7 +348,6 @@
     </div>
   </div>
 
-  <!-- Floating Draggable Player -->
   <div class="stream-player" id="streamPlayer">
     <div class="player-stage" id="playerStage">
       <video id="video" autoplay playsinline preload="metadata"></video>
@@ -413,12 +408,14 @@
     const todayStr = new Date().toISOString().slice(0, 10);
     const tomorrowStr = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
     const SPORTS_API_URLS = [
-      "https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=" + todayStr,
-      "https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=" + tomorrowStr
+      "https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=" + todayStr + "&s=Cricket",
+      "https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=" + todayStr + "&s=Soccer",
+      "https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=" + tomorrowStr + "&s=Cricket",
+      "https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=" + tomorrowStr + "&s=Soccer"
     ];
 
-    const FAV_KEY = "world_tv_favs_v4";
-    const CH_CACHE_KEY = "world_tv_channels_v5";
+    const FAV_KEY = "world_tv_favs_v5";
+    const CH_CACHE_KEY = "world_tv_channels_v6";
     const PRIORITY_ORDER = ["PK", "IN", "BD", "GB", "US", "AE", "SA", "TR", "FR", "DE"];
 
     const COUNTRY_NAMES = {
@@ -525,6 +522,11 @@
       return "General";
     }
 
+    function isAllowedSport(sport = "", league = "", title = "") {
+      const s = `${sport} ${league} ${title}`.toLowerCase();
+      return /\b(cricket|football|soccer|ipl|psl|bbl|cpl|icc|t20|odi|test|epl|premier league|la liga|serie a|bundesliga|champions league|fifa|uefa)\b/.test(s);
+    }
+
     async function loadLogoCatalog() {
       try {
         const [chRes, lgRes] = await Promise.all([
@@ -606,43 +608,49 @@
       return [...map.values()];
     }
 
-    function findMatchingLinks(sport = "", league = "") {
+    function findSportLinks(sport = "", league = "") {
       const q = `${sport} ${league}`.toLowerCase();
       const sportsCh = channels.filter(c => c.category === "Sports");
       const picks = [];
       if (/cricket/.test(q)) {
         const hit = sportsCh.filter(c => /ten cricket|cricket|ptv|willow|star/i.test(c.name));
         picks.push(...hit.map(c => ({ label: c.name, url: c.urls[0] })));
+      } else {
+        const hit = sportsCh.filter(c => /football|soccer|bein|sport|espn|sky/i.test(c.name));
+        picks.push(...hit.map(c => ({ label: c.name, url: c.urls[0] })));
       }
-      for (const c of sportsCh.slice(0, 4)) {
-        picks.push({ label: c.name, url: c.urls[0] });
-      }
+      for (const c of sportsCh.slice(0, 4)) picks.push({ label: c.name, url: c.urls[0] });
       const seen = new Set();
       return picks.filter(p => p.url && !seen.has(p.url) && seen.add(p.url)).slice(0, 4);
     }
 
-    function normalizeApiEvents(apiEvents) {
+    function normalizeApiEvents(apiEvents, forcedSport = "") {
       const now = Date.now();
       const out = [];
       for (const ev of apiEvents || []) {
+        const sportName = ev.strSport || forcedSport || "Sports";
+        const leagueName = ev.strLeague || (forcedSport === "Soccer" ? "Football Leagues" : "Cricket Leagues");
+        const title = ev.strEvent || `${ev.strHomeTeam} vs ${ev.strAwayTeam}`;
+        if (!isAllowedSport(sportName, leagueName, title)) continue;
+
         const status = String(ev.strStatus || "").toLowerCase();
         if (/ft|aet|pen|finished|postponed|cancelled|awarded|abd/.test(status)) continue;
 
         const dateStr = ev.dateEvent || todayStr;
         const startTs = ev.strTimestamp ? Date.parse(ev.strTimestamp) : Date.parse(`${dateStr}T${ev.strTime || "00:00:00"}Z`);
-        const isLive = /live|1h|2h|ht|in play|q1|q2|q3|q4|set|innings/.test(status) ||
-          (Number.isFinite(startTs) && now >= startTs && now - startTs <= 3.5 * 3600 * 1000);
+        const isLive = /live|1h|2h|ht|in play|innings|over/.test(status) ||
+          (Number.isFinite(startTs) && now >= startTs && now - startTs <= 4 * 3600 * 1000);
         if (!isLive && Number.isFinite(startTs) && now - startTs > 4 * 3600 * 1000) continue;
 
         let when = "TODAY";
         if (isLive) when = "LIVE";
         else if (dateStr === tomorrowStr) when = "TOMORROW";
 
-        const links = findMatchingLinks(ev.strSport, ev.strLeague);
+        const links = findSportLinks(sportName, leagueName);
         out.push({
-          title: ev.strEvent || `${ev.strHomeTeam} vs ${ev.strAwayTeam}`,
-          league: ev.strLeague || "World Sports",
-          sport: ev.strSport || "Sports",
+          title,
+          league: leagueName,
+          sport: sportName === "Soccer" ? "Football" : sportName,
           when,
           timeLabel: isLive ? (ev.strProgress || ev.strStatus || "LIVE") : (ev.strTime ? `${dateStr === todayStr ? "Today" : "Tomorrow"}, ${ev.strTime.slice(0, 5)}` : dateStr),
           home: ev.strHomeTeam || "Home",
@@ -662,7 +670,8 @@
         if (r.ok) {
           const j = await r.json();
           if (Array.isArray(j)) {
-            collected.push(...j.map(e => ({
+            const sportOnly = j.filter(e => isAllowedSport(e.sport, e.league, e.title));
+            collected.push(...sportOnly.map(e => ({
               ...e,
               links: Array.isArray(e.links) ? e.links : (e.urls || []).map((u, i) => ({ label: `LINK ${i + 1}`, url: u }))
             })));
@@ -675,21 +684,23 @@
           const r = await fetch(url);
           if (!r.ok) continue;
           const j = await r.json();
-          if (Array.isArray(j.events)) collected.push(...normalizeApiEvents(j.events));
+          const forced = url.includes("Soccer") ? "Soccer" : "Cricket";
+          if (Array.isArray(j.events)) collected.push(...normalizeApiEvents(j.events, forced));
         } catch {}
       }
 
       if (!collected.length) {
-        const sports = channels.filter(c => c.category === "Sports").slice(0, 8);
+        const sports = channels.filter(c => c.category === "Sports").slice(0, 6);
         sports.forEach((ch, i) => {
+          const isCricket = /cricket|ten|ptv|willow/i.test(ch.name);
           collected.push({
             title: ch.name,
-            league: "Cricket & Sports Leagues",
-            sport: "Sports",
-            when: i < 3 ? "LIVE" : "TODAY",
-            timeLabel: i < 3 ? "LIVE" : "Today",
+            league: isCricket ? "Cricket Live Channels" : "Football Live Channels",
+            sport: isCricket ? "Cricket" : "Football",
+            when: i < 2 ? "LIVE" : "TODAY",
+            timeLabel: i < 2 ? "LIVE" : "Today",
             home: ch.name,
-            away: "Live Feed",
+            away: "Live Stream",
             homeBadge: resolveChannelLogo(ch),
             links: ch.urls.map((u, k) => ({ label: `LINK ${k + 1}`, url: u }))
           });
@@ -800,6 +811,7 @@
     function renderEvents() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const filtered = liveEvents.filter(ev => {
+        if (!isAllowedSport(ev.sport, ev.league, ev.title)) return false;
         if (eventFilter !== "ALL" && ev.when !== eventFilter) return false;
         if (q && !`${ev.title} ${ev.league} ${ev.home} ${ev.away}`.toLowerCase().includes(q)) return false;
         return true;
@@ -808,16 +820,16 @@
       contentArea.innerHTML = "";
 
       if (!filtered.length) {
-        contentArea.innerHTML = `<div style="padding:28px;text-align:center;color:#64748b;font-weight:700;">No active matches right now.</div>`;
+        contentArea.innerHTML = `<div style="padding:28px;text-align:center;color:#64748b;font-weight:700;">No live Cricket or Football matches right now.</div>`;
         return;
       }
 
       const groups = {};
-      filtered.forEach(ev => { const k = ev.league || "Events"; groups[k] = groups[k] || []; groups[k].push(ev); });
+      filtered.forEach(ev => { const k = ev.league || "Cricket & Football"; groups[k] = groups[k] || []; groups[k].push(ev); });
       Object.keys(groups).forEach(league => {
         const items = groups[league];
         const title = document.createElement("div"); title.className = "league-title"; title.textContent = league;
-        const sub = document.createElement("div"); sub.className = "league-sub"; sub.textContent = items[0].sport || "Sports";
+        const sub = document.createElement("div"); sub.className = "league-sub"; sub.textContent = items[0].sport || "Cricket / Football";
         const row = document.createElement("div"); row.className = "ev-row";
 
         items.forEach(ev => {
@@ -842,7 +854,7 @@
             </div>
           `;
           card.onclick = () => {
-            const links = (ev.links && ev.links.length) ? ev.links : findMatchingLinks(ev.sport, ev.league);
+            const links = (ev.links && ev.links.length) ? ev.links : findSportLinks(ev.sport, ev.league);
             openLinkModal(ev.title, links);
           };
           row.appendChild(card);
@@ -868,7 +880,7 @@
       const isEv = currentTab === "EVENTS";
       document.getElementById("eventFilters").style.display = isEv ? "block" : "none";
       document.getElementById("tvFilters").style.display = isEv ? "none" : "block";
-      document.getElementById("footerInfo").textContent = `WORLD TV • ${channels.length} channels • ${liveEvents.length} events`;
+      document.getElementById("footerInfo").textContent = `WORLD TV • ${channels.length} channels • ${liveEvents.length} match events`;
 
       if (isEv) return renderEvents();
 
@@ -913,10 +925,7 @@
       pStatusText.textContent = `Sorry, some errors occurred. Please wait... (${secs}s)`;
       retryTimer = setTimeout(() => {
         if (idx + 1 < urls.length) playStream(title, urls, idx + 1, `LINK ${idx + 2}`);
-        else {
-          pStatusText.textContent = "Retrying stream...";
-          playStream(title, urls, 0, label);
-        }
+        else playStream(title, urls, 0, label);
       }, secs * 1000);
     }
 
